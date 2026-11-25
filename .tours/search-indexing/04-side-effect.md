@@ -1,0 +1,9 @@
+This is the line that guarantees an index event: `outbox.WithWriterSideEffect(indexevents.SideEffectName, effect)`.
+
+A side effect on an `outbox.Writer` runs inside every `Enqueue`, on the caller's `Tx`, before the rows are written. It is handed the messages the caller enqueued and returns more messages to enqueue beside them. The one registered here is platform's `searchsync.NewSideEffect` over this application's rule table, built by `indexevents.NewSideEffect`. So when the emitter enqueues the data change envelope, the writer derives the index event and inserts both rows with the same transaction. The `indexevents` comment states the property: an index event cannot outlive a rolled-back write, and a committed write cannot lose its index event.
+
+`NewWriter` is the only constructor for the writer in this repo, reached two ways that must agree: `recordingspine.Register` for processes wired through the injector, and `recordingspine.New` for the ones assembled by hand (local dev server, integration fixtures, one-shot tools). The file comment calls this the one place the parts are named twice.
+
+This is also why the outbox is wired by hand here and not from platform's `service.Config`. `config.SchedulerConfig.OutboxRelay` records the reason: platform's `outbox/config` builds its writer from configuration alone, with no way to hand it a side effect, so turning on `Service.Outbox` would register a bare writer beside this one. A write through the bare writer would announce itself and derive no index event.
+
+How the side effect sees the payload: it type-asserts each message's payload to `searchsync.Change`. The emitter's envelope answers the event type itself and asks the payload for document IDs, and `datachanges.Message.IndexDocumentID` answers by looking the key up in its context map.

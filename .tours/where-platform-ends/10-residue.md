@@ -1,0 +1,13 @@
+This is the whole of `internal/domain/waitlists` apart from a test fake: a package comment and one function that returns a struct literal.
+
+The comment is the content. It records that every list is kept under `tenancy.Global()` "as a decision rather than a default", and why (a per-account catalog would vanish from the operator who opened it when they switched accounts). `SubjectFor` records the other decision: a signup belongs to the user, not the account.
+
+Sixteen packages sit beside mealplanning under `internal/domain`. Together they are about 2,700 hand-written non-test lines, roughly 1,600 once blank and comment lines are removed. Only `internalops` still declares a stored type and a data manager interface. What remains falls into four kinds:
+
+- **Tenancy and subject decisions**, usually one function and a long comment: `waitlists`, `settings` (`SubjectFor`), `issuereports` (`Scope`), `uploadedmedia`, `notifications`, `payments`, `identity`. Platform models scope as open; each of these says which scope this deployment uses and why.
+- **Rules platform names as the consumer's**: `identity/succession` (what happens to a household when its owner is erased or archived; at 334 lines the largest piece), `payments/placement.go` (which account and product an unclaimed provider subscription lands on), `audit/entry.go` (`ScopeFor`, which hash chain an entry joins), `uploadedmedia` (accepted MIME types).
+- **This application's own event plumbing**: `datachanges` (the payload its own writes put on the outbox), `analytics` (the allowlist of events worth reporting, and how to read each payload), `webhooks/catalog` (which events exist, generated from the constants each domain declares).
+- **Small adapters onto a platform seam**: `comments` (`WithExistenceCheck`, which turns a domain read into the existence hook platform's target catalog takes) and `dataprivacy` (collector keys, and the account lookup a collector cannot answer from its own domain).
+- **Leftovers**: `oauth` is two constants that survive because localdev seeds credentials of those lengths; `auth` is one interface for the OAuth2 HTTP handlers; `internalops` is the queue probe's type, interface and mock; and several packages keep test fakes for platform types.
+
+Why these are not in platform is stated package by package, and it is the same sentence each time: platform leaves the decision open so another consumer can answer differently. A second consumer with households and a single global catalog would write most of the first group again, word for word. That is the part of the residue the "consumer lines deleted" yardstick could still reach, if platform offered the single-directory, global-scope answers as a named preset.

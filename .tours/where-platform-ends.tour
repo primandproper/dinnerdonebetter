@@ -1,0 +1,246 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "Where platform ends and DDB begins",
+  "description": "The seam between the imported platform and this repo's one domain: what a thin wiring is, where the wiring gets thicker, how mealplanning plugs in, and how far the repo is from imports plus mealplanning.",
+  "repos": {
+    "ddb": {
+      "remote": "git@github.com:primandproper/dinnerdonebetter.git",
+      "ref": "main",
+      "stamp": "edbf656536f8ecba1c89c2d70c79020bb3153afa"
+    }
+  },
+  "map": { "file": "where-platform-ends/map.mmd" },
+  "tags": ["platform", "composition", "mealplanning"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-fable-5-2",
+    "at": "2026-11-25T00:03:33Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "One domain, platform underneath",
+      "description": "The claim under test: every non-mealplanning store here is a thin wiring of a platform package.",
+      "body": "where-platform-ends/01-overview.md"
+    },
+    {
+      "id": "entry",
+      "mapFocus": ["binary"],
+      "title": "One binary, seven workloads",
+      "repo": "ddb",
+      "file": "backend/cmd/ddb/main.go",
+      "pattern": "^\\troot\\.AddCommand\\(",
+      "line": 31,
+      "selection": {
+        "start": { "line": 31, "character": 1 },
+        "end": { "line": 37, "character": 3 }
+      },
+      "description": "Every workload is a subcommand, and four of them hand their lifecycle to platform's service package.",
+      "body": "where-platform-ends/02-entry.md",
+      "contentHash": "sha256:e41a068fa60ce47b030629cca6bb659ceca4ed7d083f9b311bd1949c34fe9831"
+    },
+    {
+      "id": "new-server",
+      "mapFocus": ["binary", "e1", "build"],
+      "title": "The lifecycle is platform's",
+      "repo": "ddb",
+      "file": "backend/internal/build/services/api/server.go",
+      "pattern": "^func NewServer\\(",
+      "line": 47,
+      "selection": {
+        "start": { "line": 47, "character": 1 },
+        "end": { "line": 80, "character": 2 }
+      },
+      "description": "DDB fills a container; service.New builds everything in it and owns startup and shutdown order.",
+      "body": "where-platform-ends/03-new-server.md",
+      "contentHash": "sha256:5708f1ebb208f45573930f01127ce975580663f53f05c50f71cf4bdf1ba5cc32"
+    },
+    {
+      "id": "build-injector",
+      "mapFocus": ["build", "e3", "platform"],
+      "transition": "call",
+      "title": "One line is the seam",
+      "repo": "ddb",
+      "file": "backend/internal/build/services/api/grpc/build.go",
+      "pattern": "^func BuildInjector\\(",
+      "line": 71,
+      "selection": {
+        "start": { "line": 71, "character": 1 },
+        "end": { "line": 88, "character": 20 }
+      },
+      "description": "service.Register builds what platform owns from cfg.Service; the hundred lines after it are this application's.",
+      "body": "where-platform-ends/04-build-injector.md",
+      "contentHash": "sha256:3cfd22f4627abbfd04f3f1fee819bbfcc85fccaa7096c9851e0f61843d0b9c20"
+    },
+    {
+      "id": "config-seam",
+      "mapFocus": ["config", "e2", "build"],
+      "title": "What is in Service, and what stays beside it",
+      "repo": "ddb",
+      "file": "backend/internal/config/configs.go",
+      "pattern": "^\\tAPIServiceConfig struct \\{",
+      "line": 84,
+      "selection": {
+        "start": { "line": 84, "character": 1 },
+        "end": { "line": 152, "character": 3 }
+      },
+      "description": "The config struct embeds platform's service.Config and keeps a row of blocks outside it, each one a subsystem wired by hand.",
+      "body": "where-platform-ends/05-config-seam.md",
+      "contentHash": "sha256:4b67183e393b0b81b6225d6f0c06d77785286f4f7e688ec90f10b6e20e8d0023"
+    },
+    {
+      "id": "thin-store",
+      "mapFocus": ["wiring", "e5", "platform"],
+      "title": "A thin wiring: the store",
+      "repo": "ddb",
+      "file": "backend/internal/repositories/postgres/comments/client.go",
+      "pattern": "^func ProvideCommentsRepository\\(",
+      "line": 34,
+      "selection": {
+        "start": { "line": 34, "character": 1 },
+        "end": { "line": 61, "character": 2 }
+      },
+      "description": "Platform's SQL store, platform's recording hooks, and three things this application decides: the prefix, the targets, the pillars.",
+      "body": "where-platform-ends/06-thin-store.md",
+      "contentHash": "sha256:b6d3b55cbefd13411cd2cd3f225d68978ef8d1635df56ffbc39439af5920e6b8"
+    },
+    {
+      "id": "thin-surface",
+      "mapFocus": ["build", "e4", "wiring"],
+      "title": "A thin wiring: the surface",
+      "repo": "ddb",
+      "file": "backend/internal/build/comments/grpc.go",
+      "pattern": "^func RegisterCommentsService\\(",
+      "line": 44,
+      "selection": {
+        "start": { "line": 44, "character": 1 },
+        "end": { "line": 56, "character": 2 }
+      },
+      "description": "Platform's gRPC server over that store; what DDB supplies is who is calling.",
+      "body": "where-platform-ends/07-thin-surface.md",
+      "contentHash": "sha256:dfa9bf9b3a39f3a35d20a04302753f5744be786420259def15aa2df123bae052"
+    },
+    {
+      "id": "surfaces",
+      "mapFocus": ["build", "e4", "wiring"],
+      "title": "Sixteen surfaces, two of them local",
+      "repo": "ddb",
+      "file": "backend/internal/build/services/api/grpc/surfaces.go",
+      "pattern": "^func surfaces\\(\\) \\[\\]surface",
+      "line": 61,
+      "selection": {
+        "start": { "line": 61, "character": 1 },
+        "end": { "line": 81, "character": 2 }
+      },
+      "description": "The whole gRPC API as one list: fourteen platform services, internal ops, and the domain.",
+      "body": "where-platform-ends/08-surfaces.md",
+      "contentHash": "sha256:e686a39d15ebe7f55475f2cb838640c9d74cd8d51707a596fb9a126abe9f94ea"
+    },
+    {
+      "id": "thicker-identity",
+      "mapFocus": ["wiring", "e5", "platform"],
+      "title": "A thicker wiring: identity",
+      "repo": "ddb",
+      "file": "backend/internal/build/identity/grpc.go",
+      "pattern": "^func RegisterIdentityService\\(",
+      "line": 52,
+      "selection": {
+        "start": { "line": 52, "character": 1 },
+        "end": { "line": 114, "character": 2 }
+      },
+      "description": "Still platform's server, but with more seams filled and a local rule wrapped around one RPC.",
+      "body": "where-platform-ends/09-thicker-identity.md",
+      "contentHash": "sha256:991dfaa836a7c452d8de3eafe34550882286c3367503954a674c598e4208e733"
+    },
+    {
+      "id": "residue",
+      "mapFocus": ["residue", "e6", "wiring"],
+      "title": "What is left in a domain package",
+      "repo": "ddb",
+      "file": "backend/internal/domain/waitlists/waitlists.go",
+      "pattern": "^Package waitlists is this application's half",
+      "line": 2,
+      "selection": {
+        "start": { "line": 1, "character": 1 },
+        "end": { "line": 46, "character": 2 }
+      },
+      "description": "A doc comment recording a tenancy decision and one three-line function: the decisions platform declines to make.",
+      "body": "where-platform-ends/10-residue.md",
+      "contentHash": "sha256:5eece9f3e921c678291a7b754d993e85bf8f98b51744fd2745fc7365ebedca0f"
+    },
+    {
+      "id": "mealplanning-registration",
+      "mapFocus": ["mealplanning", "e7", "build"],
+      "title": "The domain's one door into the composition root",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/registration/registration.go",
+      "pattern": "^func registerRepository\\(",
+      "line": 66,
+      "selection": {
+        "start": { "line": 66, "character": 1 },
+        "end": { "line": 86, "character": 2 }
+      },
+      "description": "Every builder takes mealplanning as an entry in a list, and every entry comes from this package.",
+      "body": "where-platform-ends/11-mealplanning-registration.md",
+      "contentHash": "sha256:c6e406b7e48bf4b6ca039b4b6a172210f3e732458967ecdb0a37c64833dac80b"
+    },
+    {
+      "id": "spine",
+      "mapFocus": ["mealplanning", "e8", "spine", "e9", "platform"],
+      "transition": "call",
+      "title": "The recording spine, assembled by hand",
+      "repo": "ddb",
+      "file": "backend/internal/recordingspine/recordingspine.go",
+      "pattern": "^func Register\\(i do\\.Injector\\)",
+      "line": 184,
+      "selection": {
+        "start": { "line": 184, "character": 1 },
+        "end": { "line": 227, "character": 2 }
+      },
+      "description": "Three platform types that service.Register would have built, wired here because of one option on the outbox writer.",
+      "body": "where-platform-ends/12-spine.md",
+      "contentHash": "sha256:5b34d4b5bdb56a5157c1df92c824862caa3352759880aed6022b31a305249af5"
+    },
+    {
+      "id": "privacy",
+      "mapFocus": ["mealplanning", "e7", "build"],
+      "title": "Thirteen adapters and one collector",
+      "repo": "ddb",
+      "file": "backend/internal/build/dataprivacy/registry.go",
+      "pattern": "ddbdataprivacy\\.CollectorKeyMealPlanning: mealplanningprivacy\\.NewCollector\\(",
+      "line": 234,
+      "selection": {
+        "start": { "line": 232, "character": 1 },
+        "end": { "line": 236, "character": 3 }
+      },
+      "description": "In a subject access request, mealplanning is the only section this repo answers for itself.",
+      "body": "where-platform-ends/13-privacy.md",
+      "contentHash": "sha256:8b83326e0b3e63d93cd712b5e68c96d970d7c1650a64e1cd934351121b0cbd00"
+    },
+    {
+      "id": "owned",
+      "mapFocus": ["owned", "e10", "build"],
+      "title": "What DDB still owns that is not mealplanning",
+      "repo": "ddb",
+      "file": "backend/internal/authentication/do.go",
+      "pattern": "do\\.Provide\\[\\*signin\\.Service\\]\\(i, func",
+      "line": 56,
+      "selection": {
+        "start": { "line": 56, "character": 1 },
+        "end": { "line": 144, "character": 4 }
+      },
+      "description": "Seven packages judged in a sentence each, starting from the one that shows the pattern: a local name around a platform service and local policy.",
+      "body": "where-platform-ends/14-owned.md",
+      "contentHash": "sha256:6b54991f413b216a650e5463b9bfda9981d69b9b42a0255a24683d8860399f51"
+    },
+    {
+      "id": "reading",
+      "title": "How far from imports plus mealplanning",
+      "description": "About 25,000 hand-written non-test lines outside the domain, measured at main, and which of them platform work could delete.",
+      "body": "where-platform-ends/15-reading.md"
+    }
+  ],
+  "isPrimary": true,
+  "nextTour": "One request, end to end"
+}

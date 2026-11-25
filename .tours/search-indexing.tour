@@ -1,0 +1,238 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "How a row reaches the search index",
+  "description": "One valid ingredient update, from the transaction that owes the index an event to the document a search reads back, with what at-least-once delivery, archives and rebuilds do to it.",
+  "repos": {
+    "ddb": {
+      "remote": "git@github.com:primandproper/dinnerdonebetter.git",
+      "ref": "main",
+      "stamp": "edbf656536f8ecba1c89c2d70c79020bb3153afa"
+    }
+  },
+  "map": { "file": "search-indexing/map.mmd" },
+  "tags": ["search", "outbox", "searchsync", "indexing", "pagination"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-fable-5-2",
+    "at": "2026-11-25T00:02:48Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "A row, an event, a document",
+      "description": "What the tour follows: one valid ingredient update on its way into the valid_ingredients index, and one search reading it back.",
+      "body": "search-indexing/01-overview.md"
+    },
+    {
+      "id": "write",
+      "mapFocus": ["write"],
+      "title": "The write names an event, not an index",
+      "repo": "ddb",
+      "file": "backend/internal/repositories/postgres/mealplanning/valid_ingredients.go",
+      "pattern": "^func \\(q \\*repository\\) UpdateValidIngredient\\(",
+      "line": 352,
+      "selection": {
+        "start": { "line": 362, "character": 1 },
+        "end": { "line": 365, "character": 200 }
+      },
+      "description": "UpdateValidIngredient hands withEvent an event type and the row's ID under a key. Nothing here mentions search.",
+      "body": "search-indexing/02-write.md",
+      "contentHash": "sha256:cf49f151f030e6476885fe5eb86d6efad40ec6809f678a3c72c0fff12565527c"
+    },
+    {
+      "id": "with-event",
+      "transition": "call",
+      "mapFocus": ["write", "e1", "outbox"],
+      "title": "One transaction for the row and its event",
+      "repo": "ddb",
+      "file": "backend/internal/repositories/postgres/mealplanning/client.go",
+      "pattern": "^func \\(q \\*repository\\) withEvent\\(",
+      "line": 96,
+      "selection": {
+        "start": { "line": 96, "character": 1 },
+        "end": { "line": 118, "character": 200 }
+      },
+      "description": "withEvent runs the statement and the emit on the same Tx, so the data change message commits or rolls back with the row.",
+      "body": "search-indexing/03-with-event.md",
+      "contentHash": "sha256:1a4c70385ee82ccf9a46da1ac5516b2b4eca44e722137e7a14eeaf16a01e3764"
+    },
+    {
+      "id": "side-effect",
+      "mapFocus": ["write", "e1", "outbox"],
+      "title": "The index event is registered on the writer",
+      "repo": "ddb",
+      "file": "backend/internal/recordingspine/recordingspine.go",
+      "pattern": "^func NewWriter\\(",
+      "line": 114,
+      "selection": {
+        "start": { "line": 114, "character": 1 },
+        "end": { "line": 133, "character": 200 }
+      },
+      "description": "Every process builds its outbox writer here, with one side effect that derives index events from whatever is enqueued.",
+      "body": "search-indexing/04-side-effect.md",
+      "contentHash": "sha256:d78451b22513bc47b0f9c553f7b7d0deee93d38be36b91399d31814430a09a04"
+    },
+    {
+      "id": "rules",
+      "mapFocus": ["write", "e1", "outbox"],
+      "title": "The table that maps a change to an index",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/searchindex/rules.go",
+      "pattern": "rule\\(mealplanning\\.ValidIngredientUpdatedServiceEventType, IndexTypeValidIngredients",
+      "line": 78,
+      "selection": {
+        "start": { "line": 76, "character": 1 },
+        "end": { "line": 79, "character": 200 }
+      },
+      "description": "Three rows cover a valid ingredient: created and updated upsert, archived deletes, each reading the document ID from the same context key.",
+      "body": "search-indexing/05-rules.md",
+      "contentHash": "sha256:1e0d5a14d49053c4aea6a64bbeae56c2a19022f6626166ce032680daa1792433"
+    },
+    {
+      "id": "relay",
+      "mapFocus": ["outbox", "e2", "relay", "e3", "topic"],
+      "title": "The async hop: the scheduler relays the row",
+      "repo": "ddb",
+      "file": "backend/internal/build/jobs/scheduler/outbox.go",
+      "pattern": "^func RegisterOutboxRelay\\(",
+      "line": 30,
+      "selection": {
+        "start": { "line": 30, "character": 1 },
+        "end": { "line": 42, "character": 200 }
+      },
+      "description": "The API only writes outbox rows. The relay that publishes them runs in ddb worker scheduler, and the index event's topic is the index's name.",
+      "body": "search-indexing/06-relay.md",
+      "contentHash": "sha256:de91dada3f659d48e6167de62181a3a34270765be001a2b612cb8e8f4e4b91e7"
+    },
+    {
+      "id": "pools",
+      "mapFocus": ["topic", "e4", "syncer"],
+      "title": "One pool per index in the async worker",
+      "repo": "ddb",
+      "file": "backend/internal/functions/datachangemessagehandler/pools.go",
+      "pattern": "for _, syncer := range a\\.searchSyncers \\{",
+      "line": 52,
+      "selection": {
+        "start": { "line": 48, "character": 1 },
+        "end": { "line": 58, "character": 200 }
+      },
+      "description": "ddb worker async-messages drains each index's topic with its own jobs.Pool, which owns concurrency, retry and dead-lettering.",
+      "body": "search-indexing/07-pools.md",
+      "contentHash": "sha256:317bb478b568c7f57c80f8496f199388972cdf538ddb7bacf741c95e3b3af2df"
+    },
+    {
+      "id": "registry",
+      "mapFocus": ["syncer", "reindex"],
+      "title": "What a registered index is",
+      "repo": "ddb",
+      "file": "backend/internal/searchindexes/searchindexes.go",
+      "pattern": "^func RegisterTextIndex\\[E, T any\\]\\(",
+      "line": 95,
+      "selection": {
+        "start": { "line": 95, "character": 1 },
+        "end": { "line": 119, "character": 200 }
+      },
+      "description": "One call builds an index's Syncer, its Reindexer and the stamp buffer, under a name that is also its topic.",
+      "body": "search-indexing/08-registry.md",
+      "contentHash": "sha256:709995855349da1afc6ffe505da160d040a256bda65983bfe1988c6601c2d8e9"
+    },
+    {
+      "id": "source",
+      "mapFocus": ["syncer", "e5", "rows"],
+      "title": "The event names a row; the source reads it back",
+      "repo": "ddb",
+      "file": "backend/internal/services/mealplanning/indexing/indexing.go",
+      "pattern": "^func NewValidIngredientSource\\(",
+      "line": 50,
+      "selection": {
+        "start": { "line": 50, "character": 1 },
+        "end": { "line": 57, "character": 200 }
+      },
+      "description": "Three functions define the document: read one row, page over IDs, convert a row to the indexed subset. Re-reading is what makes duplicates harmless.",
+      "body": "search-indexing/09-source.md",
+      "contentHash": "sha256:a99eada66e87fd25eeb89950288943391a0e6c5c2cfd4ab2d81f9dd5723984c9"
+    },
+    {
+      "id": "provider",
+      "mapFocus": ["syncer", "e6", "index"],
+      "title": "Which search backend, and who decides",
+      "repo": "ddb",
+      "file": "backend/internal/services/mealplanning/indexing/searchers.go",
+      "pattern": "^func newIndex\\[T any\\]\\(",
+      "line": 67,
+      "selection": {
+        "start": { "line": 67, "character": 1 },
+        "end": { "line": 76, "character": 200 }
+      },
+      "description": "The index client is built from the process's one text search config: Algolia in prod, noop in localdev and the integration suite.",
+      "body": "search-indexing/10-provider.md",
+      "contentHash": "sha256:20419b7e7c4be7ab602ec57661b0c046bbefba2ecf6cb82769cf429c78cbd402"
+    },
+    {
+      "id": "archived-first",
+      "mapFocus": ["syncer", "e5", "rows", "e6", "index"],
+      "title": "Edge case: archived before its event is consumed",
+      "repo": "ddb",
+      "file": "backend/internal/repositories/postgres/mealplanning/valid_ingredients.go",
+      "pattern": "^func \\(q \\*repository\\) GetValidIngredient\\(",
+      "line": 42,
+      "selection": {
+        "start": { "line": 42, "character": 1 },
+        "end": { "line": 57, "character": 200 }
+      },
+      "description": "The fetch excludes archived rows, so an upsert that arrives after the archive finds nothing and is applied as a delete.",
+      "body": "search-indexing/11-archived-first.md",
+      "contentHash": "sha256:3c427adb15bbb88c4e536d51a7708a0fd29c8eb392b67236e8365b696544b8fa"
+    },
+    {
+      "id": "reindex",
+      "mapFocus": ["reindex", "e7", "index"],
+      "title": "The rebuild behind the change feed",
+      "repo": "ddb",
+      "file": "backend/internal/build/jobs/scheduler/jobs.go",
+      "pattern": "^func runReindexers\\(",
+      "line": 156,
+      "selection": {
+        "start": { "line": 149, "character": 1 },
+        "end": { "line": 162, "character": 200 }
+      },
+      "description": "A scheduled job walks every registered index against its table and re-upserts. It repairs missed upserts and does not remove anything.",
+      "body": "search-indexing/12-reindex.md",
+      "contentHash": "sha256:7159628546503619f90486048e4730bf104ce4fbebed0ec5d58043427c83f058"
+    },
+    {
+      "id": "search-rpc",
+      "mapFocus": ["search"],
+      "title": "The read side: one search RPC",
+      "repo": "ddb",
+      "file": "backend/internal/services/mealplanning/grpc/valid_enumerations.go",
+      "pattern": "^func \\(s \\*serviceImpl\\) SearchForValidIngredients\\(",
+      "line": 1837,
+      "selection": {
+        "start": { "line": 1837, "character": 1 },
+        "end": { "line": 1865, "character": 200 }
+      },
+      "description": "The handler decodes the filter, passes the request's useSearchService flag to the manager, and converts what comes back.",
+      "body": "search-indexing/13-search-rpc.md",
+      "contentHash": "sha256:2f3bcf0d3964bf9b41b10b2eb543f6ecc9f6cf4f57a0bacd9da54aec6b6292f5"
+    },
+    {
+      "id": "hydrate",
+      "transition": "call",
+      "mapFocus": ["search", "e8", "index", "e9", "rows"],
+      "title": "Index for IDs, Postgres for rows",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/managers/valid_ingredient.go",
+      "pattern": "^func \\(m \\*mealPlanningManager\\) SearchValidIngredients\\(",
+      "line": 21,
+      "selection": {
+        "start": { "line": 21, "character": 1 },
+        "end": { "line": 63, "character": 200 }
+      },
+      "description": "The index answers with a page of subsets and a cursor; the repository turns their IDs into rows. The database is the last word on what a result is.",
+      "body": "search-indexing/14-hydrate.md",
+      "contentHash": "sha256:77050e0aaecfd5620c134138e76923f146bedaf89cea6e517d61efff7c706f52"
+    }
+  ]
+}

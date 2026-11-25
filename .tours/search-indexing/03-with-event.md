@@ -1,0 +1,7 @@
+`withEvent` opens the transaction, runs the caller's statement on `tx`, and then calls `emit` on the same `tx`. If the statement fails, nothing is emitted. If the emit fails, the row change rolls back.
+
+`emit` builds the payload with `datachanges.Event` and hands it to platform's `webhooks.Emitter`. The payload is a `datachanges.Message`: the event type, the context map from the previous step, and the acting user and account. `Emit` wraps it in an envelope and enqueues one outbox message on the data changes topic (`data_changes` unless configured otherwise), and also writes webhook delivery rows for the scope's subscribers. Both are rows in this transaction. Nothing has left the database.
+
+That message is for the general-purpose consumers: analytics, outbound mail, push. It is not the index event. The index event does not exist yet, and no line in this file creates it. The comment above `withEvent` points to where it comes from: the outbox writer the emitter was built over.
+
+The last function in this file, `emitIndex`, is the one exception to "announce, and the index follows". Creating a recipe step must reindex the recipe, but there is deliberately no `recipe_step_created` event on the public stream, so that write calls the writer's `EnqueueDerived` with a trigger name that exists only in the rule table. The trigger message is never stored; only what the rules derive from it is.

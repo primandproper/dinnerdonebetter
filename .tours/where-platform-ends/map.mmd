@@ -1,0 +1,11 @@
+flowchart LR
+    binary([cmd/ddb]) e1@--> build[internal/build]
+    config[internal/config] e2@--> build
+    build e3@--> platform[(platform-go)]
+    build e4@--> wiring[Thin wirings]
+    wiring e5@--> platform
+    residue[domain residue] e6@--> wiring
+    mealplanning[mealplanning] e7@--> build
+    mealplanning e8@--> spine[recordingspine]
+    spine e9@--> platform
+    owned[DDB-owned glue] e10@--> build

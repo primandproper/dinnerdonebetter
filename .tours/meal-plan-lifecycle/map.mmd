@@ -1,0 +1,13 @@
+flowchart LR
+    member([Account member]) e1@--> manager[Meal planning manager]
+    manager e2@--> rules[Tally rules]
+    manager e3@--> plans[(Meal plan rows)]
+    rules e4@--> plans
+    scheduler[Scheduler process] e5@--> starter[Finalization starter]
+    manager e6@--> starter
+    starter e7@--> sagas[(Saga instances)]
+    sagas e8@--> worker[Saga worker]
+    worker e9@--> rules
+    worker e10@--> plans
+    scheduler e11@--> reminders[Task reminder worker]
+    reminders e12@--> plans

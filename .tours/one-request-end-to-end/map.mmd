@@ -1,0 +1,10 @@
+flowchart LR
+    browser([Browser]) e1@--> web[SvelteKit server]
+    proto[[Proto contract]] e2@--> web
+    web e3@--> chain[Interceptor chain]
+    ios([iOS app]) e4@--> chain
+    chain e5@--> handler[gRPC handler]
+    handler e6@--> manager[Domain manager]
+    manager e7@--> repo[Repository]
+    repo e8@--> db[(Postgres: rows and outbox)]
+    proto e9@--> handler

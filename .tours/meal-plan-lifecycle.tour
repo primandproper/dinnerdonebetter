@@ -1,0 +1,256 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "The life of a meal plan",
+  "description": "One meal plan from creation through voting, the Schulze tally and finalization, to the saga that builds its prep tasks and grocery list, and what makes each background step safe to repeat.",
+  "repos": {
+    "ddb": {
+      "remote": "git@github.com:primandproper/dinnerdonebetter.git",
+      "ref": "main",
+      "stamp": "edbf656536f8ecba1c89c2d70c79020bb3153afa"
+    }
+  },
+  "map": { "file": "meal-plan-lifecycle/map.mmd" },
+  "tags": ["mealplanning", "voting", "saga", "workers"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-fable-5-2",
+    "at": "2026-11-25T00:20:00Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "Two statuses and a pipeline",
+      "description": "What a meal plan passes through between being created and having a grocery list, and which code decides each move.",
+      "body": "meal-plan-lifecycle/01-overview.md"
+    },
+    {
+      "id": "object-model",
+      "mapFocus": ["plans"],
+      "title": "What a plan is made of",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/meal_plan.go",
+      "pattern": "^\\tMealPlan struct \\{",
+      "line": 44,
+      "selection": {
+        "start": { "line": 43, "character": 1 },
+        "end": { "line": 60, "character": 200 }
+      },
+      "description": "A plan owns events, an event owns options, an option names one meal and collects votes. Three fields on the plan are the whole of its progress.",
+      "body": "meal-plan-lifecycle/02-object-model.md",
+      "contentHash": "sha256:97552fdc770bca3342c8051337885b65ce90c86128412ad833cf270c2b18c5cf"
+    },
+    {
+      "id": "states",
+      "mapFocus": ["plans"],
+      "title": "The state machine is two constants",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/meal_plan.go",
+      "pattern": "MealPlanStatusAwaitingVotes MealPlanStatus = \"awaiting_votes\"",
+      "line": 29,
+      "selection": {
+        "start": { "line": 28, "character": 1 },
+        "end": { "line": 31, "character": 200 }
+      },
+      "description": "There are two statuses and no transition table. The allowed moves are spread over three functions and one SQL predicate.",
+      "body": "meal-plan-lifecycle/03-states.md",
+      "contentHash": "sha256:7e4f5ffbef6eb495b4f6cda09e68e2ed95b725c06e3f4e6873da4f1d57c73930"
+    },
+    {
+      "id": "create",
+      "mapFocus": ["member", "e1", "manager", "e3", "plans"],
+      "title": "Creation picks the starting status",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/managers/meal_plan.go",
+      "pattern": "convertedInput\\.Status = string\\(types\\.InitialMealPlanStatus\\(convertedInput\\.Events\\)\\)",
+      "line": 110,
+      "selection": {
+        "start": { "line": 107, "character": 1 },
+        "end": { "line": 124, "character": 200 }
+      },
+      "description": "A plan with nothing to vote on is born finalized and enters the pipeline in the same request.",
+      "body": "meal-plan-lifecycle/04-create.md",
+      "contentHash": "sha256:0e00551bd760e2450126ee69e6f9b116f5628482da34fae21d3e2f924c439e03"
+    },
+    {
+      "id": "vote",
+      "mapFocus": ["member", "e1", "manager", "e3", "plans"],
+      "title": "Voting is gated by status, not by the clock",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/managers/meal_plan_option_vote.go",
+      "pattern": "eligible, err := m\\.db\\.MealPlanEventIsEligibleForVoting\\(ctx, mealPlanID, mealPlanEventID\\)",
+      "line": 72,
+      "selection": {
+        "start": { "line": 68, "character": 1 },
+        "end": { "line": 104, "character": 200 }
+      },
+      "description": "New ballots are accepted while the plan is awaiting votes, which is a little longer than until the deadline.",
+      "body": "meal-plan-lifecycle/05-vote.md",
+      "contentHash": "sha256:d70437bb72f0922ab2342f3fc5cc66e8122089d7a74f7b8de44eb2c5476b1bd2"
+    },
+    {
+      "id": "finalize-procedure",
+      "mapFocus": ["manager", "e2", "rules", "e4", "plans"],
+      "title": "One procedure behind both triggers",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/meal_plan_tally.go",
+      "pattern": "^func FinalizeMealPlan\\(",
+      "line": 248,
+      "selection": {
+        "start": { "line": 248, "character": 1 },
+        "end": { "line": 280, "character": 200 }
+      },
+      "description": "A member asking and the saga's first step both run this: read the electorate and the plan, tally, hand the result to the repository.",
+      "body": "meal-plan-lifecycle/06-finalize-procedure.md",
+      "contentHash": "sha256:23d66132023c3e79eeed93d24c3fb868681f9e4293c7750e405b7156b6ef795a"
+    },
+    {
+      "id": "tally",
+      "transition": "call",
+      "mapFocus": ["rules"],
+      "title": "The tally decides when, event by event",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/meal_plan_tally.go",
+      "pattern": "^func TallyMealPlan\\(",
+      "line": 87,
+      "selection": {
+        "start": { "line": 87, "character": 1 },
+        "end": { "line": 135, "character": 200 }
+      },
+      "description": "A pure function of the plan, the electorate and the time. Before the deadline it waits for every member; after it, it counts what it has.",
+      "body": "meal-plan-lifecycle/07-tally.md",
+      "contentHash": "sha256:5243651b38e751af430fe6fc298b509fccddd9eaab2735fd985229973f1cd8cf"
+    },
+    {
+      "id": "schulze",
+      "transition": "call",
+      "mapFocus": ["rules"],
+      "title": "Schulze picks the winner, chance breaks ties",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/meal_plan_tally.go",
+      "pattern": "^func decideEventWinner\\(",
+      "line": 170,
+      "selection": {
+        "start": { "line": 170, "character": 1 },
+        "end": { "line": 239, "character": 200 }
+      },
+      "description": "Each event is its own election over ranked ballots. A tie goes to a random pick among the options with the most pairwise wins.",
+      "body": "meal-plan-lifecycle/08-schulze.md",
+      "contentHash": "sha256:8a0e162f3eea821931957bce8915785308898939807ff4b9c0dfbd0b84938b0d"
+    },
+    {
+      "id": "scheduling",
+      "mapFocus": ["scheduler", "e5", "starter"],
+      "title": "The background trigger is a scheduled job",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/registration/registration.go",
+      "pattern": "name: jobMealPlanFinalizationStarter,",
+      "line": 214,
+      "selection": {
+        "start": { "line": 213, "character": 1 },
+        "end": { "line": 223, "character": 200 }
+      },
+      "description": "The domain contributes two jobs to the scheduler process. A job's name is also its distributed lock key.",
+      "body": "meal-plan-lifecycle/09-scheduling.md",
+      "contentHash": "sha256:7b9e0c0f77407a043a3e638ef2ba12f9401a29661d24e12aa5c4716f23319109"
+    },
+    {
+      "id": "starter",
+      "transition": "call",
+      "mapFocus": ["starter", "e7", "sagas"],
+      "title": "The starter claims plans and does nothing else",
+      "repo": "ddb",
+      "file": "backend/internal/services/mealplanning/workers/meal_plan_finalization/starter.go",
+      "pattern": "^func \\(w \\*Starter\\) Work\\(",
+      "line": 92,
+      "selection": {
+        "start": { "line": 92, "character": 1 },
+        "end": { "line": 133, "character": 200 }
+      },
+      "description": "Each tick reads plans the pipeline owes something to and writes one saga instance per plan, claim and instance in one transaction.",
+      "body": "meal-plan-lifecycle/10-starter.md",
+      "contentHash": "sha256:1bd846ef5fc02bece81e50a8e3cab4a4f19df9d9df579efc20084db507f81c84"
+    },
+    {
+      "id": "saga-finalize",
+      "mapFocus": ["sagas", "e8", "worker", "e9", "rules"],
+      "title": "Step one: finalize, or find it already done",
+      "repo": "ddb",
+      "file": "backend/internal/services/mealplanning/workers/meal_plan_finalization/saga.go",
+      "pattern": "^func finalize\\(",
+      "line": 83,
+      "selection": {
+        "start": { "line": 83, "character": 1 },
+        "end": { "line": 111, "character": 200 }
+      },
+      "description": "The saga's first step calls the same procedure a member does, and treats an already finalized plan as success.",
+      "body": "meal-plan-lifecycle/11-saga-finalize.md",
+      "contentHash": "sha256:600e10972de9f23c8f8605b22b121f397e5e9c0e80eeec4e50f87093f8c9e684"
+    },
+    {
+      "id": "create-tasks",
+      "mapFocus": ["worker", "e10", "plans"],
+      "title": "Step two: prep tasks from the winning recipes",
+      "repo": "ddb",
+      "file": "backend/internal/services/mealplanning/workers/meal_plan_finalization/saga.go",
+      "pattern": "^func createTasks\\(",
+      "line": 114,
+      "selection": {
+        "start": { "line": 114, "character": 1 },
+        "end": { "line": 175, "character": 200 }
+      },
+      "description": "The tasks and the flag saying they exist commit together, which is what lets the step run twice and write once.",
+      "body": "meal-plan-lifecycle/12-create-tasks.md",
+      "contentHash": "sha256:062c423dbf059fe1bc5773ae3158c3eb34b31df7b43a60e858e6ba3a53d8cec0"
+    },
+    {
+      "id": "grocery-list",
+      "mapFocus": ["worker", "e10", "plans"],
+      "title": "Step three: the grocery list, and where selections matter",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/grocerylistpreparation/list_creator.go",
+      "pattern": "selectedOptionIndex, hasSelection := selectionLookup\\[selectionKey\\]",
+      "line": 119,
+      "selection": {
+        "start": { "line": 112, "character": 1 },
+        "end": { "line": 132, "character": 200 }
+      },
+      "description": "Ingredients of chosen options are scaled and merged. A recipe option selection decides which alternative of an option group is bought.",
+      "body": "meal-plan-lifecycle/13-grocery-list.md",
+      "contentHash": "sha256:1ce85ef03e5a2f915f57cece7a9032c6cae9b6c3f6c750bc8f1b17efdaecf3fc"
+    },
+    {
+      "id": "reminders",
+      "mapFocus": ["scheduler", "e11", "reminders", "e12", "plans"],
+      "title": "Who gets told, and when",
+      "repo": "ddb",
+      "file": "backend/internal/services/mealplanning/workers/meal_plan_task_notifications/worker.go",
+      "pattern": "^func \\(w \\*Worker\\) notify\\(",
+      "line": 292,
+      "selection": {
+        "start": { "line": 292, "character": 1 },
+        "end": { "line": 304, "character": 200 }
+      },
+      "description": "Finalization mails nobody. What follows it is a push reminder per prep task, sent under a queue lease and guarded by a stamp.",
+      "body": "meal-plan-lifecycle/14-reminders.md",
+      "contentHash": "sha256:256033836c92a5281d1dc4b250cfa5e78d2f52e3831c71c5631067860847b069"
+    },
+    {
+      "id": "no-votes",
+      "mapFocus": ["rules", "worker", "plans"],
+      "title": "Edge case: the deadline passes and nobody voted",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/meal_plan_finalization.go",
+      "pattern": "^\\tMealPlanFinalizationState struct \\{",
+      "line": 41,
+      "selection": {
+        "start": { "line": 26, "character": 1 },
+        "end": { "line": 56, "character": 200 }
+      },
+      "description": "The plan finalizes with nothing chosen, the saga completes having created nothing, and no later action can change either.",
+      "body": "meal-plan-lifecycle/15-no-votes.md",
+      "contentHash": "sha256:e014455fa9604e8ebb830fc7df509d686c3dfd0e2478ef36f97e6f8f042eeee3"
+    }
+  ],
+  "nextTour": "How a row reaches the search index"
+}
