@@ -6,10 +6,10 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
 	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -50,7 +50,7 @@ type Job struct {
 	logger                logging.Logger
 	tracer                tracing.Tracer
 	handledRecordsCounter metrics.Int64Counter
-	oauth2Store           oauth2server.Store
+	oauth2Store           oauth2server.Sweeper
 	passwordResetStore    *passwordreset.SQLStore
 	refreshTokenStore     *refreshtokens.SQLStore
 	signInDevices         Sweeper
@@ -65,7 +65,7 @@ func NewDBCleaner(
 	logger logging.Logger,
 	tracerProvider tracing.Provider,
 	metricsProvider metrics.Provider,
-	oauth2Store oauth2server.Store,
+	oauth2Store oauth2server.Sweeper,
 	passwordResetStore *passwordreset.SQLStore,
 	refreshTokenStore *refreshtokens.SQLStore,
 	signInDevices Sweeper,

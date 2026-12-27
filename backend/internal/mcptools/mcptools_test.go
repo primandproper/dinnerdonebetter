@@ -11,12 +11,12 @@ import (
 
 	"github.com/primandproper/platform-go/v15/callers"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	oauth2mcp "github.com/primandproper/primitives-go/v2/authentication/oauth2server/mcp"
-	"github.com/primandproper/primitives-go/v2/database"
-	mockdatabase "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/fake"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	oauth2mcp "github.com/primandproper/primitives-go/v3/authentication/oauth2server/mcp"
+	"github.com/primandproper/primitives-go/v3/database"
+	mockdatabase "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/fake"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/mcp"

@@ -56,7 +56,7 @@ import (
 	"github.com/primandproper/platform-go/v15/billing"
 	"github.com/primandproper/platform-go/v15/identity"
 	"github.com/primandproper/platform-go/v15/webhooks"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The property names a report carries. They are platform's JSON field names for the same facts,

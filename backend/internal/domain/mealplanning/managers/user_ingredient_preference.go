@@ -7,11 +7,11 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/converters"
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 func (m *mealPlanningManager) ListUserIngredientPreferences(ctx context.Context, ownerID string, filter *filtering.QueryFilter) (*filtering.QueryFilteredResult[types.UserIngredientPreference], error) {

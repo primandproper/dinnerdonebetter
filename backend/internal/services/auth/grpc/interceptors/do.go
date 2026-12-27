@@ -10,14 +10,14 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/ratelimiting"
-	ratelimitingcfg "github.com/primandproper/primitives-go/v2/ratelimiting/config"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/ratelimiting"
+	ratelimitingcfg "github.com/primandproper/primitives-go/v3/ratelimiting/config"
 
 	"github.com/samber/do/v2"
 )
@@ -50,7 +50,7 @@ func RegisterAuthInterceptor(i do.Injector) {
 		}
 
 		return ProvidePrincipalExtractor(
-			do.MustInvoke[tokens.Issuer](i),
+			do.MustInvoke[tokens.IssuerVerifier](i),
 			do.MustInvoke[database.Client](i),
 			do.MustInvoke[platformidentity.Store](i),
 			do.MustInvoke[*signin.Service](i),
@@ -92,7 +92,7 @@ func RegisterAuthInterceptor(i do.Injector) {
 // platform's PasswordChangeMethods: everything a person told to change their password needs to
 // learn so, make the change, or end a login they no longer trust.
 func ProvidePrincipalExtractor(
-	tokenIssuer tokens.Issuer,
+	tokenVerifier tokens.Verifier,
 	client database.Client,
 	directory signingrpc.PrincipalDirectory,
 	signIns signingrpc.SignInChecker,
@@ -100,7 +100,7 @@ func ProvidePrincipalExtractor(
 	logger logging.Logger,
 	tracerProvider tracing.Provider,
 ) (*signingrpc.PrincipalExtractor, error) {
-	return signingrpc.NewPrincipalExtractor(tokenIssuer, client, directory,
+	return signingrpc.NewPrincipalExtractor(tokenVerifier, client, directory,
 		signingrpc.WithSignInCheck(signIns),
 		signingrpc.WithOrdinaryServiceRoles(authorization.OrdinaryServiceRoles),
 		signingrpc.WithAccessTokens(accessTokens),

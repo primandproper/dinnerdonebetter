@@ -5,9 +5,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
 	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 const passwordResetO11yName = "password_reset_token_db_client"

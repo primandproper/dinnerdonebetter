@@ -9,20 +9,20 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
 	billingpb "github.com/primandproper/platform-go/v15/billing/billingpb"
-	cachecfg "github.com/primandproper/primitives-go/v2/cache/config"
-	distributedlockcfg "github.com/primandproper/primitives-go/v2/distributedlock/config"
-	idempotencycfg "github.com/primandproper/primitives-go/v2/idempotency/config"
-	idempotencygrpc "github.com/primandproper/primitives-go/v2/idempotency/grpc"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	distributedlockcfg "github.com/primandproper/primitives-go/v3/distributedlock/config"
+	idempotencycfg "github.com/primandproper/primitives-go/v3/idempotency/config"
+	idempotencygrpc "github.com/primandproper/primitives-go/v3/idempotency/grpc"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
-	"google.golang.org/grpc/status"
 )
 
 // enabledIdempotencyConfig is a memory-backed manager. That is wrong in production for the
@@ -33,10 +33,10 @@ func enabledIdempotencyConfig() *config.APIServiceConfig {
 			Enabled: true,
 			Manager: idempotencycfg.Config{
 				KeyPrefix:   "test.",
-				Cache:       cachecfg.Config{Provider: cachecfg.ProviderMemory, Expiry: time.Hour},
+				Cache:       cachecfg.Config{Provider: cachecfg.ProviderMemory, Expiry: pointer.To(primitivesconfig.Duration(time.Hour))},
 				Lock:        distributedlockcfg.Config{Provider: distributedlockcfg.MemoryProvider},
-				TTL:         time.Hour,
-				InFlightTTL: time.Minute,
+				TTL:         primitivesconfig.Duration(time.Hour),
+				InFlightTTL: primitivesconfig.Duration(time.Minute),
 			},
 		},
 	}
@@ -120,7 +120,7 @@ func TestProvideIdempotencyInterceptor(T *testing.T) {
 		assert.Equal(t, 2, calls)
 	})
 
-	T.Run("with the same key from a different principal the request is refused", func(t *testing.T) {
+	T.Run("with the same key from a different principal the work runs again", func(t *testing.T) {
 		t.Parallel()
 
 		interceptor := buildTestIdempotencyInterceptor(t)
@@ -134,19 +134,17 @@ func TestProvideIdempotencyInterceptor(T *testing.T) {
 
 		info := &grpc.UnaryServerInfo{FullMethod: billingpb.BillingService_ArchiveSubscription_FullMethodName}
 
-		_, err := interceptor(withIdempotencyKey(withPrincipal(t.Context(), "user_1"), "key_1"), &billingpb.ArchiveSubscriptionRequest{}, info, handler)
+		first, err := interceptor(withIdempotencyKey(withPrincipal(t.Context(), "user_1"), "key_1"), &billingpb.ArchiveSubscriptionRequest{}, info, handler)
 		require.NoError(t, err)
 
-		// The principal is part of the fingerprint, so a second user reusing the same key
-		// reads as a key reused for a different request. That is refused, which is the
-		// property that matters: the only unacceptable outcome here would be handing
-		// user_2 the response recorded for user_1.
-		reply, err := interceptor(withIdempotencyKey(withPrincipal(t.Context(), "user_2"), "key_1"), &billingpb.ArchiveSubscriptionRequest{}, info, handler)
-		require.Error(t, err)
-		assert.Equal(t, codes.InvalidArgument, status.Code(err))
-		assert.Nil(t, reply, "another principal's recorded response was returned")
+		// Each principal has a key space of its own, so a second user's key is a new one and
+		// its request runs. The property that matters is that user_2 is never handed the
+		// response recorded for user_1.
+		second, err := interceptor(withIdempotencyKey(withPrincipal(t.Context(), "user_2"), "key_1"), &billingpb.ArchiveSubscriptionRequest{}, info, handler)
+		require.NoError(t, err)
+		assert.NotSame(t, first, second, "another principal's recorded response was returned")
 
-		assert.Equal(t, 1, calls)
+		assert.Equal(t, 2, calls)
 	})
 
 	T.Run("with a method outside the filter the handler always runs", func(t *testing.T) {

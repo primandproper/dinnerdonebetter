@@ -13,20 +13,21 @@ import (
 	meteringcfg "github.com/primandproper/platform-go/v15/metering/config"
 	"github.com/primandproper/platform-go/v15/service"
 	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
-	analyticscfg "github.com/primandproper/primitives-go/v2/analytics/config"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	emailcfg "github.com/primandproper/primitives-go/v2/email/config"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	featureflagscfg "github.com/primandproper/primitives-go/v2/featureflags/config"
-	httpclientcfg "github.com/primandproper/primitives-go/v2/httpclient"
-	msgconfig "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	"github.com/primandproper/primitives-go/v2/observability"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	"github.com/primandproper/primitives-go/v2/routing/backends/chi"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
-	"github.com/primandproper/primitives-go/v2/server/grpc"
-	"github.com/primandproper/primitives-go/v2/server/http"
+	analyticscfg "github.com/primandproper/primitives-go/v3/analytics/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	emailcfg "github.com/primandproper/primitives-go/v3/email/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	featureflagscfg "github.com/primandproper/primitives-go/v3/featureflags/config"
+	httpclientcfg "github.com/primandproper/primitives-go/v3/httpclient"
+	msgconfig "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/observability"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	"github.com/primandproper/primitives-go/v3/routing/backends/chi"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
+	"github.com/primandproper/primitives-go/v3/server/grpc"
+	"github.com/primandproper/primitives-go/v3/server/http"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -47,7 +48,7 @@ func TestLoadConfigFromEnvironment(T *testing.T) {
 		cfg := &APIServiceConfig{
 			Service: service.Config{
 				Database: &databasecfg.Config{
-					Debug: true,
+					LogQueries: true,
 				},
 			},
 		}
@@ -63,7 +64,7 @@ func TestLoadConfigFromEnvironment(T *testing.T) {
 		require.NoError(t, err)
 		assert.NotNil(t, actual)
 
-		assert.True(t, actual.Service.Database.Debug)
+		assert.True(t, actual.Service.Database.LogQueries)
 	})
 
 	// prior TODOs count here too
@@ -71,7 +72,7 @@ func TestLoadConfigFromEnvironment(T *testing.T) {
 		cfg := &APIServiceConfig{
 			Service: service.Config{
 				Database: &databasecfg.Config{
-					Debug: true,
+					LogQueries: true,
 				},
 			},
 		}
@@ -111,7 +112,7 @@ func TestLoadConfigFromEnvironment(T *testing.T) {
 		require.NotNil(t, actual)
 
 		require.NotNil(t, actual.Services.Payments.Capitalism.RevenueCat)
-		assert.Equal(t, "example_webhook_secret", actual.Services.Payments.Capitalism.RevenueCat.WebhookSecret)
+		assert.EqualValues(t, "example_webhook_secret", actual.Services.Payments.Capitalism.RevenueCat.WebhookSecret)
 	})
 
 	T.Run("with invalid config file", func(t *testing.T) {
@@ -358,8 +359,8 @@ func TestAsyncMessageHandlerConfig_ValidateWithContext(T *testing.T) {
 // validDatabaseConfigForTest returns a database block that validates.
 func validDatabaseConfigForTest() *databasecfg.Config {
 	return &databasecfg.Config{
-		Provider: databasecfg.ProviderPostgres,
-		Debug:    true,
+		Provider:   databasecfg.ProviderPostgres,
+		LogQueries: true,
 		ReadConnection: databasecfg.ConnectionDetails{
 			Username: "user",
 			Password: "pass",
@@ -389,13 +390,13 @@ func validAPIServiceBlocksForTest() service.Config {
 		},
 		HTTPServer: &http.Config{
 			Port:            8080,
-			StartupDeadline: time.Minute,
+			StartupDeadline: primitivesconfig.Duration(time.Minute),
 		},
 		GRPCServer:   &grpc.Config{Port: 8081},
 		Database:     validDatabaseConfigForTest(),
 		MessageQueue: &msgconfig.Config{Consumer: msgconfig.MessageQueueConfig{Provider: msgconfig.ProviderNoop}, Publisher: msgconfig.MessageQueueConfig{Provider: msgconfig.ProviderNoop}},
 		FeatureFlags: &featureflagscfg.Config{Provider: featureflagscfg.ProviderNoop},
-		HTTPClient:   &httpclientcfg.Config{Timeout: time.Minute},
+		HTTPClient:   &httpclientcfg.Config{Timeout: primitivesconfig.Duration(time.Minute)},
 	}
 }
 

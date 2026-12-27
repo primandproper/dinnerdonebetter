@@ -37,7 +37,7 @@ import (
 	waitlistspb "github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
 	webhooksgrpc "github.com/primandproper/platform-go/v15/webhooks/grpc"
 	webhookspb "github.com/primandproper/platform-go/v15/webhooks/webhookspb"
-	platformgrpc "github.com/primandproper/primitives-go/v2/server/grpc"
+	platformgrpc "github.com/primandproper/primitives-go/v3/server/grpc"
 
 	"github.com/samber/do/v2"
 	"google.golang.org/grpc"

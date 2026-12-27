@@ -12,12 +12,12 @@ import (
 	"github.com/primandproper/platform-go/v15/billing/standing"
 	billingsync "github.com/primandproper/platform-go/v15/billing/sync"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	capitalismcfg "github.com/primandproper/primitives-go/v2/capitalism/config"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"github.com/samber/do/v2"
 )
@@ -85,13 +85,13 @@ func ProvideWebhookHandlers(
 			return nil, platformerrors.Wrapf(platformerrors.ErrUnknownProvider, "%s webhook endpoint provider %q", provider, capitalismConfig.Provider)
 		}
 
-		manager, err := capitalismcfg.NewPaymentManager(ctx, capitalismConfig,
+		events, err := capitalismcfg.NewWebhookHandler(ctx, capitalismConfig,
 			capitalismcfg.WithLogger(logger),
 			capitalismcfg.WithTracerProvider(tracerProvider),
 			capitalismcfg.WithMetricsProvider(metricsProvider),
 		)
 		if err != nil {
-			return nil, platformerrors.Wrapf(err, "building the %s payment manager", provider)
+			return nil, platformerrors.Wrapf(err, "building the %s event verifier", provider)
 		}
 
 		syncer, err := billingsync.New(store, place,
@@ -104,7 +104,7 @@ func ProvideWebhookHandlers(
 			return nil, platformerrors.Wrapf(err, "building the %s billing syncer", provider)
 		}
 
-		handler, err := billinghttp.NewWebhookHandler(manager, syncer, client,
+		handler, err := billinghttp.NewWebhookHandler(events, syncer, client,
 			billinghttp.WithScopeResolver(billinghttp.GlobalScope),
 			billinghttp.WithLogger(logger),
 			billinghttp.WithTracerProvider(tracerProvider),

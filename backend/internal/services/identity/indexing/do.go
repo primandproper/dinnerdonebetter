@@ -5,7 +5,7 @@ import (
 
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
 	searchsync "github.com/primandproper/platform-go/v15/searchsync"
-	"github.com/primandproper/primitives-go/v2/database"
+	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/samber/do/v2"
 )

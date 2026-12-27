@@ -12,10 +12,10 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
 	"github.com/primandproper/platform-go/v15/webhooks"
-	notifications "github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	notifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // handleIdentityOutboundNotification turns platform's identity, sign-in and password reset events

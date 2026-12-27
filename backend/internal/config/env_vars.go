@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	platformconfig "github.com/primandproper/primitives-go/v2/config"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
 )
 
 const (

@@ -10,9 +10,9 @@ import (
 
 	commentsmock "github.com/primandproper/platform-go/v15/comments/mock"
 	registrymock "github.com/primandproper/platform-go/v15/mediaregistry/mock"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	mockuploads "github.com/primandproper/primitives-go/v2/uploads/mock"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	mockuploads "github.com/primandproper/primitives-go/v3/uploads/mock"
 
 	"github.com/stretchr/testify/assert"
 )

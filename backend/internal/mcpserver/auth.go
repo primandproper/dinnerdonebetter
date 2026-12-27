@@ -14,12 +14,12 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/authentication/totp"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/totp"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // claimAccountID is the Subject claim carrying the account a token acts on behalf of.

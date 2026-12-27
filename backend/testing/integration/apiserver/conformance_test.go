@@ -52,17 +52,17 @@ import (
 	settingsclient "github.com/primandproper/platform-go/v15/settings/grpc/client"
 	waitlistsclient "github.com/primandproper/platform-go/v15/waitlists/grpc/client"
 	webhooksclient "github.com/primandproper/platform-go/v15/webhooks/grpc/client"
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/email"
-	emailnoop "github.com/primandproper/primitives-go/v2/email/noop"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/email"
+	emailnoop "github.com/primandproper/primitives-go/v3/email/noop"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/pquerna/otp/totp"
 	"google.golang.org/grpc"
@@ -867,10 +867,7 @@ func queuedMail(ctx context.Context, match func(*mail.Mail) bool) (*mail.Mail, e
 		return nil, err
 	}
 
-	emailer, err := emailnoop.NewEmailer()
-	if err != nil {
-		return nil, err
-	}
+	emailer := emailnoop.NewEmailer()
 
 	var decoded *mail.Mail
 

@@ -12,8 +12,8 @@ import (
 	pgtesting "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/testing"
 
 	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/primitives-go/v2/fake"
-	"github.com/primandproper/primitives-go/v2/filtering"
+	"github.com/primandproper/primitives-go/v3/fake"
+	"github.com/primandproper/primitives-go/v3/filtering"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

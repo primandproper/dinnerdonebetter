@@ -12,8 +12,8 @@ import (
 	platformdataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
 	"github.com/primandproper/platform-go/v15/operations"
 	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/uploads"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/uploads"
 
 	"github.com/samber/do/v2"
 )

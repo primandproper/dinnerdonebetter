@@ -1,12 +1,16 @@
 {
 	"service": {
 		"database": {
+			"connMaxLifetime": "30m0s",
+			"maxIdleConns": 5,
+			"maxOpenConns": 7,
 			"provider": "postgres",
 			"readConnection": {
 				"username": "api_db_user",
 				"password": "REPLACE_AT_DEPLOY",
 				"database": "dinner-done-better",
 				"hostname": "REPLACE_AT_DEPLOY",
+				"sslMode": "prefer",
 				"port": 5432
 			},
 			"writeConnection": {
@@ -14,13 +18,11 @@
 				"password": "REPLACE_AT_DEPLOY",
 				"database": "dinner-done-better",
 				"hostname": "REPLACE_AT_DEPLOY",
+				"sslMode": "prefer",
 				"port": 5432
 			},
-			"pingWaitPeriod": 1000000000,
+			"pingWaitPeriod": "1s",
 			"maxPingAttempts": 50,
-			"connMaxLifetime": 1800000000000,
-			"maxIdleConns": 5,
-			"maxOpenConns": 7,
 			"runMigrations": true
 		},
 		"encoding": {
@@ -42,7 +44,7 @@
 			"port": 8001
 		},
 		"httpClient": {
-			"timeout": 10000000000,
+			"timeout": "10s",
 			"maxIdleConns": 100,
 			"maxIdleConnsPerHost": 100,
 			"enableTracing": true
@@ -52,7 +54,7 @@
 				"teamID": "K8R2Q5UWQS",
 				"bundleID": "com.dinnerdonebetter.ios"
 			},
-			"startupDeadline": 60000000000,
+			"startupDeadline": "1m0s",
 			"port": 8000
 		},
 		"messageQueue": {
@@ -71,13 +73,14 @@
 		},
 		"name": "api_server",
 		"observability": {
-			"profiling": {
-				"pyroscope": {
-					"serverAddress": "https://profiles-prod-001.grafana.net",
-					"uploadRate": 15000000000
+			"tracing": {
+				"otelgrpc": {
+					"collector_endpoint": "otel-collector-svc.prod.svc.cluster.local:4317",
+					"insecure": true
 				},
-				"serviceName": "api_server",
-				"provider": "pyroscope"
+				"spanCollectionProbability": 1,
+				"service_name": "api_server",
+				"provider": "otelgrpc"
 			},
 			"logging": {
 				"serviceName": "api_server",
@@ -85,14 +88,22 @@
 				"otelslog": {
 					"endpointURL": "otel-collector-svc.prod.svc.cluster.local:4317",
 					"insecure": true,
-					"timeout": 2000000000
+					"timeout": "2s"
 				},
 				"provider": "otelslog"
+			},
+			"profiling": {
+				"pyroscope": {
+					"serverAddress": "https://profiles-prod-001.grafana.net",
+					"uploadRate": "15s"
+				},
+				"serviceName": "api_server",
+				"provider": "pyroscope"
 			},
 			"metrics": {
 				"otelgrpc": {
 					"metricsCollectorEndpoint": "otel-collector-svc.prod.svc.cluster.local:4317",
-					"collectionInterval": 30000000000,
+					"collectionInterval": "30s",
 					"insecure": true,
 					"enableRuntimeMetrics": true,
 					"enableHostMetrics": true
@@ -100,15 +111,6 @@
 				"serviceName": "api_server",
 				"provider": "otelgrpc",
 				"enabled": true
-			},
-			"tracing": {
-				"otelgrpc": {
-					"collector_endpoint": "otel-collector-svc.prod.svc.cluster.local:4317",
-					"insecure": true
-				},
-				"service_name": "api_server",
-				"provider": "otelgrpc",
-				"spanCollectionProbability": 1
 			}
 		},
 		"shutdownTimeout": 10000000000
@@ -124,7 +126,7 @@
 				"ttl": "8760h0m0s"
 			}
 		},
-		"sweepInterval": 300000000000,
+		"sweepInterval": "5m0s",
 		"retention": 86400000000000,
 		"tokenBytes": 32,
 		"maxTokenLength": 512
@@ -146,7 +148,7 @@
 			"authKeyPath": "/mnt/apns/apns-auth-key.p8",
 			"teamID": "K8R2Q5UWQS",
 			"bundleID": "com.dinnerdonebetter.ios",
-			"production": true
+			"environment": "production"
 		},
 		"fcm": {},
 		"provider": "apns_fcm"
@@ -193,6 +195,7 @@
 			"provider": "paseto",
 			"issuer": "dinner-done-better",
 			"audience": "https://http-api.dinnerdonebetter.com",
+			"currentKeyID": "k1",
 			"base64EncodedSigningKey": "SEVSRUlTQTMyQ0hBUlNFQ1JFVFdISUNISVNNQURFVVA="
 		},
 		"passkey": {
@@ -205,7 +208,7 @@
 					"https://www.dinnerdonebetter.com",
 					"https://admin.dinnerdonebetter.com"
 				],
-				"ceremonyTimeout": 120000000000
+				"ceremonyTimeout": "2m0s"
 			}
 		}
 	},
@@ -234,9 +237,11 @@
 				"provider": "paseto",
 				"issuer": "dinner-done-better",
 				"audience": "https://http-api.dinnerdonebetter.com",
+				"currentKeyID": "k1",
 				"base64EncodedSigningKey": "SEVSRUlTQTMyQ0hBUlNFQ1JFVFdISUNISVNNQURFVVA="
 			},
 			"rateLimiting": {
+				"name": "auth",
 				"provider": "memory",
 				"requestsPerSecond": 2,
 				"burstSize": 20
@@ -246,7 +251,7 @@
 				"database": {
 					"tablePrefix": "ddb"
 				},
-				"sweepInterval": 0,
+				"sweepInterval": "0s",
 				"issuer": "https://http-api.dinnerdonebetter.com",
 				"resources": [
 					"https://http-api.dinnerdonebetter.com"
@@ -280,11 +285,11 @@
 		},
 		"flusher": {
 			"backoff": {
+				"jitter": "equal",
 				"maxAttempts": 10,
-				"initialDelay": 1000000000,
-				"maxDelay": 300000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "1s",
+				"maxDelay": "5m0s",
+				"multiplier": 2
 			},
 			"leaseDuration": 300000000000,
 			"flushTimeout": 30000000000,
@@ -336,12 +341,10 @@
 			"recoverBatchSize": 200
 		},
 		"recover": {
-			"interval": 60000000000,
-			"leaseTTL": 60000000000
+			"interval": "1m0s"
 		},
 		"reap": {
-			"interval": 3600000000000,
-			"leaseTTL": 600000000000
+			"interval": "1h0m0s"
 		},
 		"queue": {
 			"name": "operations",
@@ -371,16 +374,17 @@
 		"circuitBreaker": {
 			"name": "webhook_delivery",
 			"circuitBreakerErrorPercentage": 0.5,
-			"circuitBreakerMinimumOccurrenceThreshold": 100
+			"circuitBreakerMinimumOccurrenceThreshold": 100,
+			"circuitBreakerOpenDuration": "10s"
 		},
 		"worker": {
 			"userAgent": "Dinner Done Better Webhooks/1",
 			"backoff": {
+				"jitter": "equal",
 				"maxAttempts": 10,
-				"initialDelay": 5000000000,
-				"maxDelay": 3600000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "5s",
+				"maxDelay": "1h0m0s",
+				"multiplier": 2
 			},
 			"pollInterval": 1000000000,
 			"leaseDuration": 120000000000,
@@ -393,7 +397,7 @@
 			"reapBatchSize": 1000
 		},
 		"httpClient": {
-			"timeout": 10000000000,
+			"timeout": "10s",
 			"maxIdleConns": 100,
 			"maxIdleConnsPerHost": 100
 		}

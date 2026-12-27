@@ -17,14 +17,14 @@ import (
 
 	identity "github.com/primandproper/platform-go/v15/identity"
 	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/authentication/totp"
-	totpmock "github.com/primandproper/primitives-go/v2/authentication/totp/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	mockdatabase "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/totp"
+	totpmock "github.com/primandproper/primitives-go/v3/authentication/totp/mock"
+	"github.com/primandproper/primitives-go/v3/database"
+	mockdatabase "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -104,14 +104,14 @@ func newLoginHarness(t *testing.T) *loginHarness {
 	}
 
 	totpVerifier := &totpmock.VerifierMock{
-		VerifyFunc: func(_ context.Context, _, code string) error {
+		VerifyFunc: func(_ context.Context, _, code string) (totp.Step, error) {
 			switch code {
 			case exampleTOTPToken:
-				return nil
+				return 1, nil
 			case "":
-				return totp.ErrCodeRequired
+				return 0, totp.ErrCodeRequired
 			default:
-				return totp.ErrInvalidCode
+				return 0, totp.ErrInvalidCode
 			}
 		},
 	}
@@ -282,7 +282,7 @@ func mockDBForTest() *mockdatabase.ClientMock {
 	return &mockdatabase.ClientMock{
 		ReaderFunc: func() database.SQLQueryExecutor { return nil },
 		WriterFunc: func() database.SQLQueryExecutor { return nil },
-		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error) error {
+		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 			return fn(nil)
 		},
 	}

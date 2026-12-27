@@ -8,12 +8,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -171,11 +172,11 @@ func (q *repository) CreateRecipeRating(ctx context.Context, input *types.Recipe
 			BelongsToRecipe: input.BelongsToRecipe,
 			Notes:           input.Notes,
 			CreatedByUser:   input.CreatedByUser,
-			Taste:           database.NullStringFromFloat32(input.Taste),
-			Difficulty:      database.NullStringFromFloat32(input.Difficulty),
-			Cleanup:         database.NullStringFromFloat32(input.Cleanup),
-			Instructions:    database.NullStringFromFloat32(input.Instructions),
-			Overall:         database.NullStringFromFloat32(input.Overall),
+			Taste:           nullable.NullStringFromFloat32(input.Taste),
+			Difficulty:      nullable.NullStringFromFloat32(input.Difficulty),
+			Cleanup:         nullable.NullStringFromFloat32(input.Cleanup),
+			Instructions:    nullable.NullStringFromFloat32(input.Instructions),
+			Overall:         nullable.NullStringFromFloat32(input.Overall),
 		})
 	}); err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing recipe rating creation query")
@@ -217,11 +218,11 @@ func (q *repository) UpdateRecipeRating(ctx context.Context, updated *types.Reci
 	}, func(tx database.Tx) error {
 		_, updateErr := q.generatedQuerier.UpdateRecipeRating(ctx, tx, &generated.UpdateRecipeRatingParams{
 			BelongsToRecipe: updated.BelongsToRecipe,
-			Taste:           database.NullStringFromFloat32(updated.Taste),
-			Difficulty:      database.NullStringFromFloat32(updated.Difficulty),
-			Cleanup:         database.NullStringFromFloat32(updated.Cleanup),
-			Instructions:    database.NullStringFromFloat32(updated.Instructions),
-			Overall:         database.NullStringFromFloat32(updated.Overall),
+			Taste:           nullable.NullStringFromFloat32(updated.Taste),
+			Difficulty:      nullable.NullStringFromFloat32(updated.Difficulty),
+			Cleanup:         nullable.NullStringFromFloat32(updated.Cleanup),
+			Instructions:    nullable.NullStringFromFloat32(updated.Instructions),
+			Overall:         nullable.NullStringFromFloat32(updated.Overall),
 			Notes:           updated.Notes,
 			ID:              updated.ID,
 		})
@@ -275,17 +276,17 @@ func (q *repository) ArchiveRecipeRating(ctx context.Context, recipeID, recipeRa
 func recipeRatingFromRow(result *generated.RecipeRatings) *types.RecipeRating {
 	return &types.RecipeRating{
 		CreatedAt:       result.CreatedAt,
-		LastUpdatedAt:   database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:      database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:   nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:      nullable.TimePointerFromNullTime(result.ArchivedAt),
 		Notes:           result.Notes,
 		ID:              result.ID,
 		BelongsToRecipe: result.BelongsToRecipe,
 		CreatedByUser:   result.CreatedByUser,
-		Taste:           database.Float32FromNullString(result.Taste),
-		Instructions:    database.Float32FromNullString(result.Instructions),
-		Overall:         database.Float32FromNullString(result.Overall),
-		Cleanup:         database.Float32FromNullString(result.Cleanup),
-		Difficulty:      database.Float32FromNullString(result.Difficulty),
+		Taste:           float32FromNullString(result.Taste),
+		Instructions:    float32FromNullString(result.Instructions),
+		Overall:         float32FromNullString(result.Overall),
+		Cleanup:         float32FromNullString(result.Cleanup),
+		Difficulty:      float32FromNullString(result.Difficulty),
 	}
 }
 
@@ -295,16 +296,16 @@ func recipeRatingFromRow(result *generated.RecipeRatings) *types.RecipeRating {
 func recipeRatingFromListRow(result *generated.GetRecipeRatingsForRecipeRow) *types.RecipeRating {
 	return &types.RecipeRating{
 		CreatedAt:       result.CreatedAt,
-		LastUpdatedAt:   database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:      database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:   nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:      nullable.TimePointerFromNullTime(result.ArchivedAt),
 		Notes:           result.Notes,
 		ID:              result.ID,
 		BelongsToRecipe: result.BelongsToRecipe,
 		CreatedByUser:   result.CreatedByUser,
-		Taste:           database.Float32FromNullString(result.Taste),
-		Instructions:    database.Float32FromNullString(result.Instructions),
-		Overall:         database.Float32FromNullString(result.Overall),
-		Cleanup:         database.Float32FromNullString(result.Cleanup),
-		Difficulty:      database.Float32FromNullString(result.Difficulty),
+		Taste:           float32FromNullString(result.Taste),
+		Instructions:    float32FromNullString(result.Instructions),
+		Overall:         float32FromNullString(result.Overall),
+		Cleanup:         float32FromNullString(result.Cleanup),
+		Difficulty:      float32FromNullString(result.Difficulty),
 	}
 }

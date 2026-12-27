@@ -5,7 +5,7 @@ import (
 	platformentitlements "github.com/primandproper/platform-go/v15/entitlements"
 	entitlementscfg "github.com/primandproper/platform-go/v15/entitlements/config"
 	platformmetering "github.com/primandproper/platform-go/v15/metering"
-	"github.com/primandproper/primitives-go/v2/database"
+	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/samber/do/v2"
 )

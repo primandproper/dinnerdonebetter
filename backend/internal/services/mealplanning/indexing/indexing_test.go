@@ -12,7 +12,7 @@ import (
 
 	searchsync "github.com/primandproper/platform-go/v15/searchsync"
 	syncsource "github.com/primandproper/platform-go/v15/searchsync/source"
-	textsearchmock "github.com/primandproper/primitives-go/v2/search/text/mock"
+	textsearchmock "github.com/primandproper/primitives-go/v3/search/text/mock"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

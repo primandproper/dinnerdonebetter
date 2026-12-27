@@ -7,9 +7,9 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication/sessions"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	errorsgrpc "github.com/primandproper/primitives-go/v2/errors/grpc"
-	"github.com/primandproper/primitives-go/v2/identifiers"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	errorsgrpc "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/identifiers"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

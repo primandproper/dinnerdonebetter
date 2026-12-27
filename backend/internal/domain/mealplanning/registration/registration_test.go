@@ -12,8 +12,9 @@ import (
 	mealplanningsvc "github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/grpc"
 
 	platformcomments "github.com/primandproper/platform-go/v15/comments"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/assert"
@@ -41,8 +42,8 @@ func TestScheduledJobs(T *testing.T) {
 		i := do.New()
 		do.ProvideValue(i, &config.ScheduledJobsConfig{
 			MealPlanning: config.MealPlanningScheduledJobsConfig{
-				MealPlanFinalizationStarter: jobscfg.JobConfig{Interval: time.Minute},
-				MealPlanTaskNotifications:   jobscfg.JobConfig{Interval: time.Minute},
+				MealPlanFinalizationStarter: jobscfg.JobConfig{Interval: primitivesconfig.Duration(time.Minute)},
+				MealPlanTaskNotifications:   jobscfg.JobConfig{Interval: primitivesconfig.Duration(time.Minute)},
 			},
 		})
 
@@ -63,8 +64,8 @@ func TestScheduledJobs(T *testing.T) {
 		i := do.New()
 		do.ProvideValue(i, &config.ScheduledJobsConfig{
 			MealPlanning: config.MealPlanningScheduledJobsConfig{
-				MealPlanFinalizationStarter: jobscfg.JobConfig{Interval: time.Minute, Disabled: true},
-				MealPlanTaskNotifications:   jobscfg.JobConfig{Interval: time.Minute},
+				MealPlanFinalizationStarter: jobscfg.JobConfig{Interval: primitivesconfig.Duration(time.Minute), Disabled: true},
+				MealPlanTaskNotifications:   jobscfg.JobConfig{Interval: primitivesconfig.Duration(time.Minute)},
 			},
 		})
 
@@ -81,7 +82,7 @@ func TestScheduledJobs(T *testing.T) {
 		do.ProvideValue(i, &config.ScheduledJobsConfig{
 			MealPlanning: config.MealPlanningScheduledJobsConfig{
 				MealPlanFinalizationStarter: jobscfg.JobConfig{Schedule: "not a cron spec"},
-				MealPlanTaskNotifications:   jobscfg.JobConfig{Interval: time.Minute},
+				MealPlanTaskNotifications:   jobscfg.JobConfig{Interval: primitivesconfig.Duration(time.Minute)},
 			},
 		})
 

@@ -11,7 +11,7 @@ import (
 	platformdevices "github.com/primandproper/platform-go/v15/authentication/signin/devices"
 	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
 	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	"github.com/primandproper/primitives-go/v2/identifiers"
+	"github.com/primandproper/primitives-go/v3/identifiers"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

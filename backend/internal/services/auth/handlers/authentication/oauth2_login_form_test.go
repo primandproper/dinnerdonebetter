@@ -17,13 +17,13 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
 	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -77,7 +77,7 @@ func newFormHarness(t *testing.T) *formHarness {
 	db := &databasemock.ClientMock{
 		ReaderFunc: func() database.SQLQueryExecutor { return nil },
 		WriterFunc: func() database.SQLQueryExecutor { return nil },
-		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error) error {
+		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 			return fn(nil)
 		},
 	}

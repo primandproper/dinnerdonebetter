@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	ratelimitingcfg "github.com/primandproper/primitives-go/v2/ratelimiting/config"
+	ratelimitingcfg "github.com/primandproper/primitives-go/v3/ratelimiting/config"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -23,7 +23,7 @@ func TestConfig_Validate(T *testing.T) {
 				Provider: oauth2servercfg.ProviderMemory,
 				Issuer:   "https://example.com",
 			},
-			RateLimiting: ratelimitingcfg.Config{Provider: ratelimitingcfg.ProviderMemory},
+			RateLimiting: ratelimitingcfg.Config{Name: "test", Provider: ratelimitingcfg.ProviderMemory},
 		}
 
 		assert.NoError(t, cfg.ValidateWithContext(ctx))
@@ -61,7 +61,7 @@ func TestConfig_Validate(T *testing.T) {
 				Provider: "postgres",
 				Issuer:   "https://example.com",
 			},
-			RateLimiting: ratelimitingcfg.Config{Provider: ratelimitingcfg.ProviderMemory},
+			RateLimiting: ratelimitingcfg.Config{Name: "test", Provider: ratelimitingcfg.ProviderMemory},
 		}
 
 		assert.Error(t, cfg.ValidateWithContext(ctx))

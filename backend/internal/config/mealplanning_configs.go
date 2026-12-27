@@ -8,7 +8,7 @@ import (
 	"fmt"
 
 	"github.com/primandproper/platform-go/v15/workqueue"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/hashicorp/go-multierror"

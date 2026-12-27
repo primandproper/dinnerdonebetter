@@ -16,13 +16,13 @@ import (
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
 	"github.com/primandproper/platform-go/v15/outbox"
 	"github.com/primandproper/platform-go/v15/saga"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	pglock "github.com/primandproper/primitives-go/v2/distributedlock/postgres"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	pglock "github.com/primandproper/primitives-go/v3/distributedlock/postgres"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // StartSagaWorker builds a saga worker over the given database and runs it until the returned

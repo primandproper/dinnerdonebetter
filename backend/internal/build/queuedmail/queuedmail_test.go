@@ -14,16 +14,16 @@ import (
 	identity "github.com/primandproper/platform-go/v15/identity"
 	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
 	"github.com/primandproper/platform-go/v15/notifications/mail"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	mockdatabase "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/email"
-	emailmock "github.com/primandproper/primitives-go/v2/email/mock"
-	"github.com/primandproper/primitives-go/v2/fake"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	mockdatabase "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/email"
+	emailmock "github.com/primandproper/primitives-go/v3/email/mock"
+	"github.com/primandproper/primitives-go/v3/fake"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -75,7 +75,7 @@ func buildTransport(t *testing.T) *transport {
 	db := &mockdatabase.ClientMock{
 		DialectFunc: func() dialect.Dialect { return dialect.Postgres },
 		ReaderFunc:  func() database.SQLQueryExecutor { return executor },
-		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error) error {
+		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 			return fn(database.NewTxForTesting(executor))
 		},
 	}
@@ -85,9 +85,9 @@ func buildTransport(t *testing.T) *transport {
 	require.NoError(t, err)
 
 	emailer := &emailmock.EmailerMock{
-		SendEmailFunc: func(_ context.Context, msg *email.OutboundEmailMessage) error {
+		SendEmailFunc: func(_ context.Context, msg *email.OutboundEmailMessage) (*email.Receipt, error) {
 			tr.sent = append(tr.sent, msg)
-			return nil
+			return &email.Receipt{}, nil
 		},
 	}
 

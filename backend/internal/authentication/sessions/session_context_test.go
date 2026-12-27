@@ -6,8 +6,8 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

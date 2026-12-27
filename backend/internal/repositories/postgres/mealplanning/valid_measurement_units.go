@@ -8,12 +8,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -262,7 +263,7 @@ func (q *repository) CreateValidMeasurementUnit(ctx context.Context, input *type
 			Slug:        input.Slug,
 			PluralName:  input.PluralName,
 			ID:          input.ID,
-			Volumetric:  database.NullBoolFromBool(input.Volumetric),
+			Volumetric:  nullable.NullBoolFromBool(input.Volumetric),
 			Universal:   input.Universal,
 			Metric:      input.Metric,
 			Imperial:    input.Imperial,
@@ -311,7 +312,7 @@ func (q *repository) UpdateValidMeasurementUnit(ctx context.Context, updated *ty
 			Slug:        updated.Slug,
 			PluralName:  updated.PluralName,
 			ID:          updated.ID,
-			Volumetric:  database.NullBoolFromBool(updated.Volumetric),
+			Volumetric:  nullable.NullBoolFromBool(updated.Volumetric),
 			Universal:   updated.Universal,
 			Metric:      updated.Metric,
 			Imperial:    updated.Imperial,
@@ -384,15 +385,15 @@ func (q *repository) ArchiveValidMeasurementUnit(ctx context.Context, validMeasu
 func validMeasurementUnitFromRow(result *generated.GetValidMeasurementUnitRow) *types.ValidMeasurementUnit {
 	return &types.ValidMeasurementUnit{
 		CreatedAt:     result.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
 		Name:          result.Name,
 		IconPath:      result.IconPath,
 		ID:            result.ID,
 		Description:   result.Description,
 		PluralName:    result.PluralName,
 		Slug:          result.Slug,
-		Volumetric:    database.BoolFromNullBool(result.Volumetric),
+		Volumetric:    nullable.BoolFromNullBool(result.Volumetric),
 		Universal:     result.Universal,
 		Metric:        result.Metric,
 		Imperial:      result.Imperial,
@@ -405,15 +406,15 @@ func validMeasurementUnitFromRow(result *generated.GetValidMeasurementUnitRow) *
 func validMeasurementUnitFromListRow(result *generated.GetValidMeasurementUnitsRow) *types.ValidMeasurementUnit {
 	return &types.ValidMeasurementUnit{
 		CreatedAt:     result.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
 		Name:          result.Name,
 		IconPath:      result.IconPath,
 		ID:            result.ID,
 		Description:   result.Description,
 		PluralName:    result.PluralName,
 		Slug:          result.Slug,
-		Volumetric:    database.BoolFromNullBool(result.Volumetric),
+		Volumetric:    nullable.BoolFromNullBool(result.Volumetric),
 		Universal:     result.Universal,
 		Metric:        result.Metric,
 		Imperial:      result.Imperial,

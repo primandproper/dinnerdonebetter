@@ -7,7 +7,7 @@ import (
 
 	platformwebhooks "github.com/primandproper/platform-go/v15/webhooks"
 	webhookspb "github.com/primandproper/platform-go/v15/webhooks/webhookspb"
-	"github.com/primandproper/primitives-go/v2/identifiers"
+	"github.com/primandproper/primitives-go/v3/identifiers"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

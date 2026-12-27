@@ -11,12 +11,12 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"github.com/samber/do/v2"
 )
@@ -45,7 +45,7 @@ func RegisterAuthHTTPService(i do.Injector) {
 		// tokens too and so cannot exist until this server does; this one only ever reads a
 		// sign-in token, and needs neither the access tokens nor the password change gate.
 		signIns, err := signingrpc.NewPrincipalExtractor(
-			do.MustInvoke[tokens.Issuer](i),
+			do.MustInvoke[tokens.IssuerVerifier](i),
 			dbClient,
 			do.MustInvoke[platformidentity.Store](i),
 			signingrpc.WithSignInCheck(signIn),

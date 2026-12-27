@@ -3,9 +3,9 @@ package errors
 import (
 	"testing"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/errors/grpc"
-	textsearch "github.com/primandproper/primitives-go/v2/search/text"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/errors/grpc"
+	textsearch "github.com/primandproper/primitives-go/v3/search/text"
 
 	"github.com/stretchr/testify/assert"
 	"google.golang.org/grpc/codes"

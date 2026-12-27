@@ -9,11 +9,11 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/identity"
 
-	notifications "github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/retry"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	notifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/retry"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -97,7 +97,7 @@ func (a *AsyncDataChangeMessageHandler) handleHouseholdInvitationAcceptedNotific
 	ctx, span := a.tracer.StartSpan(ctx)
 	defer span.End()
 
-	msg := notifications.PushMessage{Title: req.Title, Body: req.Body, BadgeCount: req.BadgeCount}
+	msg := &notifications.Message{Title: req.Title, Body: req.Body, Badge: req.BadgeCount}
 
 	// The request type rides on the span rather than on a metric attribute. platform's
 	// fanout instruments the push itself and takes no such dimension, and what the type

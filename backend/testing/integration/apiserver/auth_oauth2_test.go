@@ -15,7 +15,7 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
 	identity "github.com/primandproper/platform-go/v15/identity"
 	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

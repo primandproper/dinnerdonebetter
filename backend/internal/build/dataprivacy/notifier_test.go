@@ -13,11 +13,11 @@ import (
 	platformdataprivacy "github.com/primandproper/platform-go/v15/dataprivacy"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
 	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	mockdatabase "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/fake"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	mockdatabase "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/fake"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -62,7 +62,7 @@ func buildQueuedEmails(t *testing.T) *queuedEmails {
 	q.db = &mockdatabase.ClientMock{
 		DialectFunc: func() dialect.Dialect { return dialect.Postgres },
 		ReaderFunc:  func() database.SQLQueryExecutor { return executor },
-		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error) error {
+		WithTransactionFunc: func(_ context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 			return fn(database.NewTxForTesting(executor))
 		},
 	}

@@ -1,7 +1,7 @@
 package authorization
 
 import (
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
 )
 
 // This file bridges this package's permission model onto platform-go/v15's

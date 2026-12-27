@@ -11,10 +11,10 @@ import (
 	identity "github.com/primandproper/platform-go/v15/identity"
 	"github.com/primandproper/platform-go/v15/notifications/mail"
 	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/email"
-	"github.com/primandproper/primitives-go/v2/retry"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/email"
+	"github.com/primandproper/primitives-go/v3/retry"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/matcornic/hermes/v2"
 )

@@ -7,7 +7,8 @@ import (
 	"time"
 
 	"github.com/primandproper/platform-go/v15/workqueue"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 )
 
 // defaultMealPlanningScheduledJobsConfig returns the schedules for the meal planning domain's
@@ -21,9 +22,9 @@ import (
 func defaultMealPlanningScheduledJobsConfig() MealPlanningScheduledJobsConfig {
 	return MealPlanningScheduledJobsConfig{
 		MealPlanFinalizationStarter: jobscfg.JobConfig{
-			Interval: time.Minute,
-			Timeout:  2 * time.Minute,
-			LeaseTTL: 5 * time.Minute,
+			Interval: primitivesconfig.Duration(time.Minute),
+			Timeout:  primitivesconfig.Duration(2 * time.Minute),
+			LeaseTTL: primitivesconfig.Duration(5 * time.Minute),
 		},
 		// Push notifications, so the hours are the point: this fires on the hour from 08:00
 		// to 21:00 US Central and never overnight. It carries its own zone because it is the
@@ -41,11 +42,11 @@ func defaultMealPlanningScheduledJobsConfig() MealPlanningScheduledJobsConfig {
 			// One pass now sends the pushes as well as finding the work, and it drains
 			// the queue in batches until it is empty, so the bound is an hour's backlog
 			// of tasks times however many devices their recipients have registered.
-			Timeout: 10 * time.Minute,
+			Timeout: primitivesconfig.Duration(10 * time.Minute),
 			// Comfortably past the timeout: the lock is not renewed while the job runs,
 			// and a second replica starting this job while the first is still pushing is
 			// the one way to send a reminder twice.
-			LeaseTTL: 20 * time.Minute,
+			LeaseTTL: primitivesconfig.Duration(20 * time.Minute),
 		},
 		MealPlanTaskNotificationQueue: defaultMealPlanTaskNotificationQueueConfig(),
 	}

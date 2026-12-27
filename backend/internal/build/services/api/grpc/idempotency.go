@@ -7,14 +7,14 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
 	billingpb "github.com/primandproper/platform-go/v15/billing/billingpb"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/idempotency"
-	idempotencycfg "github.com/primandproper/primitives-go/v2/idempotency/config"
-	idempotencygrpc "github.com/primandproper/primitives-go/v2/idempotency/grpc"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/idempotency"
+	idempotencycfg "github.com/primandproper/primitives-go/v3/idempotency/config"
+	idempotencygrpc "github.com/primandproper/primitives-go/v3/idempotency/grpc"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"google.golang.org/grpc"
 )
@@ -97,8 +97,8 @@ func ProvideIdempotencyInterceptor(
 
 	return idempotencygrpc.NewUnaryServerInterceptor(
 		manager,
+		principalFromContext,
 		idempotencygrpc.WithMethodFilter(func(fullMethod string) bool { return idempotentMethods[fullMethod] }),
-		idempotencygrpc.WithPrincipalExtractor(principalFromContext),
 		idempotencygrpc.WithLogger(logger),
 		idempotencygrpc.WithTracerProvider(tracerProvider),
 		idempotencygrpc.WithMetricsProvider(metricsProvider),

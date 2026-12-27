@@ -33,8 +33,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/service"
 	platformwebhooks "github.com/primandproper/platform-go/v15/webhooks"
-	"github.com/primandproper/primitives-go/v2/clock"
-	notificationscfg "github.com/primandproper/primitives-go/v2/notifications/mobile/config"
+	"github.com/primandproper/primitives-go/v3/clock"
+	notificationscfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
 
 	"github.com/samber/do/v2"
 )

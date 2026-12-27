@@ -8,12 +8,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -278,14 +279,14 @@ func (q *repository) CreateValidIngredient(ctx context.Context, input *mealplann
 			ContainsFish:                            input.ContainsFish,
 			ContainsGluten:                          input.ContainsGluten,
 			AnimalFlesh:                             input.AnimalFlesh,
-			IsLiquid:                                database.NullBoolFromBool(input.IsLiquid),
+			IsLiquid:                                nullable.NullBoolFromBool(input.IsLiquid),
 			IconPath:                                input.IconPath,
 			AnimalDerived:                           input.AnimalDerived,
 			PluralName:                              input.PluralName,
 			RestrictToPreparations:                  input.RestrictToPreparations,
 			ContaminatesEquipment:                   input.ContaminatesEquipment,
-			MaximumIdealStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
-			MinimumIdealStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
+			MaximumIdealStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
+			MinimumIdealStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
 			StorageInstructions:                     input.StorageInstructions,
 			Slug:                                    input.Slug,
 			ContainsAlcohol:                         input.ContainsAlcohol,
@@ -372,9 +373,9 @@ func (q *repository) UpdateValidIngredient(ctx context.Context, updated *mealpla
 			Name:                                    updated.Name,
 			PluralName:                              updated.PluralName,
 			IconPath:                                updated.IconPath,
-			MaximumIdealStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
-			MinimumIdealStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
-			IsLiquid:                                database.NullBoolFromBool(updated.IsLiquid),
+			MaximumIdealStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
+			MinimumIdealStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
+			IsLiquid:                                nullable.NullBoolFromBool(updated.IsLiquid),
 			ContainsWheat:                           updated.ContainsWheat,
 			ContainsPeanut:                          updated.ContainsPeanut,
 			ContainsGluten:                          updated.ContainsGluten,
@@ -467,10 +468,10 @@ func (q *repository) ArchiveValidIngredient(ctx context.Context, validIngredient
 func validIngredientFromRow(result *generated.GetValidIngredientRow) *mealplanning.ValidIngredient {
 	return &mealplanning.ValidIngredient{
 		CreatedAt:                      result.CreatedAt,
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ArchivedAt),
-		MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
+		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius),
+		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius),
 		IconPath:                       result.IconPath,
 		Warning:                        result.Warning,
 		PluralName:                     result.PluralName,
@@ -481,7 +482,7 @@ func validIngredientFromRow(result *generated.GetValidIngredientRow) *mealplanni
 		Slug:                           result.Slug,
 		ShoppingSuggestions:            result.ShoppingSuggestions,
 		ContainsShellfish:              result.ContainsShellfish,
-		IsLiquid:                       database.BoolFromNullBool(result.IsLiquid),
+		IsLiquid:                       nullable.BoolFromNullBool(result.IsLiquid),
 		ContainsPeanut:                 result.ContainsPeanut,
 		ContainsTreeNut:                result.ContainsTreeNut,
 		ContainsEgg:                    result.ContainsEgg,
@@ -512,10 +513,10 @@ func validIngredientFromRow(result *generated.GetValidIngredientRow) *mealplanni
 func validIngredientFromListRow(result *generated.GetValidIngredientsRow) *mealplanning.ValidIngredient {
 	return &mealplanning.ValidIngredient{
 		CreatedAt:                      result.CreatedAt,
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ArchivedAt),
-		MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
+		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius),
+		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius),
 		IconPath:                       result.IconPath,
 		Warning:                        result.Warning,
 		PluralName:                     result.PluralName,
@@ -526,7 +527,7 @@ func validIngredientFromListRow(result *generated.GetValidIngredientsRow) *mealp
 		Slug:                           result.Slug,
 		ShoppingSuggestions:            result.ShoppingSuggestions,
 		ContainsShellfish:              result.ContainsShellfish,
-		IsLiquid:                       database.BoolFromNullBool(result.IsLiquid),
+		IsLiquid:                       nullable.BoolFromNullBool(result.IsLiquid),
 		ContainsPeanut:                 result.ContainsPeanut,
 		ContainsTreeNut:                result.ContainsTreeNut,
 		ContainsEgg:                    result.ContainsEgg,

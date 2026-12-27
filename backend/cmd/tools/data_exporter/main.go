@@ -17,14 +17,15 @@ import (
 	mealplanningrepo "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning"
 
 	"github.com/primandproper/platform-go/v15/mediaregistry"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/spf13/cobra"
 )
@@ -177,13 +178,18 @@ func connectDB(ctx context.Context, logger logging.Logger, tracerProvider tracin
 		return nil, errors.New("database connection requires --db-host, --db-user, --db-password, --db-name")
 	}
 
+	sslMode := databasecfg.SSLModePrefer
+	if dbSSLDisable {
+		sslMode = databasecfg.SSLModeDisable
+	}
+
 	connDetails := databasecfg.ConnectionDetails{
-		Host:       dbHost,
-		Port:       dbPort,
-		Username:   dbUser,
-		Password:   dbPassword,
-		Database:   dbName,
-		DisableSSL: dbSSLDisable,
+		Host:     dbHost,
+		Port:     dbPort,
+		Username: dbUser,
+		Password: platformconfig.Secret(dbPassword),
+		Database: dbName,
+		SSLMode:  sslMode,
 	}
 
 	clientConfig := &exporterClientConfig{connDetails: connDetails}
@@ -424,9 +430,6 @@ type exporterClientConfig struct {
 var _ database.ClientConfig = (*exporterClientConfig)(nil)
 
 func (c *exporterClientConfig) GetReadConnectionString() string {
-	if c.connDetails.DisableSSL {
-		return c.connDetails.URI()
-	}
 	return c.connDetails.String()
 }
 
@@ -443,3 +446,5 @@ func (c *exporterClientConfig) GetMaxIdleConns() int { return 5 }
 func (c *exporterClientConfig) GetMaxOpenConns() int { return 7 }
 
 func (c *exporterClientConfig) GetConnMaxLifetime() time.Duration { return 30 * time.Minute }
+
+func (c *exporterClientConfig) GetLogQueries() bool { return false }

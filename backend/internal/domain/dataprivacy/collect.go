@@ -4,7 +4,7 @@ import (
 	"context"
 
 	platformdataprivacy "github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/primitives-go/v2/filtering"
+	"github.com/primandproper/primitives-go/v3/filtering"
 )
 
 // CollectAcrossAccounts runs fetch once per account and concatenates the results.

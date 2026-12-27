@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	issuereportsgrpc "github.com/primandproper/platform-go/v15/issuereports/grpc"
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

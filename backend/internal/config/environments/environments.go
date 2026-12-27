@@ -12,8 +12,8 @@ package environments
 import (
 	queuescfg "github.com/primandproper/dinnerdonebetter/backend/internal/queues/config"
 
-	"github.com/primandproper/primitives-go/v2/encoding"
-	"github.com/primandproper/primitives-go/v2/httpclient"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	"github.com/primandproper/primitives-go/v3/httpclient"
 )
 
 const (
@@ -23,6 +23,13 @@ const (
 	otelServiceName = "api_server"
 
 	/* #nosec G101 */
+	// tokenKeyID names the one key tokens are signed under. Rotating means a second key and a
+	// new name here.
+	tokenKeyID = "k1"
+
+	// authRateLimiterName tells the auth endpoints' limiter from any other sharing its store.
+	authRateLimiterName = "auth"
+
 	debugCookieHashKey = "HEREISA32CHARSECRETWHICHISMADEUP"
 
 	// run modes.
@@ -53,8 +60,7 @@ var (
 // zero: a block with nothing in it is one service.Register treats as unconfigured, and an API
 // server with no HTTP client is one whose feature flag manager cannot be built.
 func defaultHTTPClientConfig() *httpclient.Config {
-	cfg := &httpclient.Config{EnableTracing: true}
-	cfg.EnsureDefaults()
+	cfg := httpclient.Config{EnableTracing: true}.WithDefaults()
 
-	return cfg
+	return &cfg
 }

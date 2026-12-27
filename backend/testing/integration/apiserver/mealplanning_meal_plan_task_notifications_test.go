@@ -12,9 +12,9 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
 	"github.com/primandproper/platform-go/v15/workqueue"
-	platformnotifications "github.com/primandproper/primitives-go/v2/notifications/mobile"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	platformnotifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -37,7 +37,7 @@ func newRecordingPushSender() *recordingPushSender {
 	return &recordingPushSender{counts: map[string]int{}}
 }
 
-func (s *recordingPushSender) SendPush(_ context.Context, _, token string, _ platformnotifications.PushMessage) error {
+func (s *recordingPushSender) SendPush(_ context.Context, _ platformnotifications.Platform, token string, _ *platformnotifications.Message) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 

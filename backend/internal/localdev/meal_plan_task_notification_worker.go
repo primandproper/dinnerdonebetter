@@ -15,11 +15,11 @@ import (
 	"github.com/primandproper/platform-go/v15/notifications/push"
 	"github.com/primandproper/platform-go/v15/workqueue"
 	workqueuecfg "github.com/primandproper/platform-go/v15/workqueue/config"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformnotifications "github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformnotifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // NewMealPlanTaskNotificationWorker builds the prep task reminder worker over the given database,

@@ -1,29 +1,28 @@
 {
 	"service": {
 		"database": {
+			"connMaxLifetime": "30m0s",
+			"maxIdleConns": 5,
+			"maxOpenConns": 7,
 			"provider": "postgres",
 			"readConnection": {
 				"username": "dbuser",
 				"password": "hunter2",
 				"database": "dinner-done-better",
 				"hostname": "pgdatabase",
-				"port": 5432,
-				"disableSSL": true
+				"sslMode": "disable",
+				"port": 5432
 			},
 			"writeConnection": {
 				"username": "dbuser",
 				"password": "hunter2",
 				"database": "dinner-done-better",
 				"hostname": "pgdatabase",
-				"port": 5432,
-				"disableSSL": true
+				"sslMode": "disable",
+				"port": 5432
 			},
-			"pingWaitPeriod": 1500000000,
+			"pingWaitPeriod": "1.5s",
 			"maxPingAttempts": 50,
-			"connMaxLifetime": 1800000000000,
-			"maxIdleConns": 5,
-			"maxOpenConns": 7,
-			"debug": true,
 			"logQueries": true,
 			"runMigrations": true
 		},
@@ -42,13 +41,13 @@
 			"port": 8001
 		},
 		"httpClient": {
-			"timeout": 10000000000,
+			"timeout": "10s",
 			"maxIdleConns": 100,
 			"maxIdleConnsPerHost": 100,
 			"enableTracing": true
 		},
 		"httpServer": {
-			"startupDeadline": 60000000000,
+			"startupDeadline": "1m0s",
 			"port": 8000
 		},
 		"messageQueue": {
@@ -71,19 +70,20 @@
 		},
 		"name": "api_server",
 		"observability": {
-			"profiling": {
-				"serviceName": "api_server"
+			"tracing": {
+				"spanCollectionProbability": 0,
+				"service_name": "api_server"
 			},
 			"logging": {
 				"serviceName": "api_server",
 				"level": "info",
 				"provider": "slog"
 			},
-			"metrics": {
+			"profiling": {
 				"serviceName": "api_server"
 			},
-			"tracing": {
-				"service_name": "api_server"
+			"metrics": {
+				"serviceName": "api_server"
 			}
 		},
 		"shutdownTimeout": 10000000000
@@ -99,7 +99,7 @@
 				"ttl": "8760h0m0s"
 			}
 		},
-		"sweepInterval": 300000000000,
+		"sweepInterval": "5m0s",
 		"retention": 86400000000000,
 		"tokenBytes": 32,
 		"maxTokenLength": 512
@@ -152,7 +152,7 @@
 					"http://localhost",
 					"http://localhost:8888"
 				],
-				"ceremonyTimeout": 120000000000
+				"ceremonyTimeout": "2m0s"
 			}
 		}
 	},
@@ -177,9 +177,11 @@
 				"provider": "paseto",
 				"issuer": "dinner-done-better",
 				"audience": "https://api.dinnerdonebetter.dev",
+				"currentKeyID": "k1",
 				"base64EncodedSigningKey": "SEVSRUlTQTMyQ0hBUlNFQ1JFVFdISUNISVNNQURFVVA="
 			},
 			"rateLimiting": {
+				"name": "auth",
 				"provider": "memory",
 				"requestsPerSecond": 10000,
 				"burstSize": 10000
@@ -189,7 +191,7 @@
 				"database": {
 					"tablePrefix": "ddb"
 				},
-				"sweepInterval": 0,
+				"sweepInterval": "0s",
 				"issuer": "http://localhost:9000",
 				"resources": [
 					"http://localhost:9000"
@@ -227,11 +229,11 @@
 		},
 		"flusher": {
 			"backoff": {
+				"jitter": "equal",
 				"maxAttempts": 10,
-				"initialDelay": 1000000000,
-				"maxDelay": 300000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "1s",
+				"maxDelay": "5m0s",
+				"multiplier": 2
 			},
 			"leaseDuration": 300000000000,
 			"flushTimeout": 30000000000,
@@ -283,12 +285,10 @@
 			"recoverBatchSize": 200
 		},
 		"recover": {
-			"interval": 60000000000,
-			"leaseTTL": 60000000000
+			"interval": "1m0s"
 		},
 		"reap": {
-			"interval": 3600000000000,
-			"leaseTTL": 600000000000
+			"interval": "1h0m0s"
 		},
 		"queue": {
 			"name": "operations",
@@ -318,16 +318,17 @@
 		"circuitBreaker": {
 			"name": "webhook_delivery",
 			"circuitBreakerErrorPercentage": 0.5,
-			"circuitBreakerMinimumOccurrenceThreshold": 100
+			"circuitBreakerMinimumOccurrenceThreshold": 100,
+			"circuitBreakerOpenDuration": "10s"
 		},
 		"worker": {
 			"userAgent": "Dinner Done Better Webhooks/1",
 			"backoff": {
+				"jitter": "equal",
 				"maxAttempts": 10,
-				"initialDelay": 5000000000,
-				"maxDelay": 3600000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "5s",
+				"maxDelay": "1h0m0s",
+				"multiplier": 2
 			},
 			"pollInterval": 1000000000,
 			"leaseDuration": 120000000000,
@@ -340,7 +341,7 @@
 			"reapBatchSize": 1000
 		},
 		"httpClient": {
-			"timeout": 10000000000,
+			"timeout": "10s",
 			"maxIdleConns": 100,
 			"maxIdleConnsPerHost": 100
 		}

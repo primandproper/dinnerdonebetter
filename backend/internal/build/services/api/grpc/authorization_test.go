@@ -11,11 +11,11 @@ import (
 
 	billingpb "github.com/primandproper/platform-go/v15/billing/billingpb"
 	billinggrpc "github.com/primandproper/platform-go/v15/billing/grpc"
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
-	"github.com/primandproper/primitives-go/v2/authorization/static"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
+	"github.com/primandproper/primitives-go/v3/authorization/static"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

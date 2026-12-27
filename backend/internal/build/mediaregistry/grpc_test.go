@@ -18,13 +18,13 @@ import (
 	registrymock "github.com/primandproper/platform-go/v15/mediaregistry/mock"
 	"github.com/primandproper/platform-go/v15/metering"
 	meteringmock "github.com/primandproper/platform-go/v15/metering/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/fake"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	uploadsmock "github.com/primandproper/primitives-go/v2/uploads/mock"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/fake"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	uploadsmock "github.com/primandproper/primitives-go/v3/uploads/mock"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -138,7 +138,7 @@ func TestUploadMeter(T *testing.T) {
 		object := &mediaregistry.Object{ID: fake.BuildFakeID(), Size: 1234, ContentType: uploadedmedia.MimeTypeImagePNG}
 
 		db := &databasemock.ClientMock{
-			WithTransactionFunc: func(ctx context.Context, fn func(database.Tx) error) error {
+			WithTransactionFunc: func(ctx context.Context, fn func(database.Tx) error, _ ...database.TxOption) error {
 				return fn(nil)
 			},
 		}
@@ -169,7 +169,7 @@ func TestUploadMeter(T *testing.T) {
 
 		expected := errors.New(fake.BuildFakeID())
 		db := &databasemock.ClientMock{
-			WithTransactionFunc: func(context.Context, func(database.Tx) error) error {
+			WithTransactionFunc: func(context.Context, func(database.Tx) error, ...database.TxOption) error {
 				return expected
 			},
 		}

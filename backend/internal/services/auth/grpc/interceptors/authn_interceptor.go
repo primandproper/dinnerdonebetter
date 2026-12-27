@@ -19,7 +19,7 @@ import (
 	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
 	"github.com/primandproper/platform-go/v15/callers"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"

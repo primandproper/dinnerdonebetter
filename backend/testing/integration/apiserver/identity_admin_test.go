@@ -14,7 +14,7 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
 	"github.com/primandproper/platform-go/v15/identity/identitypb"
 	webhookspb "github.com/primandproper/platform-go/v15/webhooks/webhookspb"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/assert"

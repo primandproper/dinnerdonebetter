@@ -14,14 +14,15 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
 	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens/jwt"
-	"github.com/primandproper/primitives-go/v2/authorization/static"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/random"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens/jwt"
+	"github.com/primandproper/primitives-go/v3/authorization/static"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/random"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -47,13 +48,13 @@ func (d *principalDirectory) GetPrincipal(_ context.Context, _ database.SQLQuery
 
 // buildTestStreamChain is the stream chain the server installs, over the real method table,
 // platform's real extractor and a real signer, with only the directory faked.
-func buildTestStreamChain(t *testing.T) ([]grpc.StreamServerInterceptor, *jwt.Signer, *principalDirectory) {
+func buildTestStreamChain(t *testing.T) ([]grpc.StreamServerInterceptor, *jwt.Issuer, *principalDirectory) {
 	t.Helper()
 
 	key, err := random.GenerateRawBytes(t.Context(), 32)
 	require.NoError(t, err)
 
-	signer, err := jwt.NewSigner(identifiers.New(), identifiers.New(), key)
+	signer, err := jwt.NewIssuer(identifiers.New(), identifiers.New(), "k1", tokens.Keyset{"k1": key})
 	require.NoError(t, err)
 
 	directory := &principalDirectory{}

@@ -7,8 +7,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/signin"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // ErrImpersonationNotPermitted is an operator asking to act as somebody without the

@@ -19,44 +19,45 @@ import (
 	webauthncfg "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/config"
 	platformdataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
 	"github.com/primandproper/platform-go/v15/service"
-	analyticscfg "github.com/primandproper/primitives-go/v2/analytics/config"
-	analyticsposthog "github.com/primandproper/primitives-go/v2/analytics/posthog"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	platformwebauthn "github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	capitalismcfg "github.com/primandproper/primitives-go/v2/capitalism/config"
-	circuitbreakingcfg "github.com/primandproper/primitives-go/v2/circuitbreaking/config"
-	encryptioncfg "github.com/primandproper/primitives-go/v2/cryptography/encryption/config"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	emailcfg "github.com/primandproper/primitives-go/v2/email/config"
-	"github.com/primandproper/primitives-go/v2/email/resend"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	featureflagscfg "github.com/primandproper/primitives-go/v2/featureflags/config"
-	"github.com/primandproper/primitives-go/v2/featureflags/posthog"
-	msgconfig "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	"github.com/primandproper/primitives-go/v2/messagequeue/pubsub"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile/apns"
-	notificationscfg "github.com/primandproper/primitives-go/v2/notifications/mobile/config"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile/fcm"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	logotelgrpc "github.com/primandproper/primitives-go/v2/observability/logging/otelgrpc"
-	metricscfg "github.com/primandproper/primitives-go/v2/observability/metrics/config"
-	"github.com/primandproper/primitives-go/v2/observability/metrics/otelgrpc"
-	profilingcfg "github.com/primandproper/primitives-go/v2/observability/profiling/config"
-	"github.com/primandproper/primitives-go/v2/observability/profiling/pyroscope"
-	tracingcfg "github.com/primandproper/primitives-go/v2/observability/tracing/config"
-	"github.com/primandproper/primitives-go/v2/observability/tracing/oteltrace"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	ratelimitingcfg "github.com/primandproper/primitives-go/v2/ratelimiting/config"
-	"github.com/primandproper/primitives-go/v2/routing/backends/chi"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	"github.com/primandproper/primitives-go/v2/search/text/algolia"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
-	"github.com/primandproper/primitives-go/v2/server/grpc"
-	"github.com/primandproper/primitives-go/v2/server/http"
-	uploadscfg "github.com/primandproper/primitives-go/v2/uploads/config"
-	"github.com/primandproper/primitives-go/v2/uploads/objectstorage"
+	analyticscfg "github.com/primandproper/primitives-go/v3/analytics/config"
+	analyticsposthog "github.com/primandproper/primitives-go/v3/analytics/posthog"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	platformwebauthn "github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
+	circuitbreakingcfg "github.com/primandproper/primitives-go/v3/circuitbreaking/config"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
+	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	emailcfg "github.com/primandproper/primitives-go/v3/email/config"
+	"github.com/primandproper/primitives-go/v3/email/resend"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	featureflagscfg "github.com/primandproper/primitives-go/v3/featureflags/config"
+	"github.com/primandproper/primitives-go/v3/featureflags/posthog"
+	msgconfig "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/messagequeue/pubsub"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile/apns"
+	notificationscfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile/fcm"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	logotelgrpc "github.com/primandproper/primitives-go/v3/observability/logging/otelgrpc"
+	metricscfg "github.com/primandproper/primitives-go/v3/observability/metrics/config"
+	"github.com/primandproper/primitives-go/v3/observability/metrics/otelgrpc"
+	profilingcfg "github.com/primandproper/primitives-go/v3/observability/profiling/config"
+	"github.com/primandproper/primitives-go/v3/observability/profiling/pyroscope"
+	tracingcfg "github.com/primandproper/primitives-go/v3/observability/tracing/config"
+	"github.com/primandproper/primitives-go/v3/observability/tracing/oteltrace"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	ratelimitingcfg "github.com/primandproper/primitives-go/v3/ratelimiting/config"
+	"github.com/primandproper/primitives-go/v3/routing/backends/chi"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	"github.com/primandproper/primitives-go/v3/search/text/algolia"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
+	"github.com/primandproper/primitives-go/v3/server/grpc"
+	"github.com/primandproper/primitives-go/v3/server/http"
+	uploadscfg "github.com/primandproper/primitives-go/v3/uploads/config"
+	"github.com/primandproper/primitives-go/v3/uploads/objectstorage"
 )
 
 const (
@@ -101,7 +102,7 @@ func BuildProdConfig() *config.APIServiceConfig {
 			OtelSlog: &logotelgrpc.Config{
 				CollectorEndpoint: prodOtelCollectorEndpoint,
 				Insecure:          true,
-				Timeout:           2 * time.Second,
+				Timeout:           platformconfig.Duration(2 * time.Second),
 			},
 		},
 		Metrics: metricscfg.Config{
@@ -109,7 +110,7 @@ func BuildProdConfig() *config.APIServiceConfig {
 			Otel: &otelgrpc.Config{
 				Insecure:             true,
 				CollectorEndpoint:    prodOtelCollectorEndpoint,
-				CollectionInterval:   30 * time.Second,
+				CollectionInterval:   platformconfig.Duration(30 * time.Second),
 				EnableRuntimeMetrics: true,
 				EnableHostMetrics:    true,
 			},
@@ -119,7 +120,7 @@ func BuildProdConfig() *config.APIServiceConfig {
 		Tracing: tracingcfg.Config{
 			Provider:                  tracingcfg.ProviderOtel,
 			ServiceName:               otelServiceName,
-			SpanCollectionProbability: 1.0,
+			SpanCollectionProbability: pointer.To(float64(1.0)),
 			Otel: &oteltrace.Config{
 				Insecure:          true,
 				CollectorEndpoint: prodOtelCollectorEndpoint,
@@ -130,7 +131,7 @@ func BuildProdConfig() *config.APIServiceConfig {
 			Provider:    profilingcfg.ProviderPyroscope,
 			Pyroscope: &pyroscope.Config{
 				ServerAddress: "https://profiles-prod-001.grafana.net",
-				UploadRate:    15 * time.Second,
+				UploadRate:    platformconfig.Duration(15 * time.Second),
 			},
 		},
 	}
@@ -166,34 +167,33 @@ func BuildProdConfig() *config.APIServiceConfig {
 			},
 			Database: &databasecfg.Config{
 				Provider:        databasecfg.ProviderPostgres,
-				Debug:           false,
 				RunMigrations:   true,
 				LogQueries:      false,
 				MaxPingAttempts: maxAttempts,
-				PingWaitPeriod:  time.Second,
-				MaxIdleConns:    5,
-				MaxOpenConns:    7,
-				ConnMaxLifetime: 30 * time.Minute,
+				PingWaitPeriod:  platformconfig.Duration(time.Second),
+				MaxIdleConns:    pointer.To[uint16](5),
+				MaxOpenConns:    pointer.To[uint16](7),
+				ConnMaxLifetime: pointer.To(platformconfig.Duration(30 * time.Minute)),
 				ReadConnection: databasecfg.ConnectionDetails{
-					Username:   "api_db_user",
-					Password:   replaceAtDeploy, /* #nosec G101 */
-					Database:   serviceName,
-					Host:       replaceAtDeploy,
-					Port:       5432,
-					DisableSSL: false,
+					Username: "api_db_user",
+					Password: replaceAtDeploy, /* #nosec G101 */
+					Database: serviceName,
+					Host:     replaceAtDeploy,
+					Port:     5432,
+					SSLMode:  databasecfg.SSLModePrefer,
 				},
 				WriteConnection: databasecfg.ConnectionDetails{
-					Username:   "api_db_user",
-					Password:   replaceAtDeploy, /* #nosec G101 */
-					Database:   serviceName,
-					Host:       replaceAtDeploy,
-					Port:       5432,
-					DisableSSL: false,
+					Username: "api_db_user",
+					Password: replaceAtDeploy, /* #nosec G101 */
+					Database: serviceName,
+					Host:     replaceAtDeploy,
+					Port:     5432,
+					SSLMode:  databasecfg.SSLModePrefer,
 				},
 			},
 			HTTPServer: &http.Config{
 				Port:            defaultHTTPPort,
-				StartupDeadline: 60 * time.Second,
+				StartupDeadline: platformconfig.Duration(60 * time.Second),
 				AppleAppSiteAssociation: &http.AppleAppSiteAssociationConfig{
 					TeamID:   appleTeamID,
 					BundleID: appleBundleID,
@@ -283,16 +283,17 @@ func BuildProdConfig() *config.APIServiceConfig {
 					// One number, in the three places the ceremony's deadline used to be
 					// configured separately: what the browser is asked for, what the library
 					// enforces when the response comes back, and how long the row lives.
-					CeremonyTimeout: passkeyCeremonyTimeout,
+					CeremonyTimeout: platformconfig.Duration(passkeyCeremonyTimeout),
 				},
 			},
 			Tokens: authcfg.TokensConfig{
 				Config: tokenscfg.Config{
-					Provider:                tokenscfg.ProviderPASETO,
-					Issuer:                  serviceName,
-					Audience:                prodTokensAudience,
-					Base64EncodedSigningKey: base64.URLEncoding.EncodeToString([]byte(testutils.Example32ByteKey)),
+					Provider:     tokenscfg.ProviderPASETO,
+					Issuer:       serviceName,
+					Audience:     prodTokensAudience,
+					CurrentKeyID: tokenKeyID,
 				},
+				SigningKey: platformconfig.Secret(base64.URLEncoding.EncodeToString([]byte(testutils.Example32ByteKey))),
 			},
 			Debug: false,
 		},
@@ -333,7 +334,7 @@ func BuildProdConfig() *config.APIServiceConfig {
 					// Explicitly none, because the db-cleaner job sweeps for the fleet. v14
 					// made this a *time.Duration, so an explicit zero now means "no sweeper"
 					// instead of being rewritten to the ten-minute default — platform-go#456.
-					SweepInterval: pointer.To(time.Duration(0)),
+					SweepInterval: pointer.To(platformconfig.Duration(time.Duration(0))),
 				},
 				// Per address, per door, per replica: memory rather than Redis because this
 				// deployment provisions no Redis yet, so a fleet of n replicas admits n times
@@ -341,6 +342,7 @@ func BuildProdConfig() *config.APIServiceConfig {
 				// cluster's egress — every person signing in through the web app shares it — so
 				// the budget is sized for the site rather than for one browser.
 				RateLimiting: ratelimitingcfg.Config{
+					Name:           authRateLimiterName,
 					Provider:       ratelimitingcfg.ProviderMemory,
 					RequestsPerSec: 2,
 					BurstSize:      20,
@@ -348,11 +350,12 @@ func BuildProdConfig() *config.APIServiceConfig {
 				Debug: false,
 				Tokens: authcfg.TokensConfig{
 					Config: tokenscfg.Config{
-						Provider:                tokenscfg.ProviderPASETO,
-						Issuer:                  serviceName,
-						Audience:                prodTokensAudience,
-						Base64EncodedSigningKey: base64.URLEncoding.EncodeToString([]byte(testutils.Example32ByteKey)),
+						Provider:     tokenscfg.ProviderPASETO,
+						Issuer:       serviceName,
+						Audience:     prodTokensAudience,
+						CurrentKeyID: tokenKeyID,
 					},
+					SigningKey: platformconfig.Secret(base64.URLEncoding.EncodeToString([]byte(testutils.Example32ByteKey))),
 				},
 			},
 			DataPrivacy: dataprivacycfg.Config{
@@ -380,7 +383,7 @@ func BuildProdConfig() *config.APIServiceConfig {
 				AuthKeyPath: "/mnt/apns/apns-auth-key.p8", // mounted from K8s secret apns-credentials
 				TeamID:      iosTeamID,
 				BundleID:    iosBundleID,
-				Production:  true,
+				Environment: apns.EnvironmentProduction,
 			},
 			FCM: &fcm.Config{
 				// CredentialsPath empty: uses Application Default Credentials (GCP workload identity)

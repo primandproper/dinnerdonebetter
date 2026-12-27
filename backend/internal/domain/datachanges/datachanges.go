@@ -24,8 +24,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/searchsync"
 	"github.com/primandproper/platform-go/v15/webhooks"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // A Message is what platform's search index bridge reads off the outbox: the

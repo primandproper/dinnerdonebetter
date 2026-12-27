@@ -17,9 +17,9 @@ import (
 	platformaudit "github.com/primandproper/platform-go/v15/audit"
 	searchsync "github.com/primandproper/platform-go/v15/searchsync"
 	"github.com/primandproper/platform-go/v15/webhooks"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

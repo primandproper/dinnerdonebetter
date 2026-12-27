@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -67,12 +68,12 @@ func (q *repository) GetRecipePrepTask(ctx context.Context, recipeID, recipePrep
 		if x == nil {
 			x = &mealplanning.RecipePrepTask{
 				CreatedAt:                          result.CreatedAt,
-				MinStorageTemperatureInCelsius:     database.Float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
-				MaxStorageTemperatureInCelsius:     database.Float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
+				MinStorageTemperatureInCelsius:     float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
+				MaxStorageTemperatureInCelsius:     float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
 				MinTimeBufferBeforeRecipeInSeconds: uint32(result.MinimumTimeBufferBeforeRecipeInSeconds),
-				MaxTimeBufferBeforeRecipeInSeconds: database.Uint32PointerFromNullInt32(result.MaximumTimeBufferBeforeRecipeInSeconds),
-				ArchivedAt:                         database.TimePointerFromNullTime(result.ArchivedAt),
-				LastUpdatedAt:                      database.TimePointerFromNullTime(result.LastUpdatedAt),
+				MaxTimeBufferBeforeRecipeInSeconds: uint32PointerFromNullInt32(result.MaximumTimeBufferBeforeRecipeInSeconds),
+				ArchivedAt:                         nullable.TimePointerFromNullTime(result.ArchivedAt),
+				LastUpdatedAt:                      nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 				ID:                                 result.ID,
 				BelongsToRecipe:                    result.BelongsToRecipe,
 				ExplicitStorageInstructions:        result.ExplicitStorageInstructions,
@@ -127,9 +128,9 @@ func (q *repository) createRecipePrepTask(ctx context.Context, querier database.
 		ExplicitStorageInstructions:            input.ExplicitStorageInstructions,
 		BelongsToRecipe:                        input.BelongsToRecipe,
 		StorageType:                            generated.NullStorageContainerType{StorageContainerType: generated.StorageContainerType(input.StorageType), Valid: true},
-		MinimumStorageTemperatureInCelsius:     database.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
-		MaximumStorageTemperatureInCelsius:     database.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
-		MaximumTimeBufferBeforeRecipeInSeconds: database.NullInt32FromUint32Pointer(input.MaxTimeBufferBeforeRecipeInSeconds),
+		MinimumStorageTemperatureInCelsius:     nullable.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
+		MaximumStorageTemperatureInCelsius:     nullable.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
+		MaximumTimeBufferBeforeRecipeInSeconds: nullInt32FromUint32Pointer(input.MaxTimeBufferBeforeRecipeInSeconds),
 		MinimumTimeBufferBeforeRecipeInSeconds: int32(input.MinTimeBufferBeforeRecipeInSeconds),
 		Optional:                               input.Optional,
 	}); err != nil {
@@ -276,12 +277,12 @@ func (q *repository) getRecipePrepTasksForRecipe(ctx context.Context, recipeID s
 		if currentRecipePrepTask == nil {
 			currentRecipePrepTask = &mealplanning.RecipePrepTask{
 				CreatedAt:                          result.CreatedAt,
-				ArchivedAt:                         database.TimePointerFromNullTime(result.ArchivedAt),
-				LastUpdatedAt:                      database.TimePointerFromNullTime(result.LastUpdatedAt),
-				MinStorageTemperatureInCelsius:     database.Float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
-				MaxStorageTemperatureInCelsius:     database.Float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
+				ArchivedAt:                         nullable.TimePointerFromNullTime(result.ArchivedAt),
+				LastUpdatedAt:                      nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+				MinStorageTemperatureInCelsius:     float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
+				MaxStorageTemperatureInCelsius:     float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
 				MinTimeBufferBeforeRecipeInSeconds: uint32(result.MinimumTimeBufferBeforeRecipeInSeconds),
-				MaxTimeBufferBeforeRecipeInSeconds: database.Uint32PointerFromNullInt32(result.MaximumTimeBufferBeforeRecipeInSeconds),
+				MaxTimeBufferBeforeRecipeInSeconds: uint32PointerFromNullInt32(result.MaximumTimeBufferBeforeRecipeInSeconds),
 				ID:                                 result.ID,
 				StorageType:                        string(result.StorageType.StorageContainerType),
 				BelongsToRecipe:                    result.BelongsToRecipe,
@@ -363,10 +364,10 @@ func (q *repository) UpdateRecipePrepTask(ctx context.Context, updated *mealplan
 			Optional:                               updated.Optional,
 			ExplicitStorageInstructions:            updated.ExplicitStorageInstructions,
 			MinimumTimeBufferBeforeRecipeInSeconds: int32(updated.MinTimeBufferBeforeRecipeInSeconds),
-			MaximumTimeBufferBeforeRecipeInSeconds: database.NullInt32FromUint32Pointer(updated.MaxTimeBufferBeforeRecipeInSeconds),
+			MaximumTimeBufferBeforeRecipeInSeconds: nullInt32FromUint32Pointer(updated.MaxTimeBufferBeforeRecipeInSeconds),
 			StorageType:                            generated.NullStorageContainerType{StorageContainerType: generated.StorageContainerType(updated.StorageType), Valid: true},
-			MinimumStorageTemperatureInCelsius:     database.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
-			MaximumStorageTemperatureInCelsius:     database.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
+			MinimumStorageTemperatureInCelsius:     nullable.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
+			MaximumStorageTemperatureInCelsius:     nullable.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
 			BelongsToRecipe:                        updated.BelongsToRecipe,
 			ID:                                     updated.ID,
 		})

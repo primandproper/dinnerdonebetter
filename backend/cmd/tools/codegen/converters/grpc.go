@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/errors"
 )
 
 // The gRPC axis carries an entity between its domain type and the protobuf message of the same

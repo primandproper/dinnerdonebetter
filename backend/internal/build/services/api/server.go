@@ -10,9 +10,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
 	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/profiling"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/profiling"
 )
 
 type Server struct {
@@ -95,12 +95,6 @@ func NewServer(ctx context.Context, pillars *observability.Pillars, cfg *config.
 // reload — and SIGQUIT's default, a stack dump, is more useful from a process that will
 // not stop than a graceful shutdown that hides why.
 func (s *Server) Run(ctx context.Context) error {
-	if s.profiler != nil {
-		if err := s.profiler.Start(ctx); err != nil {
-			s.logger.Error("starting profiling provider", err)
-		}
-	}
-
 	runErr := s.svc.Run(ctx)
 
 	// By here the service has drained both servers, released its clients, and flushed the

@@ -14,10 +14,10 @@ import (
 	_ "github.com/primandproper/dinnerdonebetter/backend/internal/services/errors"
 
 	"github.com/primandproper/platform-go/v15/authentication/signin"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	errorsgrpc "github.com/primandproper/primitives-go/v2/errors/grpc"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	errorsgrpc "github.com/primandproper/primitives-go/v3/errors/grpc"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"google.golang.org/grpc/codes"
 )

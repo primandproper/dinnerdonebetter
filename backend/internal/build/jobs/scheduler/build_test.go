@@ -101,7 +101,7 @@ func TestBuildInjector_RegistersTheNotificationChain(t *testing.T) {
 		"*github.com/primandproper/platform-go/v15/notifications/push.Fanout",
 		"github.com/primandproper/platform-go/v15/notifications.Inbox",
 		"github.com/primandproper/platform-go/v15/notifications.Registry",
-		"github.com/primandproper/primitives-go/v2/notifications/mobile.PushNotificationSender",
+		"github.com/primandproper/primitives-go/v3/notifications/mobile.PushNotificationSender",
 		"*github.com/primandproper/platform-go/v15/workqueue.Config",
 	} {
 		assert.True(t, declared[name], "the scheduler must provide %s", name)

@@ -1,47 +1,47 @@
 {
 	"service": {
 		"database": {
+			"connMaxLifetime": "30m0s",
+			"maxIdleConns": 5,
+			"maxOpenConns": 7,
 			"provider": "postgres",
 			"readConnection": {
 				"username": "dbuser",
 				"password": "hunter2",
 				"database": "dinner-done-better",
 				"hostname": "pgdatabase",
-				"port": 5432,
-				"disableSSL": true
+				"sslMode": "disable",
+				"port": 5432
 			},
 			"writeConnection": {
 				"username": "dbuser",
 				"password": "hunter2",
 				"database": "dinner-done-better",
 				"hostname": "pgdatabase",
-				"port": 5432,
-				"disableSSL": true
+				"sslMode": "disable",
+				"port": 5432
 			},
-			"pingWaitPeriod": 1500000000,
+			"pingWaitPeriod": "1.5s",
 			"maxPingAttempts": 50,
-			"connMaxLifetime": 1800000000000,
-			"maxIdleConns": 5,
-			"maxOpenConns": 7,
-			"debug": true,
 			"logQueries": true,
 			"runMigrations": true
 		},
 		"name": "db_cleaner",
 		"observability": {
-			"profiling": {
-				"serviceName": "db_cleaner"
+			"tracing": {
+				"spanCollectionProbability": 0,
+				"service_name": "db_cleaner"
 			},
 			"logging": {
 				"serviceName": "db_cleaner",
 				"level": "info",
 				"provider": "slog"
 			},
-			"metrics": {
+			"profiling": {
 				"serviceName": "db_cleaner"
 			},
-			"tracing": {
-				"service_name": "db_cleaner"
+			"metrics": {
+				"serviceName": "db_cleaner"
 			}
 		},
 		"shutdownTimeout": 30000000000

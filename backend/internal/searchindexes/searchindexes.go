@@ -19,11 +19,11 @@ import (
 
 	searchsync "github.com/primandproper/platform-go/v15/searchsync"
 	syncsource "github.com/primandproper/platform-go/v15/searchsync/source"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	textsearch "github.com/primandproper/primitives-go/v2/search/text"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	textsearch "github.com/primandproper/primitives-go/v3/search/text"
 
 	"github.com/samber/do/v2"
 )

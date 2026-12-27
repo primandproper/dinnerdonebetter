@@ -8,8 +8,8 @@ import (
 
 	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/authserver"
 	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // SignInAuthenticator turns a sign-in token into the caller it names — signingrpc's

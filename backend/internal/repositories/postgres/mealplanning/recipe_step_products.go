@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -156,15 +157,15 @@ func (q *repository) createRecipeStepProduct(ctx context.Context, db database.SQ
 		BelongsToRecipeStep:                input.BelongsToRecipeStep,
 		ID:                                 input.ID,
 		StorageInstructions:                input.StorageInstructions,
-		MinimumMeasurementQuantityValue:    database.NullStringFromFloat32Pointer(input.MinMeasurementQuantity),
-		MaximumMeasurementQuantityValue:    database.NullStringFromFloat32Pointer(input.MaxMeasurementQuantity),
-		MinimumItemQuantityValue:           database.NullStringFromFloat32Pointer(input.MinItemQuantity),
-		MaximumItemQuantityValue:           database.NullStringFromFloat32Pointer(input.MaxItemQuantity),
-		MinimumStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
-		MaximumStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
-		MeasurementUnit:                    database.NullStringFromStringPointer(input.MeasurementUnitID),
-		MaximumStorageDurationInSeconds:    database.NullInt32FromUint32Pointer(input.MaxStorageDurationInSeconds),
-		ContainedInVesselIndex:             database.NullInt32FromUint16Pointer(input.ContainedInVesselIndex),
+		MinimumMeasurementQuantityValue:    nullable.NullStringFromFloat32Pointer(input.MinMeasurementQuantity),
+		MaximumMeasurementQuantityValue:    nullable.NullStringFromFloat32Pointer(input.MaxMeasurementQuantity),
+		MinimumItemQuantityValue:           nullable.NullStringFromFloat32Pointer(input.MinItemQuantity),
+		MaximumItemQuantityValue:           nullable.NullStringFromFloat32Pointer(input.MaxItemQuantity),
+		MinimumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
+		MaximumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
+		MeasurementUnit:                    nullable.NullStringFromStringPointer(input.MeasurementUnitID),
+		MaximumStorageDurationInSeconds:    nullInt32FromUint32Pointer(input.MaxStorageDurationInSeconds),
+		ContainedInVesselIndex:             nullable.NullInt32FromUint16Pointer(input.ContainedInVesselIndex),
 		Index:                              int32(input.Index),
 		Compostable:                        input.Compostable,
 		IsLiquid:                           input.IsLiquid,
@@ -254,21 +255,21 @@ func (q *repository) UpdateRecipeStepProduct(ctx context.Context, recipeID strin
 		_, updateErr := q.generatedQuerier.UpdateRecipeStepProduct(ctx, tx, &generated.UpdateRecipeStepProductParams{
 			Name:                               updated.Name,
 			Type:                               generated.RecipeStepProductType(updated.Type),
-			MeasurementUnit:                    database.NullStringFromStringPointer(measurementUnitID),
-			MinimumMeasurementQuantityValue:    database.NullStringFromFloat32Pointer(updated.MinMeasurementQuantity),
-			MaximumMeasurementQuantityValue:    database.NullStringFromFloat32Pointer(updated.MaxMeasurementQuantity),
-			MinimumItemQuantityValue:           database.NullStringFromFloat32Pointer(updated.MinItemQuantity),
-			MaximumItemQuantityValue:           database.NullStringFromFloat32Pointer(updated.MaxItemQuantity),
+			MeasurementUnit:                    nullable.NullStringFromStringPointer(measurementUnitID),
+			MinimumMeasurementQuantityValue:    nullable.NullStringFromFloat32Pointer(updated.MinMeasurementQuantity),
+			MaximumMeasurementQuantityValue:    nullable.NullStringFromFloat32Pointer(updated.MaxMeasurementQuantity),
+			MinimumItemQuantityValue:           nullable.NullStringFromFloat32Pointer(updated.MinItemQuantity),
+			MaximumItemQuantityValue:           nullable.NullStringFromFloat32Pointer(updated.MaxItemQuantity),
 			QuantityNotes:                      updated.QuantityNotes,
 			Compostable:                        updated.Compostable,
-			MaximumStorageDurationInSeconds:    database.NullInt32FromUint32Pointer(updated.MaxStorageDurationInSeconds),
-			MinimumStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
-			MaximumStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
+			MaximumStorageDurationInSeconds:    nullInt32FromUint32Pointer(updated.MaxStorageDurationInSeconds),
+			MinimumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
+			MaximumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
 			StorageInstructions:                updated.StorageInstructions,
 			IsLiquid:                           updated.IsLiquid,
 			IsWaste:                            updated.IsWaste,
 			Index:                              int32(updated.Index),
-			ContainedInVesselIndex:             database.NullInt32FromUint16Pointer(updated.ContainedInVesselIndex),
+			ContainedInVesselIndex:             nullable.NullInt32FromUint16Pointer(updated.ContainedInVesselIndex),
 			BelongsToRecipeStep:                updated.BelongsToRecipeStep,
 			ID:                                 updated.ID,
 		})
@@ -327,17 +328,17 @@ func (q *repository) ArchiveRecipeStepProduct(ctx context.Context, recipeID, rec
 func recipeStepProductFromRow(result *generated.GetRecipeStepProductRow) *mealplanning.RecipeStepProduct {
 	recipeStepProduct := &mealplanning.RecipeStepProduct{
 		CreatedAt:                      result.CreatedAt,
-		MinMeasurementQuantity:         database.Float32PointerFromNullString(result.MinimumMeasurementQuantityValue),
-		MaxMeasurementQuantity:         database.Float32PointerFromNullString(result.MaximumMeasurementQuantityValue),
-		MinItemQuantity:                database.Float32PointerFromNullString(result.MinimumItemQuantityValue),
-		MaxItemQuantity:                database.Float32PointerFromNullString(result.MaximumItemQuantityValue),
-		MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
-		MaxStorageDurationInSeconds:    database.Uint32PointerFromNullInt32(result.MaximumStorageDurationInSeconds),
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.LastUpdatedAt),
+		MinMeasurementQuantity:         float32PointerFromNullString(result.MinimumMeasurementQuantityValue),
+		MaxMeasurementQuantity:         float32PointerFromNullString(result.MaximumMeasurementQuantityValue),
+		MinItemQuantity:                float32PointerFromNullString(result.MinimumItemQuantityValue),
+		MaxItemQuantity:                float32PointerFromNullString(result.MaximumItemQuantityValue),
+		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
+		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
+		MaxStorageDurationInSeconds:    uint32PointerFromNullInt32(result.MaximumStorageDurationInSeconds),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		MeasurementUnit:                nil,
-		ContainedInVesselIndex:         database.Uint16PointerFromNullInt32(result.ContainedInVesselIndex),
+		ContainedInVesselIndex:         uint16PointerFromNullInt32(result.ContainedInVesselIndex),
 		Name:                           result.Name,
 		BelongsToRecipeStep:            result.BelongsToRecipeStep,
 		Type:                           string(result.Type),
@@ -353,15 +354,15 @@ func recipeStepProductFromRow(result *generated.GetRecipeStepProductRow) *mealpl
 	if result.ValidMeasurementUnitID.Valid && result.ValidMeasurementUnitID.String != "" {
 		recipeStepProduct.MeasurementUnit = &mealplanning.ValidMeasurementUnit{
 			CreatedAt:     result.ValidMeasurementUnitCreatedAt.Time,
-			LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
-			ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
 			Name:          result.ValidMeasurementUnitName.String,
 			IconPath:      result.ValidMeasurementUnitIconPath.String,
 			ID:            result.ValidMeasurementUnitID.String,
 			Description:   result.ValidMeasurementUnitDescription.String,
 			PluralName:    result.ValidMeasurementUnitPluralName.String,
 			Slug:          result.ValidMeasurementUnitSlug.String,
-			Volumetric:    database.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
+			Volumetric:    nullable.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
 			Universal:     result.ValidMeasurementUnitUniversal.Bool,
 			Metric:        result.ValidMeasurementUnitMetric.Bool,
 			Imperial:      result.ValidMeasurementUnitImperial.Bool,
@@ -376,17 +377,17 @@ func recipeStepProductFromRow(result *generated.GetRecipeStepProductRow) *mealpl
 func recipeStepProductFromListRow(result *generated.GetRecipeStepProductsRow) *mealplanning.RecipeStepProduct {
 	recipeStepProduct := &mealplanning.RecipeStepProduct{
 		CreatedAt:                      result.CreatedAt,
-		MinMeasurementQuantity:         database.Float32PointerFromNullString(result.MinimumMeasurementQuantityValue),
-		MaxMeasurementQuantity:         database.Float32PointerFromNullString(result.MaximumMeasurementQuantityValue),
-		MinItemQuantity:                database.Float32PointerFromNullString(result.MinimumItemQuantityValue),
-		MaxItemQuantity:                database.Float32PointerFromNullString(result.MaximumItemQuantityValue),
-		MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
-		MaxStorageDurationInSeconds:    database.Uint32PointerFromNullInt32(result.MaximumStorageDurationInSeconds),
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.LastUpdatedAt),
+		MinMeasurementQuantity:         float32PointerFromNullString(result.MinimumMeasurementQuantityValue),
+		MaxMeasurementQuantity:         float32PointerFromNullString(result.MaximumMeasurementQuantityValue),
+		MinItemQuantity:                float32PointerFromNullString(result.MinimumItemQuantityValue),
+		MaxItemQuantity:                float32PointerFromNullString(result.MaximumItemQuantityValue),
+		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
+		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
+		MaxStorageDurationInSeconds:    uint32PointerFromNullInt32(result.MaximumStorageDurationInSeconds),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		MeasurementUnit:                nil,
-		ContainedInVesselIndex:         database.Uint16PointerFromNullInt32(result.ContainedInVesselIndex),
+		ContainedInVesselIndex:         uint16PointerFromNullInt32(result.ContainedInVesselIndex),
 		Name:                           result.Name,
 		BelongsToRecipeStep:            result.BelongsToRecipeStep,
 		Type:                           string(result.Type),
@@ -402,15 +403,15 @@ func recipeStepProductFromListRow(result *generated.GetRecipeStepProductsRow) *m
 	if result.ValidMeasurementUnitID.Valid && result.ValidMeasurementUnitID.String != "" {
 		recipeStepProduct.MeasurementUnit = &mealplanning.ValidMeasurementUnit{
 			CreatedAt:     result.ValidMeasurementUnitCreatedAt.Time,
-			LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
-			ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
 			Name:          result.ValidMeasurementUnitName.String,
 			IconPath:      result.ValidMeasurementUnitIconPath.String,
 			ID:            result.ValidMeasurementUnitID.String,
 			Description:   result.ValidMeasurementUnitDescription.String,
 			PluralName:    result.ValidMeasurementUnitPluralName.String,
 			Slug:          result.ValidMeasurementUnitSlug.String,
-			Volumetric:    database.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
+			Volumetric:    nullable.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
 			Universal:     result.ValidMeasurementUnitUniversal.Bool,
 			Metric:        result.ValidMeasurementUnitMetric.Bool,
 			Imperial:      result.ValidMeasurementUnitImperial.Bool,

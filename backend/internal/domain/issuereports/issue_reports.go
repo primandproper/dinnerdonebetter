@@ -11,7 +11,7 @@ see it, and both of those are decided here.
 package issuereports
 
 import (
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // Scope is the tenancy every issue report is filed under, which is the global

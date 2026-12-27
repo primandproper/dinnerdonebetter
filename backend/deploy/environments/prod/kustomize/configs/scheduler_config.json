@@ -10,7 +10,7 @@
 			"authKeyPath": "/mnt/apns/apns-auth-key.p8",
 			"teamID": "K8R2Q5UWQS",
 			"bundleID": "com.dinnerdonebetter.ios",
-			"production": true
+			"environment": "production"
 		},
 		"fcm": {},
 		"provider": "apns_fcm"
@@ -56,12 +56,16 @@
 			}
 		},
 		"database": {
+			"connMaxLifetime": "30m0s",
+			"maxIdleConns": 5,
+			"maxOpenConns": 7,
 			"provider": "postgres",
 			"readConnection": {
 				"username": "scheduler",
 				"password": "REPLACE_AT_DEPLOY",
 				"database": "dinner-done-better",
 				"hostname": "REPLACE_AT_DEPLOY",
+				"sslMode": "prefer",
 				"port": 5432
 			},
 			"writeConnection": {
@@ -69,18 +73,16 @@
 				"password": "REPLACE_AT_DEPLOY",
 				"database": "dinner-done-better",
 				"hostname": "REPLACE_AT_DEPLOY",
+				"sslMode": "prefer",
 				"port": 5432
 			},
-			"pingWaitPeriod": 1000000000,
+			"pingWaitPeriod": "1s",
 			"maxPingAttempts": 50,
-			"connMaxLifetime": 1800000000000,
-			"maxIdleConns": 5,
-			"maxOpenConns": 7,
 			"runMigrations": true
 		},
 		"distributedLock": {
 			"postgres": {
-				"connWaitTimeout": 5000000000
+				"connWaitTimeout": "5s"
 			},
 			"provider": "postgres"
 		},
@@ -88,12 +90,12 @@
 			"scheduler": {
 				"lockKeyPrefix": "dinner_done_better.scheduler.",
 				"timezone": "UTC",
-				"defaultLeaseTTL": 120000000000,
-				"defaultTimeout": 60000000000
+				"defaultLeaseTTL": "2m0s",
+				"defaultTimeout": "1m0s"
 			},
 			"lock": {
 				"postgres": {
-					"connWaitTimeout": 5000000000
+					"connWaitTimeout": "5s"
 				},
 				"provider": "postgres"
 			}
@@ -119,11 +121,11 @@
 			},
 			"flusher": {
 				"backoff": {
+					"jitter": "equal",
 					"maxAttempts": 10,
-					"initialDelay": 1000000000,
-					"maxDelay": 300000000000,
-					"multiplier": 2,
-					"useJitter": true
+					"initialDelay": "1s",
+					"maxDelay": "5m0s",
+					"multiplier": 2
 				},
 				"leaseDuration": 300000000000,
 				"flushTimeout": 30000000000,
@@ -146,12 +148,10 @@
 				"recoverBatchSize": 200
 			},
 			"recover": {
-				"interval": 60000000000,
-				"leaseTTL": 60000000000
+				"interval": "1m0s"
 			},
 			"reap": {
-				"interval": 3600000000000,
-				"leaseTTL": 600000000000
+				"interval": "1h0m0s"
 			},
 			"queue": {
 				"name": "operations",
@@ -187,8 +187,7 @@
 			"eventTopic": "saga.lifecycle",
 			"retention": {
 				"job": {
-					"interval": 3600000000000,
-					"leaseTTL": 1800000000000
+					"interval": "1h0m0s"
 				},
 				"sweeper": {
 					"batchSize": 1000,
@@ -202,18 +201,18 @@
 				"lockKeyPrefix": "saga:instance:",
 				"idempotencyKeyPrefix": "saga:",
 				"backoff": {
+					"jitter": "equal",
 					"maxAttempts": 3,
-					"initialDelay": 1000000000,
-					"maxDelay": 60000000000,
-					"multiplier": 2,
-					"useJitter": true
+					"initialDelay": "1s",
+					"maxDelay": "1m0s",
+					"multiplier": 2
 				},
 				"compensationBackoff": {
+					"jitter": "equal",
 					"maxAttempts": 10,
-					"initialDelay": 1000000000,
-					"maxDelay": 60000000000,
-					"multiplier": 2,
-					"useJitter": true
+					"initialDelay": "1s",
+					"maxDelay": "1m0s",
+					"multiplier": 2
 				},
 				"pollInterval": 1000000000,
 				"statsInterval": 60000000000,
@@ -230,16 +229,17 @@
 			"circuitBreaker": {
 				"name": "webhook_delivery",
 				"circuitBreakerErrorPercentage": 0.5,
-				"circuitBreakerMinimumOccurrenceThreshold": 100
+				"circuitBreakerMinimumOccurrenceThreshold": 100,
+				"circuitBreakerOpenDuration": "10s"
 			},
 			"worker": {
 				"userAgent": "Dinner Done Better Webhooks/1",
 				"backoff": {
+					"jitter": "equal",
 					"maxAttempts": 10,
-					"initialDelay": 5000000000,
-					"maxDelay": 3600000000000,
-					"multiplier": 2,
-					"useJitter": true
+					"initialDelay": "5s",
+					"maxDelay": "1h0m0s",
+					"multiplier": 2
 				},
 				"pollInterval": 1000000000,
 				"leaseDuration": 120000000000,
@@ -252,20 +252,21 @@
 				"reapBatchSize": 1000
 			},
 			"httpClient": {
-				"timeout": 10000000000,
+				"timeout": "10s",
 				"maxIdleConns": 100,
 				"maxIdleConnsPerHost": 100
 			}
 		},
 		"name": "scheduler",
 		"observability": {
-			"profiling": {
-				"pyroscope": {
-					"serverAddress": "https://profiles-prod-001.grafana.net",
-					"uploadRate": 15000000000
+			"tracing": {
+				"otelgrpc": {
+					"collector_endpoint": "otel-collector-svc.prod.svc.cluster.local:4317",
+					"insecure": true
 				},
-				"serviceName": "scheduler",
-				"provider": "pyroscope"
+				"spanCollectionProbability": 1,
+				"service_name": "scheduler",
+				"provider": "otelgrpc"
 			},
 			"logging": {
 				"serviceName": "scheduler",
@@ -273,14 +274,22 @@
 				"otelslog": {
 					"endpointURL": "otel-collector-svc.prod.svc.cluster.local:4317",
 					"insecure": true,
-					"timeout": 2000000000
+					"timeout": "2s"
 				},
 				"provider": "otelslog"
+			},
+			"profiling": {
+				"pyroscope": {
+					"serverAddress": "https://profiles-prod-001.grafana.net",
+					"uploadRate": "15s"
+				},
+				"serviceName": "scheduler",
+				"provider": "pyroscope"
 			},
 			"metrics": {
 				"otelgrpc": {
 					"metricsCollectorEndpoint": "otel-collector-svc.prod.svc.cluster.local:4317",
-					"collectionInterval": 30000000000,
+					"collectionInterval": "30s",
 					"insecure": true,
 					"enableRuntimeMetrics": true,
 					"enableHostMetrics": true
@@ -288,15 +297,6 @@
 				"serviceName": "scheduler",
 				"provider": "otelgrpc",
 				"enabled": true
-			},
-			"tracing": {
-				"otelgrpc": {
-					"collector_endpoint": "otel-collector-svc.prod.svc.cluster.local:4317",
-					"insecure": true
-				},
-				"service_name": "scheduler",
-				"provider": "otelgrpc",
-				"spanCollectionProbability": 1
 			}
 		},
 		"shutdownTimeout": 60000000000
@@ -325,41 +325,41 @@
 	"jobs": {
 		"searchDataIndexScheduler": {
 			"schedule": "*/10 6-11 * * *",
-			"timeout": 300000000000,
-			"leaseTTL": 600000000000,
+			"timeout": "5m0s",
+			"leaseTTL": "10m0s",
 			"runOnStart": true
 		},
 		"queueTest": {
-			"interval": 900000000000,
-			"timeout": 60000000000,
-			"leaseTTL": 120000000000
+			"interval": "15m0s",
+			"timeout": "1m0s",
+			"leaseTTL": "15m0s"
 		},
 		"dataPrivacySweep": {
-			"interval": 3600000000000,
-			"timeout": 300000000000,
-			"leaseTTL": 600000000000,
+			"interval": "1h0m0s",
+			"timeout": "5m0s",
+			"leaseTTL": "1h0m0s",
 			"runOnStart": true
 		},
 		"auditRetentionSweeper": {
 			"schedule": "17 7 * * *",
-			"timeout": 600000000000,
-			"leaseTTL": 1200000000000
+			"timeout": "10m0s",
+			"leaseTTL": "20m0s"
 		},
 		"meteringFlusher": {
-			"interval": 300000000000,
-			"timeout": 120000000000,
-			"leaseTTL": 600000000000
+			"interval": "5m0s",
+			"timeout": "2m0s",
+			"leaseTTL": "10m0s"
 		},
 		"mealPlanning": {
 			"mealPlanFinalizationStarter": {
-				"interval": 60000000000,
-				"timeout": 120000000000,
-				"leaseTTL": 300000000000
+				"interval": "1m0s",
+				"timeout": "2m0s",
+				"leaseTTL": "5m0s"
 			},
 			"mealPlanTaskNotifications": {
 				"schedule": "CRON_TZ=America/Chicago 0 8-21 * * *",
-				"timeout": 600000000000,
-				"leaseTTL": 1200000000000
+				"timeout": "10m0s",
+				"leaseTTL": "20m0s"
 			},
 			"mealPlanTaskNotificationQueue": {
 				"retention": 86400000000000,
@@ -372,10 +372,9 @@
 		"claimMode": "skip_locked",
 		"backoff": {
 			"maxAttempts": 8,
-			"initialDelay": 1000000000,
-			"maxDelay": 60000000000,
-			"multiplier": 2,
-			"useJitter": true
+			"initialDelay": "1s",
+			"maxDelay": "1m0s",
+			"multiplier": 2
 		},
 		"batchSize": 100,
 		"pollInterval": 1000000000,

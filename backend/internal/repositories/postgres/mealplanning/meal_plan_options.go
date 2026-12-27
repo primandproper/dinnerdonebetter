@@ -9,11 +9,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -35,7 +36,7 @@ func (q *repository) MealPlanOptionExists(ctx context.Context, mealPlanID, mealP
 	}
 
 	result, err := q.generatedQuerier.CheckMealPlanOptionExistence(ctx, q.readDB, &generated.CheckMealPlanOptionExistenceParams{
-		MealPlanEventID:  database.NullStringFromString(mealPlanEventID),
+		MealPlanEventID:  nullable.NullStringFromString(mealPlanEventID),
 		MealPlanOptionID: mealPlanOptionID,
 		MealPlanID:       mealPlanID,
 	})
@@ -87,7 +88,7 @@ func (q *repository) GetMealPlanOption(ctx context.Context, mealPlanID, mealPlan
 
 	result, err := q.generatedQuerier.GetMealPlanOption(ctx, q.readDB, &generated.GetMealPlanOptionParams{
 		MealPlanID:       mealPlanID,
-		MealPlanEventID:  database.NullStringFromString(mealPlanEventID),
+		MealPlanEventID:  nullable.NullStringFromString(mealPlanEventID),
 		MealPlanOptionID: mealPlanOptionID,
 	})
 	if err != nil {
@@ -96,26 +97,26 @@ func (q *repository) GetMealPlanOption(ctx context.Context, mealPlanID, mealPlan
 
 	mealPlanOption := &mealplanning.MealPlanOption{
 		CreatedAt:              result.CreatedAt,
-		LastUpdatedAt:          database.TimePointerFromNullTime(result.LastUpdatedAt),
-		AssignedCook:           database.StringPointerFromNullString(result.AssignedCook),
-		ArchivedAt:             database.TimePointerFromNullTime(result.ArchivedAt),
-		AssignedDishwasher:     database.StringPointerFromNullString(result.AssignedDishwasher),
+		LastUpdatedAt:          nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		AssignedCook:           nullable.StringPointerFromNullString(result.AssignedCook),
+		ArchivedAt:             nullable.TimePointerFromNullTime(result.ArchivedAt),
+		AssignedDishwasher:     nullable.StringPointerFromNullString(result.AssignedDishwasher),
 		Notes:                  result.Notes,
-		BelongsToMealPlanEvent: database.StringFromNullString(result.BelongsToMealPlanEvent),
+		BelongsToMealPlanEvent: nullable.StringFromNullString(result.BelongsToMealPlanEvent),
 		ID:                     result.ID,
 		Meal: mealplanning.Meal{
 			CreatedAt:            result.MealCreatedAt,
-			ArchivedAt:           database.TimePointerFromNullTime(result.MealArchivedAt),
-			LastUpdatedAt:        database.TimePointerFromNullTime(result.MealLastUpdatedAt),
+			ArchivedAt:           nullable.TimePointerFromNullTime(result.MealArchivedAt),
+			LastUpdatedAt:        nullable.TimePointerFromNullTime(result.MealLastUpdatedAt),
 			ID:                   result.MealID,
 			Description:          result.MealDescription,
 			CreatedByUser:        result.MealCreatedByUser,
 			Name:                 result.MealName,
-			MinEstimatedPortions: database.Float32FromString(result.MealMinEstimatedPortions),
-			MaxEstimatedPortions: database.Float32PointerFromNullString(result.MealMaxEstimatedPortions),
+			MinEstimatedPortions: float32FromString(result.MealMinEstimatedPortions),
+			MaxEstimatedPortions: float32PointerFromNullString(result.MealMaxEstimatedPortions),
 			EligibleForMealPlans: result.MealEligibleForMealPlans,
 		},
-		MealScale: database.Float32FromString(result.MealScale),
+		MealScale: float32FromString(result.MealScale),
 		Chosen:    result.Chosen,
 		TieBroken: result.Tiebroken,
 	}
@@ -140,20 +141,20 @@ func (q *repository) getMealPlanOptionByID(ctx context.Context, mealPlanOptionID
 
 	mealPlanOption := &mealplanning.MealPlanOption{
 		CreatedAt:              result.CreatedAt,
-		LastUpdatedAt:          database.TimePointerFromNullTime(result.LastUpdatedAt),
-		AssignedCook:           database.StringPointerFromNullString(result.AssignedCook),
-		ArchivedAt:             database.TimePointerFromNullTime(result.ArchivedAt),
-		AssignedDishwasher:     database.StringPointerFromNullString(result.AssignedDishwasher),
+		LastUpdatedAt:          nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		AssignedCook:           nullable.StringPointerFromNullString(result.AssignedCook),
+		ArchivedAt:             nullable.TimePointerFromNullTime(result.ArchivedAt),
+		AssignedDishwasher:     nullable.StringPointerFromNullString(result.AssignedDishwasher),
 		Notes:                  result.Notes,
-		BelongsToMealPlanEvent: database.StringFromNullString(result.BelongsToMealPlanEvent),
+		BelongsToMealPlanEvent: nullable.StringFromNullString(result.BelongsToMealPlanEvent),
 		ID:                     result.ID,
 		Votes:                  nil,
 		Meal: mealplanning.Meal{
 			CreatedAt:            result.MealCreatedAt,
-			ArchivedAt:           database.TimePointerFromNullTime(result.MealArchivedAt),
-			LastUpdatedAt:        database.TimePointerFromNullTime(result.MealLastUpdatedAt),
-			MinEstimatedPortions: database.Float32FromString(result.MealMinEstimatedPortions),
-			MaxEstimatedPortions: database.Float32PointerFromNullString(result.MealMaxEstimatedPortions),
+			ArchivedAt:           nullable.TimePointerFromNullTime(result.MealArchivedAt),
+			LastUpdatedAt:        nullable.TimePointerFromNullTime(result.MealLastUpdatedAt),
+			MinEstimatedPortions: float32FromString(result.MealMinEstimatedPortions),
+			MaxEstimatedPortions: float32PointerFromNullString(result.MealMaxEstimatedPortions),
 			ID:                   result.MealID,
 			Description:          result.MealDescription,
 			CreatedByUser:        result.MealCreatedByUser,
@@ -161,7 +162,7 @@ func (q *repository) getMealPlanOptionByID(ctx context.Context, mealPlanOptionID
 			Components:           []*mealplanning.MealComponent{},
 			EligibleForMealPlans: result.MealEligibleForMealPlans,
 		},
-		MealScale: database.Float32FromString(result.MealScale),
+		MealScale: float32FromString(result.MealScale),
 		Chosen:    result.Chosen,
 		TieBroken: result.Tiebroken,
 	}
@@ -187,7 +188,7 @@ func (q *repository) getMealPlanOptionsForMealPlanEvent(ctx context.Context, mea
 
 	results, err := q.generatedQuerier.GetAllMealPlanOptionsForMealPlanEvent(ctx, q.readDB, &generated.GetAllMealPlanOptionsForMealPlanEventParams{
 		MealPlanID:      mealPlanID,
-		MealPlanEventID: database.NullStringFromString(mealPlanEventID),
+		MealPlanEventID: nullable.NullStringFromString(mealPlanEventID),
 	})
 	if err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing meal plan option query")
@@ -202,16 +203,16 @@ func (q *repository) getMealPlanOptionsForMealPlanEvent(ctx context.Context, mea
 
 		x = append(x, &mealplanning.MealPlanOption{
 			CreatedAt:              result.CreatedAt,
-			LastUpdatedAt:          database.TimePointerFromNullTime(result.LastUpdatedAt),
-			AssignedCook:           database.StringPointerFromNullString(result.AssignedCook),
-			ArchivedAt:             database.TimePointerFromNullTime(result.ArchivedAt),
-			AssignedDishwasher:     database.StringPointerFromNullString(result.AssignedDishwasher),
+			LastUpdatedAt:          nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+			AssignedCook:           nullable.StringPointerFromNullString(result.AssignedCook),
+			ArchivedAt:             nullable.TimePointerFromNullTime(result.ArchivedAt),
+			AssignedDishwasher:     nullable.StringPointerFromNullString(result.AssignedDishwasher),
 			Notes:                  result.Notes,
-			BelongsToMealPlanEvent: database.StringFromNullString(result.BelongsToMealPlanEvent),
+			BelongsToMealPlanEvent: nullable.StringFromNullString(result.BelongsToMealPlanEvent),
 			ID:                     result.ID,
 			Votes:                  nil,
 			Meal:                   *meal,
-			MealScale:              database.Float32FromString(result.MealScale),
+			MealScale:              float32FromString(result.MealScale),
 			Chosen:                 result.Chosen,
 			TieBroken:              result.Tiebroken,
 		})
@@ -255,7 +256,7 @@ func (q *repository) GetMealPlanOptions(ctx context.Context, mealPlanID, mealPla
 
 	results, err := q.generatedQuerier.GetMealPlanOptions(ctx, q.readDB, &generated.GetMealPlanOptionsParams{
 		MealPlanID:      mealPlanID,
-		MealPlanEventID: database.NullStringFromString(mealPlanEventID),
+		MealPlanEventID: nullable.NullStringFromString(mealPlanEventID),
 		CreatedBefore:   filterArgs.CreatedBefore,
 		CreatedAfter:    filterArgs.CreatedAfter,
 		UpdatedBefore:   filterArgs.UpdatedBefore,
@@ -273,18 +274,18 @@ func (q *repository) GetMealPlanOptions(ctx context.Context, mealPlanID, mealPla
 		func(result *generated.GetMealPlanOptionsRow) *mealplanning.MealPlanOption {
 			return &mealplanning.MealPlanOption{
 				CreatedAt:              result.CreatedAt,
-				LastUpdatedAt:          database.TimePointerFromNullTime(result.LastUpdatedAt),
-				AssignedCook:           database.StringPointerFromNullString(result.AssignedCook),
-				ArchivedAt:             database.TimePointerFromNullTime(result.ArchivedAt),
-				AssignedDishwasher:     database.StringPointerFromNullString(result.AssignedDishwasher),
+				LastUpdatedAt:          nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+				AssignedCook:           nullable.StringPointerFromNullString(result.AssignedCook),
+				ArchivedAt:             nullable.TimePointerFromNullTime(result.ArchivedAt),
+				AssignedDishwasher:     nullable.StringPointerFromNullString(result.AssignedDishwasher),
 				Notes:                  result.Notes,
-				BelongsToMealPlanEvent: database.StringFromNullString(result.BelongsToMealPlanEvent),
+				BelongsToMealPlanEvent: nullable.StringFromNullString(result.BelongsToMealPlanEvent),
 				ID:                     result.ID,
 				Votes:                  nil,
 				Meal: mealplanning.Meal{
 					ID: result.MealID,
 				},
-				MealScale: database.Float32FromString(result.MealScale),
+				MealScale: float32FromString(result.MealScale),
 				Chosen:    result.Chosen,
 				TieBroken: result.Tiebroken,
 			}
@@ -312,7 +313,7 @@ func (q *repository) MealExistsAsOptionInEvent(ctx context.Context, mealPlanEven
 	tracing.AttachToSpan(span, mealplanningkeys.MealIDKey, mealID)
 
 	result, err := q.generatedQuerier.CheckMealInMealPlanEvent(ctx, q.readDB, &generated.CheckMealInMealPlanEventParams{
-		BelongsToMealPlanEvent: database.NullStringFromString(mealPlanEventID),
+		BelongsToMealPlanEvent: nullable.NullStringFromString(mealPlanEventID),
 		MealID:                 mealID,
 	})
 	if err != nil {
@@ -335,12 +336,12 @@ func (q *repository) createMealPlanOption(ctx context.Context, db database.SQLQu
 	// create the meal plan option.
 	if err := q.generatedQuerier.CreateMealPlanOption(ctx, db, &generated.CreateMealPlanOptionParams{
 		ID:                     input.ID,
-		AssignedCook:           database.NullStringFromStringPointer(input.AssignedCook),
-		AssignedDishwasher:     database.NullStringFromStringPointer(input.AssignedDishwasher),
+		AssignedCook:           nullable.NullStringFromStringPointer(input.AssignedCook),
+		AssignedDishwasher:     nullable.NullStringFromStringPointer(input.AssignedDishwasher),
 		MealID:                 input.MealID,
 		Notes:                  input.Notes,
-		MealScale:              database.StringFromFloat32(input.MealScale),
-		BelongsToMealPlanEvent: database.NullStringFromString(input.BelongsToMealPlanEvent),
+		MealScale:              nullable.StringFromFloat32(input.MealScale),
+		BelongsToMealPlanEvent: nullable.NullStringFromString(input.BelongsToMealPlanEvent),
 		Chosen:                 markAsChosen,
 	}); err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "creating meal plan option")
@@ -403,11 +404,11 @@ func (q *repository) UpdateMealPlanOption(ctx context.Context, updated *mealplan
 		_, updateErr := q.generatedQuerier.UpdateMealPlanOption(ctx, tx, &generated.UpdateMealPlanOptionParams{
 			MealID:             updated.Meal.ID,
 			Notes:              updated.Notes,
-			MealScale:          database.StringFromFloat32(updated.MealScale),
+			MealScale:          nullable.StringFromFloat32(updated.MealScale),
 			MealPlanOptionID:   updated.ID,
-			AssignedCook:       database.NullStringFromStringPointer(updated.AssignedCook),
-			AssignedDishwasher: database.NullStringFromStringPointer(updated.AssignedDishwasher),
-			MealPlanEventID:    database.NullStringFromString(updated.BelongsToMealPlanEvent),
+			AssignedCook:       nullable.NullStringFromStringPointer(updated.AssignedCook),
+			AssignedDishwasher: nullable.NullStringFromStringPointer(updated.AssignedDishwasher),
+			MealPlanEventID:    nullable.NullStringFromString(updated.BelongsToMealPlanEvent),
 		})
 
 		return updateErr

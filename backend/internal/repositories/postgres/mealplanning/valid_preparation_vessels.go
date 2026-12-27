@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -357,18 +358,18 @@ func (q *repository) ArchiveValidPreparationVessel(ctx context.Context, validPre
 func validPreparationVesselFromRow(result *generated.GetValidPreparationVesselRow) *mealplanning.ValidPreparationVessel {
 	return &mealplanning.ValidPreparationVessel{
 		CreatedAt:     result.ValidPreparationVesselCreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(result.ValidPreparationVesselLastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(result.ValidPreparationVesselArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidPreparationVesselLastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidPreparationVesselArchivedAt),
 		ID:            result.ValidPreparationVesselID,
 		Notes:         result.ValidPreparationVesselNotes,
 		Vessel: mealplanning.ValidVessel{
 			CreatedAt:     result.ValidVesselCreatedAt,
-			ArchivedAt:    database.TimePointerFromNullTime(result.ValidVesselArchivedAt),
-			LastUpdatedAt: database.TimePointerFromNullTime(result.ValidVesselLastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidVesselArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidVesselLastUpdatedAt),
 			CapacityUnit: &mealplanning.ValidMeasurementUnit{
 				CreatedAt:     result.ValidMeasurementUnitCreatedAt.Time,
-				LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
-				ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
+				LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
+				ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
 				Name:          result.ValidMeasurementUnitName.String,
 				IconPath:      result.ValidMeasurementUnitIconPath.String,
 				ID:            result.ValidMeasurementUnitID.String,
@@ -387,10 +388,10 @@ func validPreparationVesselFromRow(result *generated.GetValidPreparationVesselRo
 			Slug:                           result.ValidVesselSlug,
 			Shape:                          string(result.ValidVesselShape),
 			ID:                             result.ValidVesselID,
-			WidthInMillimeters:             database.Float32FromNullString(result.ValidVesselWidthInMillimeters),
-			LengthInMillimeters:            database.Float32FromNullString(result.ValidVesselLengthInMillimeters),
-			HeightInMillimeters:            database.Float32FromNullString(result.ValidVesselHeightInMillimeters),
-			Capacity:                       database.Float32FromString(result.ValidVesselCapacity),
+			WidthInMillimeters:             float32FromNullString(result.ValidVesselWidthInMillimeters),
+			LengthInMillimeters:            float32FromNullString(result.ValidVesselLengthInMillimeters),
+			HeightInMillimeters:            float32FromNullString(result.ValidVesselHeightInMillimeters),
+			Capacity:                       float32FromString(result.ValidVesselCapacity),
 			IncludeInGeneratedInstructions: result.ValidVesselIncludeInGeneratedInstructions,
 			DisplayInSummaryLists:          result.ValidVesselDisplayInSummaryLists,
 			UsableForStorage:               result.ValidVesselUsableForStorage,
@@ -398,13 +399,13 @@ func validPreparationVesselFromRow(result *generated.GetValidPreparationVesselRo
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxIngredientCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
-			ArchivedAt:                  database.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
-			LastUpdatedAt:               database.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
+			MaxVesselCount:              uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
+			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
+			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,
 			PastTense:                   result.ValidPreparationPastTense,
 			ID:                          result.ValidPreparationID,
@@ -428,18 +429,18 @@ func validPreparationVesselFromRow(result *generated.GetValidPreparationVesselRo
 func validPreparationVesselFromListRow(result *generated.GetValidPreparationVesselsRow) *mealplanning.ValidPreparationVessel {
 	return &mealplanning.ValidPreparationVessel{
 		CreatedAt:     result.ValidPreparationVesselCreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(result.ValidPreparationVesselLastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(result.ValidPreparationVesselArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidPreparationVesselLastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidPreparationVesselArchivedAt),
 		ID:            result.ValidPreparationVesselID,
 		Notes:         result.ValidPreparationVesselNotes,
 		Vessel: mealplanning.ValidVessel{
 			CreatedAt:     result.ValidVesselCreatedAt,
-			ArchivedAt:    database.TimePointerFromNullTime(result.ValidVesselArchivedAt),
-			LastUpdatedAt: database.TimePointerFromNullTime(result.ValidVesselLastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidVesselArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidVesselLastUpdatedAt),
 			CapacityUnit: &mealplanning.ValidMeasurementUnit{
 				CreatedAt:     result.ValidMeasurementUnitCreatedAt.Time,
-				LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
-				ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
+				LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
+				ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
 				Name:          result.ValidMeasurementUnitName.String,
 				IconPath:      result.ValidMeasurementUnitIconPath.String,
 				ID:            result.ValidMeasurementUnitID.String,
@@ -458,10 +459,10 @@ func validPreparationVesselFromListRow(result *generated.GetValidPreparationVess
 			Slug:                           result.ValidVesselSlug,
 			Shape:                          string(result.ValidVesselShape),
 			ID:                             result.ValidVesselID,
-			WidthInMillimeters:             database.Float32FromNullString(result.ValidVesselWidthInMillimeters),
-			LengthInMillimeters:            database.Float32FromNullString(result.ValidVesselLengthInMillimeters),
-			HeightInMillimeters:            database.Float32FromNullString(result.ValidVesselHeightInMillimeters),
-			Capacity:                       database.Float32FromString(result.ValidVesselCapacity),
+			WidthInMillimeters:             float32FromNullString(result.ValidVesselWidthInMillimeters),
+			LengthInMillimeters:            float32FromNullString(result.ValidVesselLengthInMillimeters),
+			HeightInMillimeters:            float32FromNullString(result.ValidVesselHeightInMillimeters),
+			Capacity:                       float32FromString(result.ValidVesselCapacity),
 			IncludeInGeneratedInstructions: result.ValidVesselIncludeInGeneratedInstructions,
 			DisplayInSummaryLists:          result.ValidVesselDisplayInSummaryLists,
 			UsableForStorage:               result.ValidVesselUsableForStorage,
@@ -469,13 +470,13 @@ func validPreparationVesselFromListRow(result *generated.GetValidPreparationVess
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxIngredientCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
-			ArchivedAt:                  database.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
-			LastUpdatedAt:               database.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
+			MaxVesselCount:              uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
+			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
+			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,
 			PastTense:                   result.ValidPreparationPastTense,
 			ID:                          result.ValidPreparationID,

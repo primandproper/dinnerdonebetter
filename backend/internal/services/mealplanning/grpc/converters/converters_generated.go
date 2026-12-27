@@ -9,7 +9,7 @@ import (
 
 	mediaregistrygrpc "github.com/primandproper/platform-go/v15/mediaregistry/grpc"
 	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/pointer"
 )
 
 // ConvertAccountInstrumentOwnershipToGRPCAccountInstrumentOwnership builds the AccountInstrumentOwnership message from a domain AccountInstrumentOwnership.

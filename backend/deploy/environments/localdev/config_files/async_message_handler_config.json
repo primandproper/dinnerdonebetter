@@ -9,45 +9,39 @@
 			}
 		},
 		"database": {
+			"connMaxLifetime": "30m0s",
+			"maxIdleConns": 5,
+			"maxOpenConns": 7,
 			"provider": "postgres",
 			"readConnection": {
 				"username": "dbuser",
 				"password": "hunter2",
 				"database": "dinner-done-better",
 				"hostname": "pgdatabase",
-				"port": 5432,
-				"disableSSL": true
+				"sslMode": "disable",
+				"port": 5432
 			},
 			"writeConnection": {
 				"username": "dbuser",
 				"password": "hunter2",
 				"database": "dinner-done-better",
 				"hostname": "pgdatabase",
-				"port": 5432,
-				"disableSSL": true
+				"sslMode": "disable",
+				"port": 5432
 			},
-			"pingWaitPeriod": 1000000000,
+			"pingWaitPeriod": "1s",
 			"maxPingAttempts": 50,
-			"connMaxLifetime": 1800000000000,
-			"maxIdleConns": 5,
-			"maxOpenConns": 7,
-			"debug": true,
 			"logQueries": true,
 			"runMigrations": true
 		},
 		"email": {
-			"provider": "noop",
-			"circuitBreakerConfig": {
-				"name": "UNKNOWN",
-				"circuitBreakerErrorPercentage": 100,
-				"circuitBreakerMinimumOccurrenceThreshold": 20
-			}
+			"provider": "noop"
 		},
 		"encoding": {
 			"contentType": "application/json"
 		},
 		"httpClient": {
-			"timeout": 10000000000,
+			"timeout": "10s",
 			"maxIdleConns": 100,
 			"maxIdleConnsPerHost": 100,
 			"enableTracing": true
@@ -72,12 +66,14 @@
 		},
 		"name": "async_message_handler",
 		"observability": {
-			"profiling": {
-				"pprof": {
-					"port": 6060
+			"tracing": {
+				"otelgrpc": {
+					"collector_endpoint": "otel_collector:4317",
+					"insecure": true
 				},
-				"serviceName": "async_message_handler",
-				"provider": "pprof"
+				"spanCollectionProbability": 1,
+				"service_name": "async_message_handler",
+				"provider": "otelgrpc"
 			},
 			"logging": {
 				"serviceName": "async_message_handler",
@@ -85,28 +81,26 @@
 				"otelslog": {
 					"endpointURL": "otel_collector:4317",
 					"insecure": true,
-					"timeout": 3000000000
+					"timeout": "3s"
 				},
 				"provider": "otelslog"
+			},
+			"profiling": {
+				"pprof": {
+					"port": 6060
+				},
+				"serviceName": "async_message_handler",
+				"provider": "pprof"
 			},
 			"metrics": {
 				"otelgrpc": {
 					"metricsCollectorEndpoint": "otel_collector:4317",
-					"collectionInterval": 1000000000,
+					"collectionInterval": "1s",
 					"insecure": true
 				},
 				"serviceName": "async_message_handler",
 				"provider": "otelgrpc",
 				"enabled": true
-			},
-			"tracing": {
-				"otelgrpc": {
-					"collector_endpoint": "otel_collector:4317",
-					"insecure": true
-				},
-				"service_name": "async_message_handler",
-				"provider": "otelgrpc",
-				"spanCollectionProbability": 1
 			}
 		},
 		"shutdownTimeout": 30000000000
@@ -133,57 +127,52 @@
 		"dataChanges": {
 			"retry": {
 				"maxAttempts": 3,
-				"initialDelay": 100000000,
-				"maxDelay": 5000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "100ms",
+				"maxDelay": "5s",
+				"multiplier": 2
 			},
 			"concurrency": 16,
-			"handlerTimeout": 30000000000
+			"handlerTimeout": "30s"
 		},
 		"outboundEmails": {
 			"retry": {
 				"maxAttempts": 4,
-				"initialDelay": 100000000,
-				"maxDelay": 30000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "100ms",
+				"maxDelay": "30s",
+				"multiplier": 2
 			},
 			"concurrency": 8,
-			"handlerTimeout": 30000000000
+			"handlerTimeout": "30s"
 		},
 		"searchIndexRequests": {
 			"retry": {
 				"maxAttempts": 3,
-				"initialDelay": 100000000,
-				"maxDelay": 5000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "100ms",
+				"maxDelay": "5s",
+				"multiplier": 2
 			},
 			"concurrency": 8,
-			"handlerTimeout": 30000000000
+			"handlerTimeout": "30s"
 		},
 		"mobileNotifications": {
 			"retry": {
 				"maxAttempts": 3,
-				"initialDelay": 100000000,
-				"maxDelay": 5000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "100ms",
+				"maxDelay": "5s",
+				"multiplier": 2
 			},
 			"concurrency": 8,
-			"handlerTimeout": 30000000000
+			"handlerTimeout": "30s"
 		},
 		"queuedMail": {
 			"retry": {
 				"maxAttempts": 4,
-				"initialDelay": 100000000,
-				"maxDelay": 30000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "100ms",
+				"maxDelay": "30s",
+				"multiplier": 2
 			},
 			"concurrency": 8,
-			"handlerTimeout": 30000000000
+			"handlerTimeout": "30s"
 		}
 	}
 }

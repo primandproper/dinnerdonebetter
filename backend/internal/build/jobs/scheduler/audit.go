@@ -8,7 +8,7 @@ import (
 
 	auditcfg "github.com/primandproper/platform-go/v15/audit/config"
 	"github.com/primandproper/platform-go/v15/retention"
-	"github.com/primandproper/primitives-go/v2/database"
+	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/samber/do/v2"
 )

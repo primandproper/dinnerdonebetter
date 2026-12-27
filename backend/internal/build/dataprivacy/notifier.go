@@ -12,10 +12,10 @@ import (
 	platformdataprivacy "github.com/primandproper/platform-go/v15/dataprivacy"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
 	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/email"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/email"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/samber/do/v2"
 )
@@ -108,18 +108,23 @@ func newOutboxEmailer(db database.Client, topic string) (*outboxEmailer, error) 
 	return &outboxEmailer{db: db, writer: writer, topic: topic}, nil
 }
 
-// SendEmail implements email.Emailer.
-func (e *outboxEmailer) SendEmail(ctx context.Context, msg *email.OutboundEmailMessage) error {
+// SendEmail implements email.Emailer. Its receipt names no message: the provider
+// has not seen it yet.
+func (e *outboxEmailer) SendEmail(ctx context.Context, msg *email.OutboundEmailMessage) (*email.Receipt, error) {
 	if msg == nil {
-		return platformerrors.Wrap(platformerrors.ErrNilInputParameter, "nil outbound email")
+		return nil, platformerrors.Wrap(platformerrors.ErrNilInputParameter, "nil outbound email")
 	}
 
-	return e.db.WithTransaction(ctx, func(tx database.Tx) error {
+	if err := e.db.WithTransaction(ctx, func(tx database.Tx) error {
 		return e.writer.Enqueue(ctx, tx, outbox.Message{
 			Topic:   e.topic,
 			Payload: &queuemessages.OutboundEmailMessage{OutboundEmailMessage: *msg},
 		})
-	})
+	}); err != nil {
+		return nil, err
+	}
+
+	return &email.Receipt{}, nil
 }
 
 // outboundEmailsTopic is the topic the async message handler sends mail from.

@@ -20,10 +20,10 @@ import (
 	"github.com/primandproper/platform-go/v15/billing"
 	platformnotifications "github.com/primandproper/platform-go/v15/notifications"
 	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	msgconfig "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	msgconfig "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
 )
 
 const (

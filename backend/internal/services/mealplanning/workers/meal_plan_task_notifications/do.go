@@ -9,10 +9,10 @@ import (
 	"github.com/primandproper/platform-go/v15/notifications/push"
 	"github.com/primandproper/platform-go/v15/workqueue"
 	workqueuecfg "github.com/primandproper/platform-go/v15/workqueue/config"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"github.com/samber/do/v2"
 )

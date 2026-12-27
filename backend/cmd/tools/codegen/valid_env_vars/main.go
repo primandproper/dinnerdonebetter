@@ -19,7 +19,7 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
-	"github.com/primandproper/primitives-go/v2/config/envvars"
+	"github.com/primandproper/primitives-go/v3/config/envvars"
 )
 
 const (

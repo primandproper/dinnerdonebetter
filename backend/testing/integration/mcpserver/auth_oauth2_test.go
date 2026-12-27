@@ -10,8 +10,8 @@ import (
 	issuereportsmcp "github.com/primandproper/platform-go/v15/issuereports/mcp"
 	waitlistsmcp "github.com/primandproper/platform-go/v15/waitlists/mcp"
 	webhooksmcp "github.com/primandproper/platform-go/v15/webhooks/mcp"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/filtering"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/filtering"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

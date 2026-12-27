@@ -10,7 +10,7 @@ set -euo pipefail
 # Must name the version package the binary actually links — primitives-go's, at the primitives-go
 # major in go.mod — or every -X below silently stamps a package that is not in the build and
 # `ddb version` reports "unknown" forever. See TestBuildScriptStampsTheLinkedVersionPackage.
-VERSION_PKG="github.com/primandproper/primitives-go/v2/version"
+VERSION_PKG="github.com/primandproper/primitives-go/v3/version"
 
 if [[ "${1:-}" == "-o" ]]; then
 	OUT="${2:?missing output path after -o}"

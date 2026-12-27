@@ -290,7 +290,7 @@ and Go resolves packages from the module cache.
 
 ### Platform as External Framework
 
-The platform framework lives in a separate repo at `github.com/primandproper/platform-go/v15` (with `primitives-go/v2` underneath it). It provides domain-agnostic infrastructure:
+The platform framework lives in a separate repo at `github.com/primandproper/platform-go/v15` (with `primitives-go/v3` underneath it). It provides domain-agnostic infrastructure:
 
 - **Infrastructure abstractions**: Database clients, message queues, caching
 - **Utilities**: ID generation, encoding, compression, cryptography

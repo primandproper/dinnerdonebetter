@@ -25,19 +25,20 @@ import (
 	billingmock "github.com/primandproper/platform-go/v15/billing/mock"
 	platformidentity "github.com/primandproper/platform-go/v15/identity"
 	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	capitalismcfg "github.com/primandproper/primitives-go/v2/capitalism/config"
-	caprevenuecat "github.com/primandproper/primitives-go/v2/capitalism/revenuecat"
-	capstripe "github.com/primandproper/primitives-go/v2/capitalism/stripe"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/fake"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/webhooks/inbound"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
+	caprevenuecat "github.com/primandproper/primitives-go/v3/capitalism/revenuecat"
+	capstripe "github.com/primandproper/primitives-go/v3/capitalism/stripe"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/fake"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/webhooks/inbound"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -69,8 +70,8 @@ func TestProvideWebhookHandlers(T *testing.T) {
 		handlers, err := provideForTest(t, &paymentscfg.Config{
 			Capitalism: capitalismcfg.Config{
 				Provider:   capitalismcfg.StripeProvider,
-				Stripe:     &capstripe.Config{WebhookSecret: fake.BuildFakeID()},
-				RevenueCat: &caprevenuecat.Config{WebhookSecret: fake.BuildFakeID()},
+				Stripe:     &capstripe.Config{WebhookSecret: primitivesconfig.Secret(fake.BuildFakeID())},
+				RevenueCat: &caprevenuecat.Config{WebhookSecret: primitivesconfig.Secret(fake.BuildFakeID())},
 			},
 			MobileProvider: capitalismcfg.RevenueCatProvider,
 		})
@@ -106,7 +107,7 @@ func TestProvideWebhookHandlers(T *testing.T) {
 		handlers, err := provideForTest(t, &paymentscfg.Config{
 			Capitalism: capitalismcfg.Config{
 				Provider:   capitalismcfg.RevenueCatProvider,
-				RevenueCat: &caprevenuecat.Config{WebhookSecret: fake.BuildFakeID()},
+				RevenueCat: &caprevenuecat.Config{WebhookSecret: primitivesconfig.Secret(fake.BuildFakeID())},
 			},
 			MobileProvider: capitalismcfg.NoopProvider,
 		})
@@ -197,7 +198,7 @@ func buildWebhookHarness(t *testing.T) *webhookHarness {
 	handlers, err := ProvideWebhookHandlers(ctx, logger, tracerProvider, metricsProvider, &paymentscfg.Config{
 		Capitalism: capitalismcfg.Config{
 			Provider:   capitalismcfg.NoopProvider,
-			RevenueCat: &caprevenuecat.Config{WebhookSecret: secret},
+			RevenueCat: &caprevenuecat.Config{WebhookSecret: primitivesconfig.Secret(secret)},
 		},
 		MobileProvider: capitalismcfg.RevenueCatProvider,
 	}, db, store, accounts)

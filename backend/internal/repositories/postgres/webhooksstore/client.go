@@ -36,8 +36,8 @@ import (
 	platformwebhooks "github.com/primandproper/platform-go/v15/webhooks"
 	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
 	"github.com/primandproper/platform-go/v15/webhooks/recordinghooks"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // ProvideStore builds platform's webhook store, with platform's recording hooks

@@ -23,8 +23,8 @@ import (
 	platformrecording "github.com/primandproper/platform-go/v15/recording"
 	"github.com/primandproper/platform-go/v15/webhooks"
 	webhooksmock "github.com/primandproper/platform-go/v15/webhooks/mock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/require"
 )

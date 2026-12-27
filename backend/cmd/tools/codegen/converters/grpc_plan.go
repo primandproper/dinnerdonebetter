@@ -7,7 +7,7 @@ import (
 	"go/token"
 	"strings"
 
-	"github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/errors"
 )
 
 // grpcPlanner resolves gRPC conversions against the two packages they cross between.

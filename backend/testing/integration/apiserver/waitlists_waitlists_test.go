@@ -9,8 +9,8 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
 	waitlists "github.com/primandproper/platform-go/v15/waitlists"
 	waitlistspb "github.com/primandproper/platform-go/v15/waitlists/waitlistspb"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

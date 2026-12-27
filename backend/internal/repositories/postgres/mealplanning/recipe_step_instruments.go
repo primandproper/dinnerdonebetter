@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -157,15 +158,15 @@ func (q *repository) createRecipeStepInstrument(ctx context.Context, querier dat
 		Name:                input.Name,
 		Notes:               input.Notes,
 		BelongsToRecipeStep: input.BelongsToRecipeStep,
-		InstrumentID:        database.NullStringFromStringPointer(input.InstrumentID),
-		RecipeStepProductID: database.NullStringFromStringPointer(input.RecipeStepProductID),
-		MaximumQuantity:     database.NullInt32FromUint32Pointer(input.MaxQuantity),
+		InstrumentID:        nullable.NullStringFromStringPointer(input.InstrumentID),
+		RecipeStepProductID: nullable.NullStringFromStringPointer(input.RecipeStepProductID),
+		MaximumQuantity:     nullInt32FromUint32Pointer(input.MaxQuantity),
 		PreferenceRank:      int32(input.PreferenceRank),
 		Index:               int32(input.Index),
 		OptionIndex:         int32(input.OptionIndex),
 		MinimumQuantity:     int32(input.MinQuantity),
 		Optional:            input.Optional,
-		ScaleFactor:         database.StringFromFloat32(input.ScaleFactor),
+		ScaleFactor:         nullable.StringFromFloat32(input.ScaleFactor),
 	}); err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing recipe step instrument creation query")
 	}
@@ -243,8 +244,8 @@ func (q *repository) UpdateRecipeStepInstrument(ctx context.Context, recipeID st
 		mealplanningkeys.RecipeStepInstrumentIDKey: updated.ID,
 	}, func(tx database.Tx) error {
 		_, updateErr := q.generatedQuerier.UpdateRecipeStepInstrument(ctx, tx, &generated.UpdateRecipeStepInstrumentParams{
-			InstrumentID:        database.NullStringFromStringPointer(instrumentID),
-			RecipeStepProductID: database.NullStringFromStringPointer(updated.RecipeStepProductID),
+			InstrumentID:        nullable.NullStringFromStringPointer(instrumentID),
+			RecipeStepProductID: nullable.NullStringFromStringPointer(updated.RecipeStepProductID),
 			Name:                updated.Name,
 			Notes:               updated.Notes,
 			PreferenceRank:      int32(updated.PreferenceRank),
@@ -252,10 +253,10 @@ func (q *repository) UpdateRecipeStepInstrument(ctx context.Context, recipeID st
 			Index:               int32(updated.Index),
 			OptionIndex:         int32(updated.OptionIndex),
 			MinimumQuantity:     int32(updated.MinQuantity),
-			MaximumQuantity:     database.NullInt32FromUint32Pointer(updated.MaxQuantity),
+			MaximumQuantity:     nullInt32FromUint32Pointer(updated.MaxQuantity),
 			BelongsToRecipeStep: updated.BelongsToRecipeStep,
 			ID:                  updated.ID,
-			ScaleFactor:         database.StringFromFloat32(updated.ScaleFactor),
+			ScaleFactor:         nullable.StringFromFloat32(updated.ScaleFactor),
 		})
 
 		return updateErr
@@ -311,18 +312,18 @@ func (q *repository) ArchiveRecipeStepInstrument(ctx context.Context, recipeID, 
 // instrument and per-recipe reads select the same columns, so their row types convert to
 // generated.GetRecipeStepInstrumentRow.
 func recipeStepInstrumentFromRow(result *generated.GetRecipeStepInstrumentRow) *mealplanning.RecipeStepInstrument {
-	scaleFactor := database.Float32FromString(result.ScaleFactor)
+	scaleFactor := float32FromString(result.ScaleFactor)
 	if scaleFactor <= 0 {
 		scaleFactor = 1.0
 	}
 	recipeStepInstrument := &mealplanning.RecipeStepInstrument{
 		CreatedAt:           result.CreatedAt,
 		Instrument:          nil,
-		LastUpdatedAt:       database.TimePointerFromNullTime(result.LastUpdatedAt),
-		RecipeStepProductID: database.StringPointerFromNullString(result.RecipeStepProductID),
-		ArchivedAt:          database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:       nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		RecipeStepProductID: nullable.StringPointerFromNullString(result.RecipeStepProductID),
+		ArchivedAt:          nullable.TimePointerFromNullTime(result.ArchivedAt),
 		MinQuantity:         uint32(result.MinimumQuantity),
-		MaxQuantity:         database.Uint32PointerFromNullInt32(result.MaximumQuantity),
+		MaxQuantity:         uint32PointerFromNullInt32(result.MaximumQuantity),
 		Notes:               result.Notes,
 		Name:                result.Name,
 		BelongsToRecipeStep: result.BelongsToRecipeStep,
@@ -337,8 +338,8 @@ func recipeStepInstrumentFromRow(result *generated.GetRecipeStepInstrumentRow) *
 	if result.ValidInstrumentID.Valid {
 		recipeStepInstrument.Instrument = &mealplanning.ValidInstrument{
 			CreatedAt:                      result.ValidInstrumentCreatedAt.Time,
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
 			IconPath:                       result.ValidInstrumentIconPath.String,
 			ID:                             result.ValidInstrumentID.String,
 			Name:                           result.ValidInstrumentName.String,
@@ -357,18 +358,18 @@ func recipeStepInstrumentFromRow(result *generated.GetRecipeStepInstrumentRow) *
 // recipeStepInstrumentFromListRow is recipeStepInstrumentFromRow for the paginated read, whose row
 // also carries the filtered and total counts.
 func recipeStepInstrumentFromListRow(result *generated.GetRecipeStepInstrumentsRow) *mealplanning.RecipeStepInstrument {
-	scaleFactor := database.Float32FromString(result.ScaleFactor)
+	scaleFactor := float32FromString(result.ScaleFactor)
 	if scaleFactor <= 0 {
 		scaleFactor = 1.0
 	}
 	recipeStepInstrument := &mealplanning.RecipeStepInstrument{
 		CreatedAt:           result.CreatedAt,
 		Instrument:          nil,
-		LastUpdatedAt:       database.TimePointerFromNullTime(result.LastUpdatedAt),
-		RecipeStepProductID: database.StringPointerFromNullString(result.RecipeStepProductID),
-		ArchivedAt:          database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:       nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		RecipeStepProductID: nullable.StringPointerFromNullString(result.RecipeStepProductID),
+		ArchivedAt:          nullable.TimePointerFromNullTime(result.ArchivedAt),
 		MinQuantity:         uint32(result.MinimumQuantity),
-		MaxQuantity:         database.Uint32PointerFromNullInt32(result.MaximumQuantity),
+		MaxQuantity:         uint32PointerFromNullInt32(result.MaximumQuantity),
 		Notes:               result.Notes,
 		Name:                result.Name,
 		BelongsToRecipeStep: result.BelongsToRecipeStep,
@@ -383,8 +384,8 @@ func recipeStepInstrumentFromListRow(result *generated.GetRecipeStepInstrumentsR
 	if result.ValidInstrumentID.Valid {
 		recipeStepInstrument.Instrument = &mealplanning.ValidInstrument{
 			CreatedAt:                      result.ValidInstrumentCreatedAt.Time,
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
 			IconPath:                       result.ValidInstrumentIconPath.String,
 			ID:                             result.ValidInstrumentID.String,
 			Name:                           result.ValidInstrumentName.String,

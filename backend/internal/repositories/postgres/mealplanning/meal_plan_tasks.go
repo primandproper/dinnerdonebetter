@@ -10,11 +10,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -64,32 +65,32 @@ func (q *repository) GetMealPlanTask(ctx context.Context, mealPlanTaskID string)
 
 	mealPlanTask := &types.MealPlanTask{
 		RecipePrepTask: types.RecipePrepTask{
-			ID:   database.StringFromNullString(result.PrepTaskID),
-			Name: database.StringFromNullString(result.PrepTaskName),
+			ID:   nullable.StringFromNullString(result.PrepTaskID),
+			Name: nullable.StringFromNullString(result.PrepTaskName),
 		},
 		CreatedAt:           result.CreatedAt,
-		LastUpdatedAt:       database.TimePointerFromNullTime(result.LastUpdatedAt),
-		CompletedAt:         database.TimePointerFromNullTime(result.CompletedAt),
-		NotificationSentAt:  database.TimePointerFromNullTime(result.NotificationSentAt),
-		AssignedToUser:      database.StringPointerFromNullString(result.AssignedToUser),
+		LastUpdatedAt:       nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		CompletedAt:         nullable.TimePointerFromNullTime(result.CompletedAt),
+		NotificationSentAt:  nullable.TimePointerFromNullTime(result.NotificationSentAt),
+		AssignedToUser:      nullable.StringPointerFromNullString(result.AssignedToUser),
 		ID:                  result.ID,
 		Status:              string(result.Status),
 		CreationExplanation: result.CreationExplanation,
 		StatusExplanation:   result.StatusExplanation,
 		MealPlanOption: types.MealPlanOption{
 			CreatedAt:              result.MealPlanOptionCreatedAt,
-			LastUpdatedAt:          database.TimePointerFromNullTime(result.MealPlanOptionLastUpdatedAt),
-			AssignedCook:           database.StringPointerFromNullString(result.MealPlanOptionAssignedCook),
-			ArchivedAt:             database.TimePointerFromNullTime(result.MealPlanOptionArchivedAt),
-			AssignedDishwasher:     database.StringPointerFromNullString(result.MealPlanOptionAssignedDishwasher),
+			LastUpdatedAt:          nullable.TimePointerFromNullTime(result.MealPlanOptionLastUpdatedAt),
+			AssignedCook:           nullable.StringPointerFromNullString(result.MealPlanOptionAssignedCook),
+			ArchivedAt:             nullable.TimePointerFromNullTime(result.MealPlanOptionArchivedAt),
+			AssignedDishwasher:     nullable.StringPointerFromNullString(result.MealPlanOptionAssignedDishwasher),
 			Notes:                  result.MealPlanOptionNotes,
-			BelongsToMealPlanEvent: database.StringFromNullString(result.MealPlanOptionBelongsToMealPlanEvent),
+			BelongsToMealPlanEvent: nullable.StringFromNullString(result.MealPlanOptionBelongsToMealPlanEvent),
 			ID:                     result.MealPlanOptionID,
 			Votes:                  nil,
 			Meal: types.Meal{
 				ID: result.MealPlanOptionMealID,
 			},
-			MealScale: database.Float32FromString(result.MealPlanOptionMealScale),
+			MealScale: float32FromString(result.MealPlanOptionMealScale),
 			Chosen:    result.MealPlanOptionChosen,
 			TieBroken: result.MealPlanOptionTiebroken,
 		},
@@ -119,7 +120,7 @@ func (q *repository) createMealPlanTask(ctx context.Context, querier database.Tx
 		CreationExplanation:     input.CreationExplanation,
 		BelongsToMealPlanOption: input.MealPlanOptionID,
 		BelongsToRecipePrepTask: sql.NullString{String: input.RecipePrepTaskID, Valid: input.RecipePrepTaskID != ""},
-		AssignedToUser:          database.NullStringFromStringPointer(input.AssignedToUser),
+		AssignedToUser:          nullable.NullStringFromStringPointer(input.AssignedToUser),
 	}); err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "creating meal plan task")
 	}
@@ -210,46 +211,46 @@ func (q *repository) GetMealPlanTasksForMealPlan(ctx context.Context, mealPlanID
 			// Create new task
 			mealPlanTask = &types.MealPlanTask{
 				CreatedAt:           result.CreatedAt,
-				LastUpdatedAt:       database.TimePointerFromNullTime(result.LastUpdatedAt),
-				CompletedAt:         database.TimePointerFromNullTime(result.CompletedAt),
-				NotificationSentAt:  database.TimePointerFromNullTime(result.NotificationSentAt),
-				AssignedToUser:      database.StringPointerFromNullString(result.AssignedToUser),
+				LastUpdatedAt:       nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+				CompletedAt:         nullable.TimePointerFromNullTime(result.CompletedAt),
+				NotificationSentAt:  nullable.TimePointerFromNullTime(result.NotificationSentAt),
+				AssignedToUser:      nullable.StringPointerFromNullString(result.AssignedToUser),
 				ID:                  result.ID,
 				Status:              string(result.Status),
 				CreationExplanation: result.CreationExplanation,
 				StatusExplanation:   result.StatusExplanation,
 				MealPlanOption: types.MealPlanOption{
 					CreatedAt:              result.MealPlanOptionCreatedAt,
-					LastUpdatedAt:          database.TimePointerFromNullTime(result.MealPlanOptionLastUpdatedAt),
-					AssignedCook:           database.StringPointerFromNullString(result.MealPlanOptionAssignedCook),
-					ArchivedAt:             database.TimePointerFromNullTime(result.MealPlanOptionArchivedAt),
-					AssignedDishwasher:     database.StringPointerFromNullString(result.MealPlanOptionAssignedDishwasher),
+					LastUpdatedAt:          nullable.TimePointerFromNullTime(result.MealPlanOptionLastUpdatedAt),
+					AssignedCook:           nullable.StringPointerFromNullString(result.MealPlanOptionAssignedCook),
+					ArchivedAt:             nullable.TimePointerFromNullTime(result.MealPlanOptionArchivedAt),
+					AssignedDishwasher:     nullable.StringPointerFromNullString(result.MealPlanOptionAssignedDishwasher),
 					Notes:                  result.MealPlanOptionNotes,
-					BelongsToMealPlanEvent: database.StringFromNullString(result.MealPlanOptionBelongsToMealPlanEvent),
+					BelongsToMealPlanEvent: nullable.StringFromNullString(result.MealPlanOptionBelongsToMealPlanEvent),
 					ID:                     result.MealPlanOptionID,
 					Votes:                  nil,
 					Meal: types.Meal{
 						ID: result.MealPlanOptionMealID,
 					},
-					MealScale: database.Float32FromString(result.MealPlanOptionMealScale),
+					MealScale: float32FromString(result.MealPlanOptionMealScale),
 					Chosen:    result.MealPlanOptionChosen,
 					TieBroken: result.MealPlanOptionTiebroken,
 				},
 				RecipePrepTask: types.RecipePrepTask{
-					ID:                                 database.StringFromNullString(result.PrepTaskID),
-					BelongsToRecipe:                    database.StringFromNullString(result.PrepTaskBelongsToRecipe),
-					Name:                               database.StringFromNullString(result.PrepTaskName),
-					Description:                        database.StringFromNullString(result.PrepTaskDescription),
-					Notes:                              database.StringFromNullString(result.PrepTaskNotes),
-					ExplicitStorageInstructions:        database.StringFromNullString(result.PrepTaskExplicitStorageInstructions),
-					Optional:                           database.BoolFromNullBool(result.PrepTaskOptional),
-					CreatedAt:                          database.TimeFromNullTime(result.PrepTaskCreatedAt),
-					LastUpdatedAt:                      database.TimePointerFromNullTime(result.PrepTaskLastUpdatedAt),
-					ArchivedAt:                         database.TimePointerFromNullTime(result.PrepTaskArchivedAt),
-					MinStorageTemperatureInCelsius:     database.Float32PointerFromNullString(result.PrepTaskMinimumStorageTemperatureInCelsius),
-					MaxStorageTemperatureInCelsius:     database.Float32PointerFromNullString(result.PrepTaskMaximumStorageTemperatureInCelsius),
+					ID:                                 nullable.StringFromNullString(result.PrepTaskID),
+					BelongsToRecipe:                    nullable.StringFromNullString(result.PrepTaskBelongsToRecipe),
+					Name:                               nullable.StringFromNullString(result.PrepTaskName),
+					Description:                        nullable.StringFromNullString(result.PrepTaskDescription),
+					Notes:                              nullable.StringFromNullString(result.PrepTaskNotes),
+					ExplicitStorageInstructions:        nullable.StringFromNullString(result.PrepTaskExplicitStorageInstructions),
+					Optional:                           nullable.BoolFromNullBool(result.PrepTaskOptional),
+					CreatedAt:                          nullable.TimeFromNullTime(result.PrepTaskCreatedAt),
+					LastUpdatedAt:                      nullable.TimePointerFromNullTime(result.PrepTaskLastUpdatedAt),
+					ArchivedAt:                         nullable.TimePointerFromNullTime(result.PrepTaskArchivedAt),
+					MinStorageTemperatureInCelsius:     float32PointerFromNullString(result.PrepTaskMinimumStorageTemperatureInCelsius),
+					MaxStorageTemperatureInCelsius:     float32PointerFromNullString(result.PrepTaskMaximumStorageTemperatureInCelsius),
 					MinTimeBufferBeforeRecipeInSeconds: uint32(result.PrepTaskMinimumTimeBufferBeforeRecipeInSeconds.Int32),
-					MaxTimeBufferBeforeRecipeInSeconds: database.Uint32PointerFromNullInt32(result.PrepTaskMaximumTimeBufferBeforeRecipeInSeconds),
+					MaxTimeBufferBeforeRecipeInSeconds: uint32PointerFromNullInt32(result.PrepTaskMaximumTimeBufferBeforeRecipeInSeconds),
 					TaskSteps:                          []*types.RecipePrepTaskStep{},
 				},
 			}
@@ -263,7 +264,7 @@ func (q *repository) GetMealPlanTasksForMealPlan(ctx context.Context, mealPlanID
 		}
 
 		// Add prep task step if it exists and hasn't been added yet
-		if prepTaskStepID := database.StringFromNullString(result.PrepTaskStepID); prepTaskStepID != "" {
+		if prepTaskStepID := nullable.StringFromNullString(result.PrepTaskStepID); prepTaskStepID != "" {
 			// Check if this step is already in the task steps
 			stepExists := false
 			for _, existingStep := range mealPlanTask.RecipePrepTask.TaskSteps {
@@ -276,9 +277,9 @@ func (q *repository) GetMealPlanTasksForMealPlan(ctx context.Context, mealPlanID
 			if !stepExists {
 				mealPlanTask.RecipePrepTask.TaskSteps = append(mealPlanTask.RecipePrepTask.TaskSteps, &types.RecipePrepTaskStep{
 					ID:                      prepTaskStepID,
-					BelongsToRecipeStep:     database.StringFromNullString(result.PrepTaskStepBelongsToRecipeStep),
-					BelongsToRecipePrepTask: database.StringFromNullString(result.PrepTaskStepBelongsToRecipePrepTask),
-					SatisfiesRecipeStep:     database.BoolFromNullBool(result.PrepTaskStepSatisfiesRecipeStep),
+					BelongsToRecipeStep:     nullable.StringFromNullString(result.PrepTaskStepBelongsToRecipeStep),
+					BelongsToRecipePrepTask: nullable.StringFromNullString(result.PrepTaskStepBelongsToRecipePrepTask),
+					SatisfiesRecipeStep:     nullable.BoolFromNullBool(result.PrepTaskStepSatisfiesRecipeStep),
 				})
 			}
 		}
@@ -441,7 +442,7 @@ func (q *repository) ChangeMealPlanTaskStatus(ctx context.Context, input *types.
 			ID:                input.MealPlanTaskID,
 			Status:            generated.PrepStepStatus(newStatus),
 			StatusExplanation: input.StatusExplanation,
-			CompletedAt:       database.NullTimeFromTimePointer(settledAt),
+			CompletedAt:       nullable.NullTimeFromTimePointer(settledAt),
 		}); err != nil {
 			return observability.PrepareAndLogError(err, logger, span, "changing meal plan task status")
 		}
@@ -499,7 +500,7 @@ func (q *repository) ClearMealPlanTaskNotificationSentForEvent(ctx context.Conte
 		return platformerrors.ErrInvalidIDProvided
 	}
 
-	if err := q.generatedQuerier.ClearMealPlanTaskNotificationSentForEvent(ctx, q.writeDB, database.NullStringFromString(mealPlanEventID)); err != nil {
+	if err := q.generatedQuerier.ClearMealPlanTaskNotificationSentForEvent(ctx, q.writeDB, nullable.NullStringFromString(mealPlanEventID)); err != nil {
 		return observability.PrepareAndLogError(err, q.logger.Clone(), span, "clearing meal plan task notification sent for event")
 	}
 

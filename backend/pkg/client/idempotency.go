@@ -3,8 +3,8 @@ package client
 import (
 	"context"
 
-	"github.com/primandproper/primitives-go/v2/idempotency"
-	idempotencygrpc "github.com/primandproper/primitives-go/v2/idempotency/grpc"
+	"github.com/primandproper/primitives-go/v3/idempotency"
+	idempotencygrpc "github.com/primandproper/primitives-go/v3/idempotency/grpc"
 
 	"google.golang.org/grpc"
 )

@@ -29,16 +29,16 @@ import (
 	sagacfg "github.com/primandproper/platform-go/v15/saga/config"
 	"github.com/primandproper/platform-go/v15/service"
 	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
-	platformconfig "github.com/primandproper/primitives-go/v2/config"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	distributedlockcfg "github.com/primandproper/primitives-go/v2/distributedlock/config"
-	pglock "github.com/primandproper/primitives-go/v2/distributedlock/postgres"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	"github.com/primandproper/primitives-go/v2/observability"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	distributedlockcfg "github.com/primandproper/primitives-go/v3/distributedlock/config"
+	pglock "github.com/primandproper/primitives-go/v3/distributedlock/postgres"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	"github.com/primandproper/primitives-go/v3/observability"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
 
 	"github.com/hashicorp/go-multierror"
 )
@@ -67,8 +67,8 @@ func defaultJobsSchedulerConfig() jobscfg.SchedulerConfig {
 			// expression, and a zone that arrives by omission is a zone nobody chose.
 			// A job that wants a calendar says so with its own CRON_TZ= prefix.
 			Timezone:        "UTC",
-			DefaultLeaseTTL: 2 * time.Minute,
-			DefaultTimeout:  time.Minute,
+			DefaultLeaseTTL: platformconfig.Duration(2 * time.Minute),
+			DefaultTimeout:  platformconfig.Duration(time.Minute),
 		},
 		Lock: defaultSchedulerLockConfig(),
 	}
@@ -83,7 +83,7 @@ func defaultSchedulerLockConfig() distributedlockcfg.Config {
 	return distributedlockcfg.Config{
 		Provider: distributedlockcfg.PostgresProvider,
 		Postgres: &pglock.Config{
-			ConnWaitTimeout: 5 * time.Second,
+			ConnWaitTimeout: platformconfig.Duration(5 * time.Second),
 		},
 	}
 }
@@ -117,22 +117,22 @@ func defaultScheduledJobsConfig() ScheduledJobsConfig {
 			// this job do anything. A sweep publishes index requests for rows that need
 			// indexing, so an extra one is redundant rather than harmful.
 			RunOnStart: true,
-			Timeout:    5 * time.Minute,
-			LeaseTTL:   10 * time.Minute,
+			Timeout:    platformconfig.Duration(5 * time.Minute),
+			LeaseTTL:   platformconfig.Duration(10 * time.Minute),
 		},
 		QueueTest: jobscfg.JobConfig{
-			Interval: 15 * time.Minute,
-			Timeout:  time.Minute,
-			LeaseTTL: 2 * time.Minute,
+			Interval: platformconfig.Duration(15 * time.Minute),
+			Timeout:  platformconfig.Duration(time.Minute),
+			LeaseTTL: platformconfig.Duration(15 * time.Minute),
 		},
 		DataPrivacySweep: jobscfg.JobConfig{
 			// Hourly is far finer than the seven-day artifact TTL needs, and a sweep with
 			// nothing to do costs three indexed queries against partial indexes. It is also
 			// the cadence the overdue gauge is sampled at, which is the reason not to make it
 			// coarser: a deadline nobody is looking at is the same as no deadline.
-			Interval:   time.Hour,
-			Timeout:    5 * time.Minute,
-			LeaseTTL:   10 * time.Minute,
+			Interval:   platformconfig.Duration(time.Hour),
+			Timeout:    platformconfig.Duration(5 * time.Minute),
+			LeaseTTL:   platformconfig.Duration(time.Hour),
 			RunOnStart: true,
 		},
 		AuditRetentionSweeper: jobscfg.JobConfig{
@@ -144,8 +144,8 @@ func defaultScheduledJobsConfig() ScheduledJobsConfig {
 			// be a deletion, and a deletion from the audit log is not a thing to do a few
 			// seconds into a deploy on the strength of a config file nobody has read yet.
 			Schedule: "17 7 * * *",
-			Timeout:  10 * time.Minute,
-			LeaseTTL: 20 * time.Minute,
+			Timeout:  platformconfig.Duration(10 * time.Minute),
+			LeaseTTL: platformconfig.Duration(20 * time.Minute),
 		},
 		// Every five minutes, which is the cadence the metering package recommends and the
 		// one its lease and timeout defaults are sized for. A pass claims a bounded batch,
@@ -158,9 +158,9 @@ func defaultScheduledJobsConfig() ScheduledJobsConfig {
 		// concurrently is the one duplicate charge an idempotency key cannot undo, because
 		// the two posts carry different sequence numbers.
 		MeteringFlusher: jobscfg.JobConfig{
-			Interval: 5 * time.Minute,
-			Timeout:  2 * time.Minute,
-			LeaseTTL: 10 * time.Minute,
+			Interval: platformconfig.Duration(5 * time.Minute),
+			Timeout:  platformconfig.Duration(2 * time.Minute),
+			LeaseTTL: platformconfig.Duration(10 * time.Minute),
 		},
 		// Domain: mealplanning
 		MealPlanning: defaultMealPlanningScheduledJobsConfig(),
@@ -267,10 +267,9 @@ func DefaultMeteringConfig() meteringcfg.Config {
 		Flusher: metering.FlusherConfig{
 			Backoff: retrycfg.Config{
 				MaxAttempts:  metering.DefaultMaxFlushAttempts,
-				InitialDelay: time.Second,
-				MaxDelay:     5 * time.Minute,
+				InitialDelay: platformconfig.Duration(time.Second),
+				MaxDelay:     platformconfig.Duration(5 * time.Minute),
 				Multiplier:   2,
-				UseJitter:    true,
 			},
 			LeaseDuration: metering.DefaultFlushLeaseDuration,
 			FlushTimeout:  metering.DefaultFlushTimeout,
@@ -336,10 +335,9 @@ func defaultOutboxRelayConfig() outbox.RelayConfig {
 		ClaimMode:   outbox.ClaimSkipLocked,
 		Backoff: retrycfg.Config{
 			MaxAttempts:  8,
-			InitialDelay: time.Second,
-			MaxDelay:     time.Minute,
+			InitialDelay: platformconfig.Duration(time.Second),
+			MaxDelay:     platformconfig.Duration(time.Minute),
 			Multiplier:   2,
-			UseJitter:    true,
 		},
 		BatchSize:     100,
 		PollInterval:  time.Second,
@@ -397,19 +395,17 @@ func defaultSagaWorkerConfig() saga.WorkerConfig {
 		IdempotencyKeyPrefix: saga.DefaultIdempotencyKeyPrefix,
 		Backoff: retrycfg.Config{
 			MaxAttempts:  3,
-			InitialDelay: time.Second,
-			MaxDelay:     time.Minute,
+			InitialDelay: platformconfig.Duration(time.Second),
+			MaxDelay:     platformconfig.Duration(time.Minute),
 			Multiplier:   2,
-			UseJitter:    true,
 		},
 		// Deliberately more attempts than the forward budget. Giving up going forward costs a
 		// compensation; giving up on a compensation costs somebody's evening.
 		CompensationBackoff: retrycfg.Config{
 			MaxAttempts:  saga.DefaultCompensationAttempts,
-			InitialDelay: time.Second,
-			MaxDelay:     time.Minute,
+			InitialDelay: platformconfig.Duration(time.Second),
+			MaxDelay:     platformconfig.Duration(time.Minute),
 			Multiplier:   2,
-			UseJitter:    true,
 		},
 		PollInterval: time.Second,
 		// New in v14: how often the worker samples the stuck level onto its gauge. Its own
@@ -440,13 +436,12 @@ func defaultWorkerPoolsConfig() WorkerPoolsConfig {
 	standard := func() jobs.PoolConfig {
 		return jobs.PoolConfig{
 			Concurrency:    8,
-			HandlerTimeout: 30 * time.Second,
+			HandlerTimeout: platformconfig.Duration(30 * time.Second),
 			Retry: retrycfg.Config{
 				MaxAttempts:  3,
-				InitialDelay: 100 * time.Millisecond,
-				MaxDelay:     5 * time.Second,
+				InitialDelay: platformconfig.Duration(100 * time.Millisecond),
+				MaxDelay:     platformconfig.Duration(5 * time.Second),
 				Multiplier:   2,
-				UseJitter:    true,
 			},
 		}
 	}
@@ -460,13 +455,13 @@ func defaultWorkerPoolsConfig() WorkerPoolsConfig {
 	// only touches our own infrastructure.
 	outboundEmails := standard()
 	outboundEmails.Retry.MaxAttempts = 4
-	outboundEmails.Retry.MaxDelay = 30 * time.Second
+	outboundEmails.Retry.MaxDelay = platformconfig.Duration(30 * time.Second)
 
 	// The mail platform's doors queue is the same third-party delivery, and is retried the same
 	// way.
 	queuedMail := standard()
 	queuedMail.Retry.MaxAttempts = 4
-	queuedMail.Retry.MaxDelay = 30 * time.Second
+	queuedMail.Retry.MaxDelay = platformconfig.Duration(30 * time.Second)
 
 	// There is no webhook pool here any more. Outbound delivery is not a queue topic: a
 	// dispatch row is claimed by the delivery worker, whose own concurrency, retry schedule,
@@ -811,7 +806,7 @@ func (s *EnvironmentConfigSet) Render(ctx context.Context, outputDir string) err
 	// The rendered files are checked in and read by everyone; platform's owner-only default
 	// is the wrong mode for them. It applies on creation only, so this is what a fresh
 	// checkout's first render gets.
-	renderOpts := []platformconfig.RenderOption{platformconfig.WithFileMode(0o644)}
+	renderOpts := []platformconfig.RenderOption{platformconfig.WithFileMode(0o644), platformconfig.WithSecretsRevealed()}
 
 	renderErr := multierror.Append(
 		nil,

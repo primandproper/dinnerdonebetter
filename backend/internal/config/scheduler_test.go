@@ -9,9 +9,9 @@ import (
 	// database, the same way cmd/workers/scheduler does.
 	_ "time/tzdata"
 
-	"github.com/primandproper/primitives-go/v2/distributedlock/noop"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	"github.com/primandproper/primitives-go/v3/distributedlock/noop"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -73,7 +73,6 @@ func TestDefaultScheduledJobsConfig_registersWithTheScheduler(T *testing.T) {
 		// jobs sharing a name. Without this, all four are a crash loop at rollout rather
 		// than a failure here.
 		schedulerCfg := defaultJobsSchedulerConfig()
-		schedulerCfg.EnsureDefaults()
 
 		scheduler, err := jobs.NewScheduler(t.Context(), &schedulerCfg.Scheduler, noop.NewLocker())
 		require.NoError(t, err)

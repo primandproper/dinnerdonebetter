@@ -6,12 +6,12 @@ import (
 	"log"
 	"strings"
 
-	notifications "github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile/apns"
-	"github.com/primandproper/primitives-go/v2/notifications/mobile/fcm"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	notifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile/apns"
+	"github.com/primandproper/primitives-go/v3/notifications/mobile/fcm"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/spf13/pflag"
 )
@@ -68,12 +68,17 @@ func run() error {
 		if *authKeyPath == "" || *keyID == "" || *teamID == "" || *bundleID == "" {
 			return fmt.Errorf("for ios, --auth-key-path, --key-id, --team-id, and --bundle-id are required")
 		}
+		environment := apns.EnvironmentSandbox
+		if *production {
+			environment = apns.EnvironmentProduction
+		}
+
 		apnsCfg := &apns.Config{
 			AuthKeyPath: *authKeyPath,
 			KeyID:       *keyID,
 			TeamID:      *teamID,
 			BundleID:    *bundleID,
-			Production:  *production,
+			Environment: environment,
 		}
 		apnsSender, err := apns.NewSender(ctx, apnsCfg,
 			apns.WithTracerProvider(tracerProvider),
@@ -107,6 +112,6 @@ func run() error {
 		return fmt.Errorf("invalid platform %q: must be ios or android", p)
 	}
 
-	msg := notifications.PushMessage{Title: *title, Body: *body}
-	return sender.SendPush(ctx, p, token, msg)
+	msg := &notifications.Message{Title: *title, Body: *body}
+	return sender.SendPush(ctx, notifications.Platform(p), token, msg)
 }

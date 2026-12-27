@@ -9,7 +9,7 @@ import (
 
 	platformaudit "github.com/primandproper/platform-go/v15/audit"
 	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	"github.com/primandproper/primitives-go/v2/database"
+	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/stretchr/testify/require"
 )

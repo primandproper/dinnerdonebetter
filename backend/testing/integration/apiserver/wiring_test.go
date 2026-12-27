@@ -25,7 +25,7 @@ import (
 	sagacfg "github.com/primandproper/platform-go/v15/saga/config"
 	"github.com/primandproper/platform-go/v15/service"
 	"github.com/primandproper/platform-go/v15/webhooks"
-	"github.com/primandproper/primitives-go/v2/jobs"
+	"github.com/primandproper/primitives-go/v3/jobs"
 
 	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/assert"

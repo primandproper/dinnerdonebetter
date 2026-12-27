@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -77,12 +78,12 @@ func (q *repository) GetRecipeStepCompletionCondition(ctx context.Context, recip
 		if recipeStepCompletionCondition.ID == "" {
 			recipeStepCompletionCondition = &types.RecipeStepCompletionCondition{
 				CreatedAt:     result.CreatedAt,
-				ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
-				LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
+				ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
+				LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 				IngredientState: types.ValidIngredientState{
 					CreatedAt:     result.ValidIngredientStateCreatedAt,
-					ArchivedAt:    database.TimePointerFromNullTime(result.ValidIngredientStateArchivedAt),
-					LastUpdatedAt: database.TimePointerFromNullTime(result.ValidIngredientStateLastUpdatedAt),
+					ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidIngredientStateArchivedAt),
+					LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidIngredientStateLastUpdatedAt),
 					PastTense:     result.ValidIngredientStatePastTense,
 					Description:   result.ValidIngredientStateDescription,
 					IconPath:      result.ValidIngredientStateIconPath,
@@ -101,8 +102,8 @@ func (q *repository) GetRecipeStepCompletionCondition(ctx context.Context, recip
 
 		recipeStepCompletionCondition.Ingredients = append(recipeStepCompletionCondition.Ingredients, &types.RecipeStepCompletionConditionIngredient{
 			CreatedAt:                              result.RecipeStepCompletionConditionIngredientCreatedAt,
-			ArchivedAt:                             database.TimePointerFromNullTime(result.RecipeStepCompletionConditionIngredientArchivedAt),
-			LastUpdatedAt:                          database.TimePointerFromNullTime(result.RecipeStepCompletionConditionIngredientLastUpdatedAt),
+			ArchivedAt:                             nullable.TimePointerFromNullTime(result.RecipeStepCompletionConditionIngredientArchivedAt),
+			LastUpdatedAt:                          nullable.TimePointerFromNullTime(result.RecipeStepCompletionConditionIngredientLastUpdatedAt),
 			ID:                                     result.RecipeStepCompletionConditionIngredientID,
 			BelongsToRecipeStepCompletionCondition: result.RecipeStepCompletionConditionIngredientBelongsToRecipeS,
 			RecipeStepIngredient:                   result.RecipeStepCompletionConditionIngredientRecipeStepIngredi,
@@ -132,12 +133,12 @@ func (q *repository) getRecipeStepCompletionConditionsForRecipe(ctx context.Cont
 	for _, result := range results {
 		recipeStepCompletionCondition := &types.RecipeStepCompletionCondition{
 			CreatedAt:     result.CreatedAt,
-			ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
-			LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 			IngredientState: types.ValidIngredientState{
 				CreatedAt:     result.ValidIngredientStateCreatedAt,
-				ArchivedAt:    database.TimePointerFromNullTime(result.ValidIngredientStateArchivedAt),
-				LastUpdatedAt: database.TimePointerFromNullTime(result.ValidIngredientStateLastUpdatedAt),
+				ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidIngredientStateArchivedAt),
+				LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidIngredientStateLastUpdatedAt),
 				PastTense:     result.ValidIngredientStatePastTense,
 				Description:   result.ValidIngredientStateDescription,
 				IconPath:      result.ValidIngredientStateIconPath,
@@ -216,12 +217,12 @@ func (q *repository) GetRecipeStepCompletionConditions(ctx context.Context, reci
 	for _, result := range results {
 		recipeStepCompletionCondition := &types.RecipeStepCompletionCondition{
 			CreatedAt:     result.CreatedAt,
-			ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
-			LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 			IngredientState: types.ValidIngredientState{
 				CreatedAt:     result.ValidIngredientStateCreatedAt,
-				ArchivedAt:    database.TimePointerFromNullTime(result.ValidIngredientStateArchivedAt),
-				LastUpdatedAt: database.TimePointerFromNullTime(result.ValidIngredientStateLastUpdatedAt),
+				ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidIngredientStateArchivedAt),
+				LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidIngredientStateLastUpdatedAt),
 				PastTense:     result.ValidIngredientStatePastTense,
 				Description:   result.ValidIngredientStateDescription,
 				IconPath:      result.ValidIngredientStateIconPath,

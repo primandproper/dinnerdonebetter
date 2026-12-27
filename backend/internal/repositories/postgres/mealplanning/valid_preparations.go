@@ -8,12 +8,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -220,16 +221,16 @@ func (q *repository) CreateValidPreparation(ctx context.Context, input *mealplan
 			YieldsNothing:               input.YieldsNothing,
 			RestrictToIngredients:       input.RestrictToIngredients,
 			MinimumIngredientCount:      int32(input.MinIngredientCount),
-			MaximumIngredientCount:      database.NullInt32FromUint16Pointer(input.MaxIngredientCount),
+			MaximumIngredientCount:      nullable.NullInt32FromUint16Pointer(input.MaxIngredientCount),
 			MinimumInstrumentCount:      int32(input.MinInstrumentCount),
-			MaximumInstrumentCount:      database.NullInt32FromUint16Pointer(input.MaxInstrumentCount),
+			MaximumInstrumentCount:      nullable.NullInt32FromUint16Pointer(input.MaxInstrumentCount),
 			TemperatureRequired:         input.TemperatureRequired,
 			TimeEstimateRequired:        input.TimeEstimateRequired,
 			ConditionExpressionRequired: input.ConditionExpressionRequired,
 			ConsumesVessel:              input.ConsumesVessel,
 			OnlyForVessels:              input.OnlyForVessels,
 			MinimumVesselCount:          int32(input.MinVesselCount),
-			MaximumVesselCount:          database.NullInt32FromUint16Pointer(input.MaxVesselCount),
+			MaximumVesselCount:          nullable.NullInt32FromUint16Pointer(input.MaxVesselCount),
 			PastTense:                   input.PastTense,
 			Slug:                        input.Slug,
 		})
@@ -286,9 +287,9 @@ func (q *repository) UpdateValidPreparation(ctx context.Context, updated *mealpl
 			Name:                        updated.Name,
 			PastTense:                   updated.PastTense,
 			Slug:                        updated.Slug,
-			MaximumIngredientCount:      database.NullInt32FromUint16Pointer(updated.MaxIngredientCount),
-			MaximumInstrumentCount:      database.NullInt32FromUint16Pointer(updated.MaxInstrumentCount),
-			MaximumVesselCount:          database.NullInt32FromUint16Pointer(updated.MaxVesselCount),
+			MaximumIngredientCount:      nullable.NullInt32FromUint16Pointer(updated.MaxIngredientCount),
+			MaximumInstrumentCount:      nullable.NullInt32FromUint16Pointer(updated.MaxInstrumentCount),
+			MaximumVesselCount:          nullable.NullInt32FromUint16Pointer(updated.MaxVesselCount),
 			MinimumVesselCount:          int32(updated.MinVesselCount),
 			MinimumIngredientCount:      int32(updated.MinIngredientCount),
 			MinimumInstrumentCount:      int32(updated.MinInstrumentCount),
@@ -368,8 +369,8 @@ func (q *repository) ArchiveValidPreparation(ctx context.Context, validPreparati
 func validPreparationFromRow(result *generated.GetValidPreparationRow) *mealplanning.ValidPreparation {
 	return &mealplanning.ValidPreparation{
 		CreatedAt:                   result.CreatedAt,
-		ArchivedAt:                  database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:               database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:                  nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:               nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		IconPath:                    result.IconPath,
 		PastTense:                   result.PastTense,
 		ID:                          result.ID,
@@ -377,11 +378,11 @@ func validPreparationFromRow(result *generated.GetValidPreparationRow) *mealplan
 		Description:                 result.Description,
 		Slug:                        result.Slug,
 		MinIngredientCount:          uint16(result.MinimumIngredientCount),
-		MaxIngredientCount:          database.Uint16PointerFromNullInt32(result.MaximumIngredientCount),
+		MaxIngredientCount:          uint16PointerFromNullInt32(result.MaximumIngredientCount),
 		MinInstrumentCount:          uint16(result.MinimumInstrumentCount),
-		MaxInstrumentCount:          database.Uint16PointerFromNullInt32(result.MaximumInstrumentCount),
+		MaxInstrumentCount:          uint16PointerFromNullInt32(result.MaximumInstrumentCount),
 		MinVesselCount:              uint16(result.MinimumVesselCount),
-		MaxVesselCount:              database.Uint16PointerFromNullInt32(result.MaximumVesselCount),
+		MaxVesselCount:              uint16PointerFromNullInt32(result.MaximumVesselCount),
 		RestrictToIngredients:       result.RestrictToIngredients,
 		TemperatureRequired:         result.TemperatureRequired,
 		TimeEstimateRequired:        result.TimeEstimateRequired,
@@ -398,13 +399,13 @@ func validPreparationFromListRow(result *generated.GetValidPreparationsRow) *mea
 	return &mealplanning.ValidPreparation{
 		CreatedAt:                   result.CreatedAt,
 		MinIngredientCount:          uint16(result.MinimumIngredientCount),
-		MaxIngredientCount:          database.Uint16PointerFromNullInt32(result.MaximumIngredientCount),
+		MaxIngredientCount:          uint16PointerFromNullInt32(result.MaximumIngredientCount),
 		MinInstrumentCount:          uint16(result.MinimumInstrumentCount),
-		MaxInstrumentCount:          database.Uint16PointerFromNullInt32(result.MaximumInstrumentCount),
+		MaxInstrumentCount:          uint16PointerFromNullInt32(result.MaximumInstrumentCount),
 		MinVesselCount:              uint16(result.MinimumVesselCount),
-		MaxVesselCount:              database.Uint16PointerFromNullInt32(result.MaximumVesselCount),
-		ArchivedAt:                  database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:               database.TimePointerFromNullTime(result.LastUpdatedAt),
+		MaxVesselCount:              uint16PointerFromNullInt32(result.MaximumVesselCount),
+		ArchivedAt:                  nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:               nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		IconPath:                    result.IconPath,
 		PastTense:                   result.PastTense,
 		ID:                          result.ID,

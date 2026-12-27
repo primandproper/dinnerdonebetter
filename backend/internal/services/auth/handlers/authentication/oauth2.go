@@ -12,11 +12,11 @@ import (
 	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/authserver"
 	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
 	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // ProvideOAuth2Server builds the API server's OAuth 2.1 authorization server.
@@ -68,9 +68,9 @@ func ProvideOAuth2Server(
 		oauth2server.WithLogger(logger),
 		oauth2server.WithTracerProvider(tracerProvider),
 		oauth2server.WithMetricsProvider(metricsProvider),
-		oauth2server.WithAccessTokenTTL(cfg.AccessTokenTTL),
-		oauth2server.WithRefreshTokenTTL(cfg.RefreshTokenTTL),
-		oauth2server.WithAuthorizationCodeTTL(cfg.AuthorizationCodeTTL),
+		oauth2server.WithAccessTokenTTL(cfg.AccessTokenTTL.Duration()),
+		oauth2server.WithRefreshTokenTTL(cfg.RefreshTokenTTL.Duration()),
+		oauth2server.WithAuthorizationCodeTTL(cfg.AuthorizationCodeTTL.Duration()),
 		oauth2server.WithRefreshReuseDetection(!cfg.DisableRefreshReuseDetection),
 		oauth2server.WithResources(cfg.Resources...),
 		oauth2server.WithScopes(cfg.Scopes...),

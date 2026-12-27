@@ -48,9 +48,9 @@ import (
 	searchsync "github.com/primandproper/platform-go/v15/searchsync"
 	"github.com/primandproper/platform-go/v15/service"
 	"github.com/primandproper/platform-go/v15/workqueue"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	platformgrpc "github.com/primandproper/primitives-go/v2/server/grpc"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	platformgrpc "github.com/primandproper/primitives-go/v3/server/grpc"
 
 	"github.com/samber/do/v2"
 	"google.golang.org/grpc"

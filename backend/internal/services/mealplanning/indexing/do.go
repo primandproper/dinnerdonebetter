@@ -9,7 +9,7 @@ import (
 
 	searchsync "github.com/primandproper/platform-go/v15/searchsync"
 	syncsource "github.com/primandproper/platform-go/v15/searchsync/source"
-	textsearch "github.com/primandproper/primitives-go/v2/search/text"
+	textsearch "github.com/primandproper/primitives-go/v3/search/text"
 
 	"github.com/samber/do/v2"
 )

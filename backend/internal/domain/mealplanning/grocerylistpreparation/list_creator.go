@@ -6,11 +6,11 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning"
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
+	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/rounding"
 
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/numbers"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"github.com/shopspring/decimal"
 )
@@ -318,9 +318,9 @@ func (g *groceryListCreator) GenerateGroceryListInputs(ctx context.Context, meal
 
 	// Round quantities to the nearest tenth for cleaner grocery list display
 	for _, item := range dbInputs {
-		item.MinQuantityNeeded = numbers.RoundToDecimalPlaces(item.MinQuantityNeeded, 1)
+		item.MinQuantityNeeded = rounding.ToDecimalPlaces(item.MinQuantityNeeded, 1)
 		if item.MaxQuantityNeeded != nil {
-			rounded := numbers.RoundToDecimalPlaces(*item.MaxQuantityNeeded, 1)
+			rounded := rounding.ToDecimalPlaces(*item.MaxQuantityNeeded, 1)
 			item.MaxQuantityNeeded = &rounded
 		}
 	}

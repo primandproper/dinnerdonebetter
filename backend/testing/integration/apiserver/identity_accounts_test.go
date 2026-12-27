@@ -10,7 +10,7 @@ import (
 	identity "github.com/primandproper/platform-go/v15/identity"
 	"github.com/primandproper/platform-go/v15/identity/identitypb"
 	webhookspb "github.com/primandproper/platform-go/v15/webhooks/webhookspb"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

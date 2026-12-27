@@ -20,11 +20,11 @@ import (
 	platformrecording "github.com/primandproper/platform-go/v15/recording"
 	platformsettings "github.com/primandproper/platform-go/v15/settings"
 	settingscfg "github.com/primandproper/platform-go/v15/settings/config"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // ProvideSettingsRepository provides platform's settings store, with platform's recording hooks

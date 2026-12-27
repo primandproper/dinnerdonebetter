@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -109,49 +110,49 @@ func (q *repository) GetValidMeasurementUnitConversionsForUnit(ctx context.Conte
 		func(result *generated.GetValidMeasurementUnitConversionsForMeasurementUnitRow) *mealplanning.ValidMeasurementUnitConversion {
 			conversion := &mealplanning.ValidMeasurementUnitConversion{
 				CreatedAt:     result.ValidMeasurementUnitConversionCreatedAt,
-				LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitConversionLastUpdatedAt),
-				ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitConversionArchivedAt),
+				LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitConversionLastUpdatedAt),
+				ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitConversionArchivedAt),
 				Notes:         result.ValidMeasurementUnitConversionNotes,
 				ID:            result.ValidMeasurementUnitConversionID,
 				From: mealplanning.ValidMeasurementUnit{
 					CreatedAt:     result.FromUnitCreatedAt,
-					LastUpdatedAt: database.TimePointerFromNullTime(result.FromUnitLastUpdatedAt),
-					ArchivedAt:    database.TimePointerFromNullTime(result.FromUnitArchivedAt),
+					LastUpdatedAt: nullable.TimePointerFromNullTime(result.FromUnitLastUpdatedAt),
+					ArchivedAt:    nullable.TimePointerFromNullTime(result.FromUnitArchivedAt),
 					Name:          result.FromUnitName,
 					IconPath:      result.FromUnitIconPath,
 					ID:            result.FromUnitID,
 					Description:   result.FromUnitDescription,
 					PluralName:    result.FromUnitPluralName,
 					Slug:          result.FromUnitSlug,
-					Volumetric:    database.BoolFromNullBool(result.FromUnitVolumetric),
+					Volumetric:    nullable.BoolFromNullBool(result.FromUnitVolumetric),
 					Universal:     result.FromUnitUniversal,
 					Metric:        result.FromUnitMetric,
 					Imperial:      result.FromUnitImperial,
 				},
 				To: mealplanning.ValidMeasurementUnit{
 					CreatedAt:     result.ToUnitCreatedAt,
-					LastUpdatedAt: database.TimePointerFromNullTime(result.ToUnitLastUpdatedAt),
-					ArchivedAt:    database.TimePointerFromNullTime(result.ToUnitArchivedAt),
+					LastUpdatedAt: nullable.TimePointerFromNullTime(result.ToUnitLastUpdatedAt),
+					ArchivedAt:    nullable.TimePointerFromNullTime(result.ToUnitArchivedAt),
 					Name:          result.ToUnitName,
 					IconPath:      result.ToUnitIconPath,
 					ID:            result.ToUnitID,
 					Description:   result.ToUnitDescription,
 					PluralName:    result.ToUnitPluralName,
 					Slug:          result.ToUnitSlug,
-					Volumetric:    database.BoolFromNullBool(result.ToUnitVolumetric),
+					Volumetric:    nullable.BoolFromNullBool(result.ToUnitVolumetric),
 					Universal:     result.ToUnitUniversal,
 					Metric:        result.ToUnitMetric,
 					Imperial:      result.ToUnitImperial,
 				},
-				Modifier: database.Float32FromString(result.ValidMeasurementUnitConversionModifier),
+				Modifier: float32FromString(result.ValidMeasurementUnitConversionModifier),
 			}
 			if result.ValidIngredientID.Valid && result.ValidIngredientID.String != "" {
 				conversion.OnlyForIngredient = &mealplanning.ValidIngredient{
 					CreatedAt:                      result.ValidIngredientCreatedAt.Time,
 					LastUpdatedAt:                  &result.ValidIngredientLastUpdatedAt.Time,
 					ArchivedAt:                     &result.ValidIngredientArchivedAt.Time,
-					MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-					MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+					MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
+					MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
 					IconPath:                       result.ValidIngredientIconPath.String,
 					Warning:                        result.ValidIngredientWarning.String,
 					PluralName:                     result.ValidIngredientPluralName.String,
@@ -228,9 +229,9 @@ func (q *repository) CreateValidMeasurementUnitConversion(ctx context.Context, i
 			ID:                input.ID,
 			FromUnit:          fromUnit,
 			ToUnit:            toUnit,
-			Modifier:          database.StringFromFloat32(modifier),
+			Modifier:          nullable.StringFromFloat32(modifier),
 			Notes:             input.Notes,
-			OnlyForIngredient: database.NullStringFromStringPointer(input.OnlyForIngredient),
+			OnlyForIngredient: nullable.NullStringFromStringPointer(input.OnlyForIngredient),
 		})
 	}); err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing valid measurement conversion creation query")
@@ -303,8 +304,8 @@ func (q *repository) UpdateValidMeasurementUnitConversion(ctx context.Context, u
 		_, updateErr := q.generatedQuerier.UpdateValidMeasurementUnitConversion(ctx, tx, &generated.UpdateValidMeasurementUnitConversionParams{
 			FromUnit:          updated.From.ID,
 			ToUnit:            updated.To.ID,
-			OnlyForIngredient: database.NullStringFromStringPointer(ingredientID),
-			Modifier:          database.StringFromFloat32(updated.Modifier),
+			OnlyForIngredient: nullable.NullStringFromStringPointer(ingredientID),
+			Modifier:          nullable.StringFromFloat32(updated.Modifier),
 			Notes:             updated.Notes,
 			ID:                updated.ID,
 		})
@@ -399,41 +400,41 @@ func derefValidMeasurementUnit(u *mealplanning.ValidMeasurementUnit) mealplannin
 func validMeasurementUnitConversionFromRow(result *generated.GetValidMeasurementUnitConversionRow) *mealplanning.ValidMeasurementUnitConversion {
 	validMeasurementUnitConversion := &mealplanning.ValidMeasurementUnitConversion{
 		CreatedAt:     result.ValidMeasurementUnitConversionCreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitConversionLastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitConversionArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitConversionLastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitConversionArchivedAt),
 		Notes:         result.ValidMeasurementUnitConversionNotes,
 		ID:            result.ValidMeasurementUnitConversionID,
 		From: mealplanning.ValidMeasurementUnit{
 			CreatedAt:     result.FromUnitCreatedAt,
-			LastUpdatedAt: database.TimePointerFromNullTime(result.FromUnitLastUpdatedAt),
-			ArchivedAt:    database.TimePointerFromNullTime(result.FromUnitArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.FromUnitLastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.FromUnitArchivedAt),
 			Name:          result.FromUnitName,
 			IconPath:      result.FromUnitIconPath,
 			ID:            result.FromUnitID,
 			Description:   result.FromUnitDescription,
 			PluralName:    result.FromUnitPluralName,
 			Slug:          result.FromUnitSlug,
-			Volumetric:    database.BoolFromNullBool(result.FromUnitVolumetric),
+			Volumetric:    nullable.BoolFromNullBool(result.FromUnitVolumetric),
 			Universal:     result.FromUnitUniversal,
 			Metric:        result.FromUnitMetric,
 			Imperial:      result.FromUnitImperial,
 		},
 		To: mealplanning.ValidMeasurementUnit{
 			CreatedAt:     result.ToUnitCreatedAt,
-			LastUpdatedAt: database.TimePointerFromNullTime(result.ToUnitLastUpdatedAt),
-			ArchivedAt:    database.TimePointerFromNullTime(result.ToUnitArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.ToUnitLastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ToUnitArchivedAt),
 			Name:          result.ToUnitName,
 			IconPath:      result.ToUnitIconPath,
 			ID:            result.ToUnitID,
 			Description:   result.ToUnitDescription,
 			PluralName:    result.ToUnitPluralName,
 			Slug:          result.ToUnitSlug,
-			Volumetric:    database.BoolFromNullBool(result.ToUnitVolumetric),
+			Volumetric:    nullable.BoolFromNullBool(result.ToUnitVolumetric),
 			Universal:     result.ToUnitUniversal,
 			Metric:        result.ToUnitMetric,
 			Imperial:      result.ToUnitImperial,
 		},
-		Modifier: database.Float32FromString(result.ValidMeasurementUnitConversionModifier),
+		Modifier: float32FromString(result.ValidMeasurementUnitConversionModifier),
 	}
 
 	if result.ValidIngredientID.Valid && result.ValidIngredientID.String != "" {
@@ -441,8 +442,8 @@ func validMeasurementUnitConversionFromRow(result *generated.GetValidMeasurement
 			CreatedAt:                      result.ValidIngredientCreatedAt.Time,
 			LastUpdatedAt:                  &result.ValidIngredientLastUpdatedAt.Time,
 			ArchivedAt:                     &result.ValidIngredientArchivedAt.Time,
-			MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
+			MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
 			IconPath:                       result.ValidIngredientIconPath.String,
 			Warning:                        result.ValidIngredientWarning.String,
 			PluralName:                     result.ValidIngredientPluralName.String,

@@ -4,9 +4,9 @@ import (
 	"context"
 
 	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // ArchivalOutcome is what settling a user's households before archiving them did.

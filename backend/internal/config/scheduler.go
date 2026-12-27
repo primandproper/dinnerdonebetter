@@ -10,9 +10,9 @@ import (
 	auditcfg "github.com/primandproper/platform-go/v15/audit/config"
 	"github.com/primandproper/platform-go/v15/outbox"
 	"github.com/primandproper/platform-go/v15/service"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	notificationscfg "github.com/primandproper/primitives-go/v2/notifications/mobile/config"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	notificationscfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/hashicorp/go-multierror"

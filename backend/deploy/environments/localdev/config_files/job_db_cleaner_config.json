@@ -1,40 +1,41 @@
 {
 	"service": {
 		"database": {
+			"connMaxLifetime": "30m0s",
+			"maxIdleConns": 5,
+			"maxOpenConns": 7,
 			"provider": "postgres",
 			"readConnection": {
 				"username": "dbuser",
 				"password": "hunter2",
 				"database": "dinner-done-better",
 				"hostname": "pgdatabase",
-				"port": 5432,
-				"disableSSL": true
+				"sslMode": "disable",
+				"port": 5432
 			},
 			"writeConnection": {
 				"username": "dbuser",
 				"password": "hunter2",
 				"database": "dinner-done-better",
 				"hostname": "pgdatabase",
-				"port": 5432,
-				"disableSSL": true
+				"sslMode": "disable",
+				"port": 5432
 			},
-			"pingWaitPeriod": 1000000000,
+			"pingWaitPeriod": "1s",
 			"maxPingAttempts": 50,
-			"connMaxLifetime": 1800000000000,
-			"maxIdleConns": 5,
-			"maxOpenConns": 7,
-			"debug": true,
 			"logQueries": true,
 			"runMigrations": true
 		},
 		"name": "db_cleaner",
 		"observability": {
-			"profiling": {
-				"pprof": {
-					"port": 6060
+			"tracing": {
+				"otelgrpc": {
+					"collector_endpoint": "otel_collector:4317",
+					"insecure": true
 				},
-				"serviceName": "db_cleaner",
-				"provider": "pprof"
+				"spanCollectionProbability": 1,
+				"service_name": "db_cleaner",
+				"provider": "otelgrpc"
 			},
 			"logging": {
 				"serviceName": "db_cleaner",
@@ -42,28 +43,26 @@
 				"otelslog": {
 					"endpointURL": "otel_collector:4317",
 					"insecure": true,
-					"timeout": 3000000000
+					"timeout": "3s"
 				},
 				"provider": "otelslog"
+			},
+			"profiling": {
+				"pprof": {
+					"port": 6060
+				},
+				"serviceName": "db_cleaner",
+				"provider": "pprof"
 			},
 			"metrics": {
 				"otelgrpc": {
 					"metricsCollectorEndpoint": "otel_collector:4317",
-					"collectionInterval": 1000000000,
+					"collectionInterval": "1s",
 					"insecure": true
 				},
 				"serviceName": "db_cleaner",
 				"provider": "otelgrpc",
 				"enabled": true
-			},
-			"tracing": {
-				"otelgrpc": {
-					"collector_endpoint": "otel_collector:4317",
-					"insecure": true
-				},
-				"service_name": "db_cleaner",
-				"provider": "otelgrpc",
-				"spanCollectionProbability": 1
 			}
 		},
 		"shutdownTimeout": 30000000000

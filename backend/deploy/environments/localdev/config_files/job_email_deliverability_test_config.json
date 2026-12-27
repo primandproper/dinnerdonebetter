@@ -2,12 +2,14 @@
 	"recipientEmailAddress": "verygoodsoftwarenotvirus@protonmail.com",
 	"serviceEnvironment": "dev",
 	"observability": {
-		"profiling": {
-			"pprof": {
-				"port": 6060
+		"tracing": {
+			"otelgrpc": {
+				"collector_endpoint": "otel_collector:4317",
+				"insecure": true
 			},
-			"serviceName": "email_deliverability_test",
-			"provider": "pprof"
+			"spanCollectionProbability": 1,
+			"service_name": "email_deliverability_test",
+			"provider": "otelgrpc"
 		},
 		"logging": {
 			"serviceName": "email_deliverability_test",
@@ -15,28 +17,26 @@
 			"otelslog": {
 				"endpointURL": "otel_collector:4317",
 				"insecure": true,
-				"timeout": 3000000000
+				"timeout": "3s"
 			},
 			"provider": "otelslog"
+		},
+		"profiling": {
+			"pprof": {
+				"port": 6060
+			},
+			"serviceName": "email_deliverability_test",
+			"provider": "pprof"
 		},
 		"metrics": {
 			"otelgrpc": {
 				"metricsCollectorEndpoint": "otel_collector:4317",
-				"collectionInterval": 1000000000,
+				"collectionInterval": "1s",
 				"insecure": true
 			},
 			"serviceName": "email_deliverability_test",
 			"provider": "otelgrpc",
 			"enabled": true
-		},
-		"tracing": {
-			"otelgrpc": {
-				"collector_endpoint": "otel_collector:4317",
-				"insecure": true
-			},
-			"service_name": "email_deliverability_test",
-			"provider": "otelgrpc",
-			"spanCollectionProbability": 1
 		}
 	},
 	"email": {

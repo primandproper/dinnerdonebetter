@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -245,10 +246,10 @@ func (q *repository) CreateValidPrepTaskConfig(ctx context.Context, input *mealp
 			ValidIngredientID:                  input.ValidIngredientID,
 			ValidPreparationID:                 input.ValidPreparationID,
 			MinimumStorageDurationInSeconds:    int32(input.MinStorageDurationInSeconds),
-			MaximumStorageDurationInSeconds:    database.NullInt32FromUint32Pointer(input.MaxStorageDurationInSeconds),
+			MaximumStorageDurationInSeconds:    nullInt32FromUint32Pointer(input.MaxStorageDurationInSeconds),
 			StorageContainerType:               generated.StorageContainerType(input.StorageType),
-			MinimumStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
-			MaximumStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
+			MinimumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
+			MaximumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
 			StorageInstructions:                input.StorageInstructions,
 			Notes:                              input.Notes,
 			Source:                             input.Source,
@@ -311,10 +312,10 @@ func (q *repository) UpdateValidPrepTaskConfig(ctx context.Context, updated *mea
 			ValidIngredientID:                  updated.Ingredient.ID,
 			ValidPreparationID:                 updated.Preparation.ID,
 			MinimumStorageDurationInSeconds:    int32(updated.MinStorageDurationInSeconds),
-			MaximumStorageDurationInSeconds:    database.NullInt32FromUint32Pointer(updated.MaxStorageDurationInSeconds),
+			MaximumStorageDurationInSeconds:    nullInt32FromUint32Pointer(updated.MaxStorageDurationInSeconds),
 			StorageContainerType:               generated.StorageContainerType(updated.StorageType),
-			MinimumStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
-			MaximumStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
+			MinimumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
+			MaximumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
 			StorageInstructions:                updated.StorageInstructions,
 			Notes:                              updated.Notes,
 			Source:                             updated.Source,
@@ -362,12 +363,12 @@ func (q *repository) ArchiveValidPrepTaskConfig(ctx context.Context, validPrepTa
 func validPrepTaskConfigFromRow(result *generated.GetValidPrepTaskConfigRow) *mealplanning.ValidPrepTaskConfig {
 	return &mealplanning.ValidPrepTaskConfig{
 		CreatedAt:                      result.ValidPrepTaskConfigCreatedAt,
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidPrepTaskConfigLastUpdatedAt),
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ValidPrepTaskConfigArchivedAt),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidPrepTaskConfigLastUpdatedAt),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidPrepTaskConfigArchivedAt),
 		MinStorageDurationInSeconds:    uint32(result.ValidPrepTaskConfigMinimumStorageDurationInSeconds),
-		MaxStorageDurationInSeconds:    database.Uint32PointerFromNullInt32(result.ValidPrepTaskConfigMaximumStorageDurationInSeconds),
-		MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidPrepTaskConfigMinimumStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidPrepTaskConfigMaximumStorageTemperatureInCelsius),
+		MaxStorageDurationInSeconds:    uint32PointerFromNullInt32(result.ValidPrepTaskConfigMaximumStorageDurationInSeconds),
+		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidPrepTaskConfigMinimumStorageTemperatureInCelsius),
+		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidPrepTaskConfigMaximumStorageTemperatureInCelsius),
 		ID:                             result.ValidPrepTaskConfigID,
 		StorageType:                    string(result.ValidPrepTaskConfigStorageContainerType),
 		StorageInstructions:            result.ValidPrepTaskConfigStorageInstructions,
@@ -375,10 +376,10 @@ func validPrepTaskConfigFromRow(result *generated.GetValidPrepTaskConfigRow) *me
 		Source:                         result.ValidPrepTaskConfigSource,
 		Ingredient: mealplanning.ValidIngredient{
 			CreatedAt:                      result.ValidIngredientCreatedAt,
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-			MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
+			MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
+			MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
 			IconPath:                       result.ValidIngredientIconPath,
 			Warning:                        result.ValidIngredientWarning,
 			PluralName:                     result.ValidIngredientPluralName,
@@ -389,7 +390,7 @@ func validPrepTaskConfigFromRow(result *generated.GetValidPrepTaskConfigRow) *me
 			Slug:                           result.ValidIngredientSlug,
 			ShoppingSuggestions:            result.ValidIngredientShoppingSuggestions,
 			ContainsShellfish:              result.ValidIngredientContainsShellfish,
-			IsLiquid:                       database.BoolFromNullBool(result.ValidIngredientIsLiquid),
+			IsLiquid:                       nullable.BoolFromNullBool(result.ValidIngredientIsLiquid),
 			ContainsPeanut:                 result.ValidIngredientContainsPeanut,
 			ContainsTreeNut:                result.ValidIngredientContainsTreeNut,
 			ContainsEgg:                    result.ValidIngredientContainsEgg,
@@ -416,13 +417,13 @@ func validPrepTaskConfigFromRow(result *generated.GetValidPrepTaskConfigRow) *me
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumIngredientCount),
-			MaxIngredientCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
-			ArchivedAt:                  database.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
-			LastUpdatedAt:               database.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
+			MaxVesselCount:              uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
+			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
+			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,
 			PastTense:                   result.ValidPreparationPastTense,
 			ID:                          result.ValidPreparationID,
@@ -446,12 +447,12 @@ func validPrepTaskConfigFromRow(result *generated.GetValidPrepTaskConfigRow) *me
 func validPrepTaskConfigFromListRow(result *generated.GetValidPrepTaskConfigsRow) *mealplanning.ValidPrepTaskConfig {
 	return &mealplanning.ValidPrepTaskConfig{
 		CreatedAt:                      result.ValidPrepTaskConfigCreatedAt,
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidPrepTaskConfigLastUpdatedAt),
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ValidPrepTaskConfigArchivedAt),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidPrepTaskConfigLastUpdatedAt),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidPrepTaskConfigArchivedAt),
 		MinStorageDurationInSeconds:    uint32(result.ValidPrepTaskConfigMinimumStorageDurationInSeconds),
-		MaxStorageDurationInSeconds:    database.Uint32PointerFromNullInt32(result.ValidPrepTaskConfigMaximumStorageDurationInSeconds),
-		MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidPrepTaskConfigMinimumStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidPrepTaskConfigMaximumStorageTemperatureInCelsius),
+		MaxStorageDurationInSeconds:    uint32PointerFromNullInt32(result.ValidPrepTaskConfigMaximumStorageDurationInSeconds),
+		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidPrepTaskConfigMinimumStorageTemperatureInCelsius),
+		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidPrepTaskConfigMaximumStorageTemperatureInCelsius),
 		ID:                             result.ValidPrepTaskConfigID,
 		StorageType:                    string(result.ValidPrepTaskConfigStorageContainerType),
 		StorageInstructions:            result.ValidPrepTaskConfigStorageInstructions,
@@ -459,10 +460,10 @@ func validPrepTaskConfigFromListRow(result *generated.GetValidPrepTaskConfigsRow
 		Source:                         result.ValidPrepTaskConfigSource,
 		Ingredient: mealplanning.ValidIngredient{
 			CreatedAt:                      result.ValidIngredientCreatedAt,
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-			MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
+			MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
+			MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
 			IconPath:                       result.ValidIngredientIconPath,
 			Warning:                        result.ValidIngredientWarning,
 			PluralName:                     result.ValidIngredientPluralName,
@@ -473,7 +474,7 @@ func validPrepTaskConfigFromListRow(result *generated.GetValidPrepTaskConfigsRow
 			Slug:                           result.ValidIngredientSlug,
 			ShoppingSuggestions:            result.ValidIngredientShoppingSuggestions,
 			ContainsShellfish:              result.ValidIngredientContainsShellfish,
-			IsLiquid:                       database.BoolFromNullBool(result.ValidIngredientIsLiquid),
+			IsLiquid:                       nullable.BoolFromNullBool(result.ValidIngredientIsLiquid),
 			ContainsPeanut:                 result.ValidIngredientContainsPeanut,
 			ContainsTreeNut:                result.ValidIngredientContainsTreeNut,
 			ContainsEgg:                    result.ValidIngredientContainsEgg,
@@ -500,13 +501,13 @@ func validPrepTaskConfigFromListRow(result *generated.GetValidPrepTaskConfigsRow
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumIngredientCount),
-			MaxIngredientCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
-			ArchivedAt:                  database.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
-			LastUpdatedAt:               database.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
+			MaxVesselCount:              uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
+			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
+			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,
 			PastTense:                   result.ValidPreparationPastTense,
 			ID:                          result.ValidPreparationID,
