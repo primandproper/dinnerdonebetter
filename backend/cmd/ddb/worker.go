@@ -83,7 +83,7 @@ func runAsyncMessages(ctx context.Context, cfg *config.AsyncMessageHandlerConfig
 
 	runErr := svc.Run(ctx)
 
-	return errors.Join(runErr, releaseContainer(ctx, i, cfg.Service.ShutdownTimeout))
+	return errors.Join(runErr, releaseContainer(ctx, i, cfg.Service.ShutdownTimeout.Duration()))
 }
 
 // releaseContainer retires the DI container once the service has shut down.
@@ -158,5 +158,5 @@ func runScheduler(ctx context.Context, cfg *config.SchedulerConfig) error {
 
 	runErr := svc.Run(ctx)
 
-	return errors.Join(runErr, releaseContainer(ctx, i, cfg.Service.ShutdownTimeout))
+	return errors.Join(runErr, releaseContainer(ctx, i, cfg.Service.ShutdownTimeout.Duration()))
 }

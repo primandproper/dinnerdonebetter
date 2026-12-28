@@ -38,20 +38,20 @@
 			},
 			"fulfiller": {
 				"artifactPathPrefix": "dataprivacy/exports",
-				"fulfillmentTimeout": 600000000000,
-				"collectorTimeout": 30000000000,
-				"artifactTTL": 604800000000000,
+				"fulfillmentTimeout": "10m0s",
+				"collectorTimeout": "30s",
+				"artifactTTL": "168h0m0s",
 				"maxDocumentBytes": 536870912,
 				"maxAttempts": 3,
 				"collectorConcurrency": 4
 			},
 			"service": {
-				"exportResponseWindow": 2592000000000000,
-				"erasureResponseWindow": 2592000000000000,
-				"signedURLTTL": 900000000000
+				"exportResponseWindow": "720h0m0s",
+				"erasureResponseWindow": "720h0m0s",
+				"signedURLTTL": "15m0s"
 			},
 			"sweeper": {
-				"requestRetention": 94608000000000000,
+				"requestRetention": "26280h0m0s",
 				"batchSize": 100
 			}
 		},
@@ -117,7 +117,7 @@
 		"metering": {
 			"enforcer": {
 				"cachePrefix": "metering:",
-				"staleness": 10000000000
+				"staleness": "10s"
 			},
 			"flusher": {
 				"backoff": {
@@ -127,9 +127,9 @@
 					"maxDelay": "5m0s",
 					"multiplier": 2
 				},
-				"leaseDuration": 300000000000,
-				"flushTimeout": 30000000000,
-				"eventRetention": 7776000000000000,
+				"leaseDuration": "5m0s",
+				"flushTimeout": "30s",
+				"eventRetention": "2160h0m0s",
 				"batchSize": 100,
 				"concurrency": 4,
 				"maxAttempts": 10,
@@ -142,8 +142,8 @@
 		"operations": {
 			"operations": {
 				"queueName": "operations",
-				"retention": 2592000000000000,
-				"recoverAfter": 60000000000,
+				"retention": "720h0m0s",
+				"recoverAfter": "1m0s",
 				"reapBatchSize": 1000,
 				"recoverBatchSize": 200
 			},
@@ -155,24 +155,24 @@
 			},
 			"queue": {
 				"name": "operations",
-				"retention": 86400000000000,
+				"retention": "24h0m0s",
 				"maxClaimBatch": 500,
 				"reapBatchSize": 1000,
 				"writeAttempts": 3,
-				"minWakeInterval": 100000000
+				"minWakeInterval": "100ms"
 			},
 			"worker": {
-				"poll": 5000000000,
-				"lease": 120000000000,
-				"retryDelay": 30000000000,
-				"progressInterval": 2000000000,
+				"poll": "5s",
+				"lease": "2m0s",
+				"retryDelay": "30s",
+				"progressInterval": "2s",
 				"batch": 4,
 				"concurrency": 2,
 				"maxAttempts": 5
 			},
 			"watcher": {
-				"poll": 2000000000,
-				"minReadInterval": 250000000,
+				"poll": "2s",
+				"minReadInterval": "250ms",
 				"maxSubscriptions": 1024
 			}
 		},
@@ -194,8 +194,8 @@
 					"maxBatches": 1000,
 					"backlogCeiling": 100000
 				},
-				"completed": 604800000000000,
-				"compensated": 2592000000000000
+				"completed": "168h0m0s",
+				"compensated": "720h0m0s"
 			},
 			"worker": {
 				"lockKeyPrefix": "saga:instance:",
@@ -214,12 +214,12 @@
 					"maxDelay": "1m0s",
 					"multiplier": 2
 				},
-				"pollInterval": 1000000000,
-				"statsInterval": 60000000000,
-				"leaseDuration": 600000000000,
-				"lockTTL": 600000000000,
-				"advanceTimeout": 300000000000,
-				"stepTimeout": 120000000000,
+				"pollInterval": "1s",
+				"statsInterval": "1m0s",
+				"leaseDuration": "10m0s",
+				"lockTTL": "10m0s",
+				"advanceTimeout": "5m0s",
+				"stepTimeout": "2m0s",
 				"batchSize": 10,
 				"concurrency": 4
 			}
@@ -241,12 +241,12 @@
 					"maxDelay": "1h0m0s",
 					"multiplier": 2
 				},
-				"pollInterval": 1000000000,
-				"leaseDuration": 120000000000,
-				"requestTimeout": 10000000000,
-				"circuitOpenRetryDelay": 30000000000,
-				"retention": 604800000000000,
-				"reapInterval": 300000000000,
+				"pollInterval": "1s",
+				"leaseDuration": "2m0s",
+				"requestTimeout": "10s",
+				"circuitOpenRetryDelay": "30s",
+				"retention": "168h0m0s",
+				"reapInterval": "5m0s",
 				"batchSize": 100,
 				"concurrency": 16,
 				"reapBatchSize": 1000
@@ -299,7 +299,7 @@
 				"enabled": true
 			}
 		},
-		"shutdownTimeout": 60000000000
+		"shutdownTimeout": "1m0s"
 	},
 	"search": {
 		"algolia": {
@@ -317,7 +317,7 @@
 		"dialect": "postgres",
 		"tablePrefix": "ddb",
 		"retention": {
-			"retention": 63072000000000000,
+			"retention": "17520h0m0s",
 			"batchSize": 1000,
 			"scopePageSize": 100
 		}
@@ -362,7 +362,7 @@
 				"leaseTTL": "20m0s"
 			},
 			"mealPlanTaskNotificationQueue": {
-				"retention": 86400000000000,
+				"retention": "24h0m0s",
 				"maxAttempts": 5,
 				"maxClaimBatch": 100
 			}
@@ -377,12 +377,12 @@
 			"multiplier": 2
 		},
 		"batchSize": 100,
-		"pollInterval": 1000000000,
-		"leaseDuration": 30000000000,
-		"retention": 604800000000000,
-		"quarantineRetention": 2592000000000000,
-		"reapInterval": 3600000000000,
+		"pollInterval": "1s",
+		"leaseDuration": "30s",
+		"retention": "168h0m0s",
+		"quarantineRetention": "720h0m0s",
+		"reapInterval": "1h0m0s",
 		"reapBatchSize": 1000,
-		"minWakeInterval": 100000000
+		"minWakeInterval": "100ms"
 	}
 }

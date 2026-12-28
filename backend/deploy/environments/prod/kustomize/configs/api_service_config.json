@@ -113,7 +113,7 @@
 				"enabled": true
 			}
 		},
-		"shutdownTimeout": 10000000000
+		"shutdownTimeout": "10s"
 	},
 	"links": {
 		"actions": {
@@ -127,7 +127,7 @@
 			}
 		},
 		"sweepInterval": "5m0s",
-		"retention": 86400000000000,
+		"retention": "24h0m0s",
 		"tokenBytes": 32,
 		"maxTokenLength": 512
 	},
@@ -281,7 +281,7 @@
 	"metering": {
 		"enforcer": {
 			"cachePrefix": "metering:",
-			"staleness": 10000000000
+			"staleness": "10s"
 		},
 		"flusher": {
 			"backoff": {
@@ -291,9 +291,9 @@
 				"maxDelay": "5m0s",
 				"multiplier": 2
 			},
-			"leaseDuration": 300000000000,
-			"flushTimeout": 30000000000,
-			"eventRetention": 7776000000000000,
+			"leaseDuration": "5m0s",
+			"flushTimeout": "30s",
+			"eventRetention": "2160h0m0s",
 			"batchSize": 100,
 			"concurrency": 4,
 			"maxAttempts": 10,
@@ -307,7 +307,7 @@
 		"checker": {
 			"cachePrefix": "entitlements:",
 			"fallbackPlan": "free",
-			"cacheTTL": 30000000000
+			"cacheTTL": "30s"
 		},
 		"plans": [
 			{
@@ -335,8 +335,8 @@
 	"operations": {
 		"operations": {
 			"queueName": "operations",
-			"retention": 2592000000000000,
-			"recoverAfter": 60000000000,
+			"retention": "720h0m0s",
+			"recoverAfter": "1m0s",
 			"reapBatchSize": 1000,
 			"recoverBatchSize": 200
 		},
@@ -348,24 +348,24 @@
 		},
 		"queue": {
 			"name": "operations",
-			"retention": 86400000000000,
+			"retention": "24h0m0s",
 			"maxClaimBatch": 500,
 			"reapBatchSize": 1000,
 			"writeAttempts": 3,
-			"minWakeInterval": 100000000
+			"minWakeInterval": "100ms"
 		},
 		"worker": {
-			"poll": 5000000000,
-			"lease": 120000000000,
-			"retryDelay": 30000000000,
-			"progressInterval": 2000000000,
+			"poll": "5s",
+			"lease": "2m0s",
+			"retryDelay": "30s",
+			"progressInterval": "2s",
 			"batch": 4,
 			"concurrency": 2,
 			"maxAttempts": 5
 		},
 		"watcher": {
-			"poll": 2000000000,
-			"minReadInterval": 250000000,
+			"poll": "2s",
+			"minReadInterval": "250ms",
 			"maxSubscriptions": 1024
 		}
 	},
@@ -386,12 +386,12 @@
 				"maxDelay": "1h0m0s",
 				"multiplier": 2
 			},
-			"pollInterval": 1000000000,
-			"leaseDuration": 120000000000,
-			"requestTimeout": 10000000000,
-			"circuitOpenRetryDelay": 30000000000,
-			"retention": 604800000000000,
-			"reapInterval": 300000000000,
+			"pollInterval": "1s",
+			"leaseDuration": "2m0s",
+			"requestTimeout": "10s",
+			"circuitOpenRetryDelay": "30s",
+			"retention": "168h0m0s",
+			"reapInterval": "5m0s",
 			"batchSize": 100,
 			"concurrency": 16,
 			"reapBatchSize": 1000

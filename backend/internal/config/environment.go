@@ -187,7 +187,7 @@ func defaultAuditSweeperConfig() auditcfg.Config {
 		Dialect:     dialect.Postgres,
 		TablePrefix: branding.TablePrefix,
 		Retention: audit.RetentionConfig{
-			Retention:     2 * 365 * 24 * time.Hour,
+			Retention:     platformconfig.Duration(2 * 365 * 24 * time.Hour),
 			BatchSize:     audit.DefaultRetentionBatchSize,
 			ScopePageSize: audit.DefaultScopePageSize,
 		},
@@ -258,7 +258,7 @@ func DefaultMeteringConfig() meteringcfg.Config {
 		},
 		Enforcer: metering.EnforcerConfig{
 			CachePrefix: metering.DefaultCachePrefix,
-			Staleness:   metering.DefaultStaleness,
+			Staleness:   platformconfig.Duration(metering.DefaultStaleness),
 			// Nothing is enforced yet, so this decides nothing today. Fail closed is
 			// the value to have inherited when that changes: a quota that guards spend
 			// and fails open during an outage bills us rather than the customer.
@@ -271,13 +271,13 @@ func DefaultMeteringConfig() meteringcfg.Config {
 				MaxDelay:     platformconfig.Duration(5 * time.Minute),
 				Multiplier:   2,
 			},
-			LeaseDuration: metering.DefaultFlushLeaseDuration,
-			FlushTimeout:  metering.DefaultFlushTimeout,
+			LeaseDuration: platformconfig.Duration(metering.DefaultFlushLeaseDuration),
+			FlushTimeout:  platformconfig.Duration(metering.DefaultFlushTimeout),
 			// Ninety days of the event ledger, which is what makes ingest idempotent
 			// for as long as anything could plausibly re-present a key: a dead-letter
 			// redelivery, a batch replayed by hand after a bad deploy. It is also the
 			// only record of what a total is made of when somebody disputes it.
-			EventRetention: metering.DefaultEventRetention,
+			EventRetention: platformconfig.Duration(metering.DefaultEventRetention),
 			BatchSize:      metering.DefaultFlushBatchSize,
 			Concurrency:    metering.DefaultFlushConcurrency,
 			MaxAttempts:    metering.DefaultMaxFlushAttempts,
@@ -313,7 +313,7 @@ func DefaultEntitlementsConfig() entitlementscfg.Config {
 	cfg := entitlementscfg.Config{
 		Checker: entitlements.CheckerConfig{
 			CachePrefix:  entitlements.DefaultCachePrefix,
-			CacheTTL:     entitlements.DefaultCacheTTL,
+			CacheTTL:     platformconfig.Duration(entitlements.DefaultCacheTTL),
 			FallbackPlan: appentitlements.FreePlan,
 		},
 		Plans: appentitlements.DefaultPlans(),
@@ -340,18 +340,18 @@ func defaultOutboxRelayConfig() outbox.RelayConfig {
 			Multiplier:   2,
 		},
 		BatchSize:     100,
-		PollInterval:  time.Second,
-		LeaseDuration: 30 * time.Second,
+		PollInterval:  platformconfig.Duration(time.Second),
+		LeaseDuration: platformconfig.Duration(30 * time.Second),
 		// Published rows are marked rather than deleted, so a duplicate or a gap can be
 		// investigated after the fact. A week is long enough to answer "did that event
 		// actually go out" during an incident review.
-		Retention:     7 * 24 * time.Hour,
-		ReapInterval:  time.Hour,
+		Retention:     platformconfig.Duration(7 * 24 * time.Hour),
+		ReapInterval:  platformconfig.Duration(time.Hour),
 		ReapBatchSize: 1000,
 		// New in v10, and required: the floor between two wake-driven cycles. Without it a
 		// busy table can wake the relay faster than it can drain one, which spends the
 		// cycle budget on wakeups rather than on publishing.
-		MinWakeInterval: outbox.DefaultMinWakeInterval,
+		MinWakeInterval: platformconfig.Duration(outbox.DefaultMinWakeInterval),
 		// New in v14: how long a quarantined row is kept before it is reaped. A
 		// quarantined row is one the relay gave up on, so it is the one thing in this
 		// table nobody has seen — the platform's thirty days is long enough that an
@@ -362,7 +362,7 @@ func defaultOutboxRelayConfig() outbox.RelayConfig {
 		// fill it, so a process that omitted it would still run — but this struct is
 		// validated as written, before any constructor sees it, so a blank one fails the
 		// render rather than quietly becoming thirty days.
-		QuarantineRetention: outbox.DefaultQuarantineRetention,
+		QuarantineRetention: platformconfig.Duration(outbox.DefaultQuarantineRetention),
 	}
 }
 
@@ -407,15 +407,15 @@ func defaultSagaWorkerConfig() saga.WorkerConfig {
 			MaxDelay:     platformconfig.Duration(time.Minute),
 			Multiplier:   2,
 		},
-		PollInterval: time.Second,
+		PollInterval: platformconfig.Duration(time.Second),
 		// New in v14: how often the worker samples the stuck level onto its gauge. Its own
 		// knob rather than a multiple of PollInterval because the two reads cost different
 		// things — a poll claims, and this one counts.
-		StatsInterval:  saga.DefaultStatsInterval,
-		StepTimeout:    2 * time.Minute,
-		AdvanceTimeout: 5 * time.Minute,
-		LeaseDuration:  10 * time.Minute,
-		LockTTL:        10 * time.Minute,
+		StatsInterval:  platformconfig.Duration(saga.DefaultStatsInterval),
+		StepTimeout:    platformconfig.Duration(2 * time.Minute),
+		AdvanceTimeout: platformconfig.Duration(5 * time.Minute),
+		LeaseDuration:  platformconfig.Duration(10 * time.Minute),
+		LockTTL:        platformconfig.Duration(10 * time.Minute),
 		BatchSize:      saga.DefaultBatchSize,
 		Concurrency:    saga.DefaultConcurrency,
 	}
@@ -571,7 +571,7 @@ func (s *EnvironmentConfigSet) Derive() *DerivedConfigs {
 	// releases its clients, and a request still in flight past that is one the load balancer
 	// stopped sending traffic to long before.
 	if s.RootConfig.Service.ShutdownTimeout == 0 {
-		s.RootConfig.Service.ShutdownTimeout = apiShutdownTimeout
+		s.RootConfig.Service.ShutdownTimeout = platformconfig.Duration(apiShutdownTimeout)
 	}
 	s.RootConfig.Service.Observability = observabilityFor(&s.RootConfig.Service.Observability, apiConfigObservabilityServiceName)
 	if s.RootConfig.Routing.Chi != nil {
@@ -633,7 +633,7 @@ func (s *EnvironmentConfigSet) Derive() *DerivedConfigs {
 			// Generous, because a job killed partway through has already done some of its
 			// work and will redo it on the next tick, and the budget is shared by every
 			// loop this process drains.
-			ShutdownTimeout: schedulerShutdownTimeout,
+			ShutdownTimeout: platformconfig.Duration(schedulerShutdownTimeout),
 			Observability:   observabilityFor(&root.Observability, schedulerConfigObservabilityServiceName),
 			Database:        databaseConfigForService(root.Database, s.ServiceDatabaseUsers, schedulerConfigObservabilityServiceName),
 			MessageQueue:    clone(root.MessageQueue),

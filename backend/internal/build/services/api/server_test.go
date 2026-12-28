@@ -17,6 +17,7 @@ import (
 	"github.com/primandproper/platform-go/v15/saga"
 	"github.com/primandproper/platform-go/v15/service"
 	"github.com/primandproper/platform-go/v15/webhooks"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/jobs"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
 	"github.com/primandproper/primitives-go/v3/server/grpc"
@@ -116,7 +117,7 @@ func TestAPIInjector_NamesTheServiceAndBoundsItsShutdown(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, "api_server", cfg.Name)
-	assert.Equal(t, 10*time.Second, cfg.ShutdownTimeout)
+	assert.Equal(t, 10*time.Second, cfg.ShutdownTimeout.Duration())
 }
 
 // TestServer_Run_ReleasesWhatTheServiceDoesNotOwn covers the half of Run that is still
@@ -239,7 +240,7 @@ func emptyService(t *testing.T) *service.Service {
 	t.Helper()
 
 	injector := do.New()
-	do.ProvideValue(injector, &service.Config{Name: "api_server", ShutdownTimeout: time.Second})
+	do.ProvideValue(injector, &service.Config{Name: "api_server", ShutdownTimeout: primitivesconfig.Duration(time.Second)})
 
 	svc, err := service.New(injector)
 	require.NoError(t, err)

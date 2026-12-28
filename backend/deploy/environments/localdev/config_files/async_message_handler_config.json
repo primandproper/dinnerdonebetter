@@ -103,7 +103,7 @@
 				"enabled": true
 			}
 		},
-		"shutdownTimeout": 30000000000
+		"shutdownTimeout": "30s"
 	},
 	"pushNotifications": {
 		"provider": "noop"

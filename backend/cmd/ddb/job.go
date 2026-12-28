@@ -82,7 +82,7 @@ func runDBCleaner(ctx context.Context, cfg *config.DBCleanerConfig) error {
 	return errors.Join(
 		jobErr,
 		svc.Shutdown(context.WithoutCancel(ctx)),
-		releaseContainer(ctx, i, cfg.Service.ShutdownTimeout),
+		releaseContainer(ctx, i, cfg.Service.ShutdownTimeout.Duration()),
 	)
 }
 

@@ -70,6 +70,6 @@ func defaultMealPlanTaskNotificationQueueConfig() workqueue.Config {
 	return workqueue.Config{
 		MaxAttempts:   5,
 		MaxClaimBatch: 100,
-		Retention:     24 * time.Hour,
+		Retention:     primitivesconfig.Duration(24 * time.Hour),
 	}
 }

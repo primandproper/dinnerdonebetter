@@ -67,7 +67,7 @@ func NewServer(ctx context.Context, pillars *observability.Pillars, cfg *config.
 
 	return &Server{
 		logger:          logging.EnsureLogger(pillars.Logger),
-		shutdownTimeout: cfg.Service.ShutdownTimeout,
+		shutdownTimeout: cfg.Service.ShutdownTimeout.Duration(),
 		svc:             svc,
 		profiler:        pillars.Profiler,
 		shutdownContainer: func(ctx context.Context) error {

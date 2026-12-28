@@ -82,7 +82,7 @@
 				"serviceName": "async_message_handler"
 			}
 		},
-		"shutdownTimeout": 30000000000
+		"shutdownTimeout": "30s"
 	},
 	"pushNotifications": {
 		"provider": "noop"

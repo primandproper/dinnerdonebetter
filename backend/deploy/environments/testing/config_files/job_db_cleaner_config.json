@@ -44,7 +44,7 @@
 				"serviceName": "db_cleaner"
 			}
 		},
-		"shutdownTimeout": 30000000000
+		"shutdownTimeout": "30s"
 	},
 	"oauth2": {
 		"provider": "database",
