@@ -430,7 +430,7 @@ type exporterClientConfig struct {
 var _ database.ClientConfig = (*exporterClientConfig)(nil)
 
 func (c *exporterClientConfig) GetReadConnectionString() string {
-	return c.connDetails.String()
+	return c.connDetails.PostgresDSN()
 }
 
 func (c *exporterClientConfig) GetWriteConnectionString() string {

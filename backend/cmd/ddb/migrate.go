@@ -118,7 +118,7 @@ type migrateClientConfig struct {
 var _ database.ClientConfig = (*migrateClientConfig)(nil)
 
 func (m *migrateClientConfig) GetReadConnectionString() string {
-	return m.connDetails.String()
+	return m.connDetails.PostgresDSN()
 }
 
 func (m *migrateClientConfig) GetWriteConnectionString() string {

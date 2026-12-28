@@ -356,7 +356,7 @@ type bootstrapClientConfig struct {
 var _ database.ClientConfig = (*bootstrapClientConfig)(nil)
 
 func (b *bootstrapClientConfig) GetReadConnectionString() string {
-	return b.connDetails.String()
+	return b.connDetails.PostgresDSN()
 }
 
 func (b *bootstrapClientConfig) GetWriteConnectionString() string {
