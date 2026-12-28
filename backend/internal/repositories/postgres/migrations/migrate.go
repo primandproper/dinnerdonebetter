@@ -188,16 +188,16 @@ func NewMigrator(logger logging.Logger) (*Migrator, error) {
 		return nil, err
 	}
 
-	// And the authorization server's four tables — registered clients, authorization codes,
-	// access tokens, and refresh tokens. They are created together because the store that
-	// reads them is one interface, and a deployment holding three of the four has a server
-	// that fails at whichever step the missing one serves.
+	// And the authorization server's five tables — registered clients, authorization codes,
+	// access tokens, refresh tokens, and revoked token families. They are created together
+	// because the store that reads them is one interface, and a deployment missing one has a
+	// server that fails at whichever step that one serves.
 	oauth2DDL, err := oauth2migrations.SQL(dialect.Postgres, branding.TablePrefix)
 	if err != nil {
 		return nil, errors.Wrap(err, "rendering oauth2 server migration")
 	}
 
-	// The registry, under the same namespace as the four protocol tables above, so one
+	// The registry, under the same namespace as the five protocol tables above, so one
 	// application's oauth2 tables sort together in a database that may hold another's.
 	oauth2ClientsDDL, err := renderOAuth2ClientsDDL()
 	if err != nil {

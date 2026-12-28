@@ -45,13 +45,14 @@ func TestQuerier_Migrate_OAuth2ServerTables(T *testing.T) {
 		require.NoError(t, err)
 		require.NoError(t, migrator.Migrate(ctx, db))
 
-		// All four, together. A database holding three of them has an authorization
-		// server that fails at whichever step the missing one serves.
+		// All five, together. A database missing one has an authorization server that
+		// fails at whichever step that one serves.
 		for _, table := range []string{
 			"_oauth2_clients",
 			"_oauth2_authorization_codes",
 			"_oauth2_access_tokens",
 			"_oauth2_refresh_tokens",
+			"_oauth2_revoked_families",
 		} {
 			var count int
 			require.NoError(t, db.QueryRowContext(ctx,
@@ -60,8 +61,8 @@ func TestQuerier_Migrate_OAuth2ServerTables(T *testing.T) {
 			assert.Equal(t, 1, count, "missing %s", branding.TablePrefix+table)
 		}
 
-		// And the registry is its own table beside them. It is the fifth, not one of
-		// the four: a listing endpoint, permissions and an audit trail sit behind it,
+		// And the registry is its own table beside them. It is the sixth, not one of
+		// the five: a listing endpoint, permissions and an audit trail sit behind it,
 		// and the server's clients table has none of that.
 		var registry int
 		require.NoError(t, db.QueryRowContext(ctx,
