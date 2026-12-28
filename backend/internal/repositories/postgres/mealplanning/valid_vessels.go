@@ -55,6 +55,8 @@ func (q *repository) GetValidVessel(ctx context.Context, validVesselID string) (
 		return nil, observability.PrepareAndLogError(err, logger, span, "getting valid vessels")
 	}
 
+	var conversions nullable.Conversions
+
 	validVessel := &types.ValidVessel{
 		CreatedAt:     result.CreatedAt,
 		ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
@@ -81,13 +83,17 @@ func (q *repository) GetValidVessel(ctx context.Context, validVesselID string) (
 		Slug:                           result.Slug,
 		Shape:                          string(result.Shape),
 		ID:                             result.ID,
-		WidthInMillimeters:             float32FromNullString(result.WidthInMillimeters),
-		LengthInMillimeters:            float32FromNullString(result.LengthInMillimeters),
-		HeightInMillimeters:            float32FromNullString(result.HeightInMillimeters),
-		Capacity:                       float32FromString(result.Capacity),
+		WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.WidthInMillimeters)),
+		LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.LengthInMillimeters)),
+		HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.HeightInMillimeters)),
+		Capacity:                       conversions.Value(nullable.Float32FromString(result.Capacity)),
 		IncludeInGeneratedInstructions: result.IncludeInGeneratedInstructions,
 		DisplayInSummaryLists:          result.DisplayInSummaryLists,
 		UsableForStorage:               result.UsableForStorage,
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return validVessel, nil
@@ -102,6 +108,8 @@ func (q *repository) GetRandomValidVessel(ctx context.Context) (*types.ValidVess
 	if err != nil {
 		return nil, observability.PrepareError(err, span, "querying for random valid vessel")
 	}
+
+	var conversions nullable.Conversions
 
 	validVessel := &types.ValidVessel{
 		CreatedAt:     result.CreatedAt,
@@ -129,13 +137,17 @@ func (q *repository) GetRandomValidVessel(ctx context.Context) (*types.ValidVess
 		Slug:                           result.Slug,
 		Shape:                          string(result.Shape),
 		ID:                             result.ID,
-		WidthInMillimeters:             float32FromNullString(result.WidthInMillimeters),
-		LengthInMillimeters:            float32FromNullString(result.LengthInMillimeters),
-		HeightInMillimeters:            float32FromNullString(result.HeightInMillimeters),
-		Capacity:                       float32FromString(result.Capacity),
+		WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.WidthInMillimeters)),
+		LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.LengthInMillimeters)),
+		HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.HeightInMillimeters)),
+		Capacity:                       conversions.Value(nullable.Float32FromString(result.Capacity)),
 		IncludeInGeneratedInstructions: result.IncludeInGeneratedInstructions,
 		DisplayInSummaryLists:          result.DisplayInSummaryLists,
 		UsableForStorage:               result.UsableForStorage,
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareError(conversionErr, span, "converting query results")
 	}
 
 	return validVessel, nil
@@ -177,8 +189,10 @@ func (q *repository) SearchForValidVessels(ctx context.Context, query string, fi
 		filteredCount, totalCount uint64
 	)
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		validVessel := validVesselFromListRow((*generated.GetValidVesselsRow)(result))
+		validVessel := validVesselFromListRow(&conversions, (*generated.GetValidVesselsRow)(result))
 
 		if result.CapacityUnit.Valid && result.CapacityUnit.String != "" {
 			validVessel.CapacityUnit, err = q.GetValidMeasurementUnit(ctx, result.CapacityUnit.String)
@@ -190,6 +204,10 @@ func (q *repository) SearchForValidVessels(ctx context.Context, query string, fi
 		data = append(data, validVessel)
 		filteredCount = uint64(result.FilteredCount)
 		totalCount = uint64(result.TotalCount)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	if len(data) == 0 {
@@ -231,12 +249,14 @@ func (q *repository) GetValidVessels(ctx context.Context, filter *filtering.Quer
 		totalCount    uint64
 	)
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		if totalCount == 0 {
 			filteredCount = uint64(result.FilteredCount)
 			totalCount = uint64(result.TotalCount)
 		}
-		validVessel := validVesselFromListRow(result)
+		validVessel := validVesselFromListRow(&conversions, result)
 
 		if result.CapacityUnit.Valid && result.CapacityUnit.String != "" {
 			validVessel.CapacityUnit, err = q.GetValidMeasurementUnit(ctx, result.CapacityUnit.String)
@@ -246,6 +266,10 @@ func (q *repository) GetValidVessels(ctx context.Context, filter *filtering.Quer
 		}
 
 		data = append(data, validVessel)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	x = filtering.NewQueryFilteredResult(
@@ -276,6 +300,8 @@ func (q *repository) GetValidVesselsWithIDs(ctx context.Context, ids []string) (
 	}
 
 	validVessels := []*types.ValidVessel{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		validVessels = append(validVessels, &types.ValidVessel{
 			CreatedAt:     result.CreatedAt,
@@ -303,14 +329,18 @@ func (q *repository) GetValidVesselsWithIDs(ctx context.Context, ids []string) (
 			Slug:                           result.Slug,
 			Shape:                          string(result.Shape),
 			ID:                             result.ID,
-			WidthInMillimeters:             float32FromNullString(result.WidthInMillimeters),
-			LengthInMillimeters:            float32FromNullString(result.LengthInMillimeters),
-			HeightInMillimeters:            float32FromNullString(result.HeightInMillimeters),
-			Capacity:                       float32FromString(result.Capacity),
+			WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.WidthInMillimeters)),
+			LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.LengthInMillimeters)),
+			HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.HeightInMillimeters)),
+			Capacity:                       conversions.Value(nullable.Float32FromString(result.Capacity)),
 			IncludeInGeneratedInstructions: result.IncludeInGeneratedInstructions,
 			DisplayInSummaryLists:          result.DisplayInSummaryLists,
 			UsableForStorage:               result.UsableForStorage,
 		})
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return validVessels, nil
@@ -504,7 +534,7 @@ func (q *repository) ArchiveValidVessel(ctx context.Context, validVesselID strin
 //
 // The by-ID, random and with-IDs reads each map the joined capacity unit differently, so they keep
 // their own literals.
-func validVesselFromListRow(result *generated.GetValidVesselsRow) *types.ValidVessel {
+func validVesselFromListRow(conversions *nullable.Conversions, result *generated.GetValidVesselsRow) *types.ValidVessel {
 	return &types.ValidVessel{
 		CreatedAt:                      result.CreatedAt,
 		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
@@ -516,10 +546,10 @@ func validVesselFromListRow(result *generated.GetValidVesselsRow) *types.ValidVe
 		Slug:                           result.Slug,
 		Shape:                          string(result.Shape),
 		ID:                             result.ID,
-		WidthInMillimeters:             float32FromNullString(result.WidthInMillimeters),
-		LengthInMillimeters:            float32FromNullString(result.LengthInMillimeters),
-		HeightInMillimeters:            float32FromNullString(result.HeightInMillimeters),
-		Capacity:                       float32FromString(result.Capacity),
+		WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.WidthInMillimeters)),
+		LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.LengthInMillimeters)),
+		HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.HeightInMillimeters)),
+		Capacity:                       conversions.Value(nullable.Float32FromString(result.Capacity)),
 		IncludeInGeneratedInstructions: result.IncludeInGeneratedInstructions,
 		DisplayInSummaryLists:          result.DisplayInSummaryLists,
 		UsableForStorage:               result.UsableForStorage,

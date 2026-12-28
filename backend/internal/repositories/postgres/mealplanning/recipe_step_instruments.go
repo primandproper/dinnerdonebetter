@@ -69,7 +69,14 @@ func (q *repository) GetRecipeStepInstrument(ctx context.Context, recipeID, reci
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing recipe step instrument get")
 	}
 
-	return recipeStepInstrumentFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := recipeStepInstrumentFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetRecipeStepInstruments fetches a list of recipe step instruments from the database that meet a particular filter.
@@ -104,15 +111,21 @@ func (q *repository) GetRecipeStepInstruments(ctx context.Context, recipeID, rec
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe step instruments list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
-		recipeStepInstrumentFromListRow,
+		collecting(&conversions, recipeStepInstrumentFromListRow),
 		func(result *generated.GetRecipeStepInstrumentsRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(rsi *mealplanning.RecipeStepInstrument) string { return rsi.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -133,8 +146,14 @@ func (q *repository) getRecipeStepInstrumentsForRecipe(ctx context.Context, reci
 	}
 
 	recipeStepInstruments := []*mealplanning.RecipeStepInstrument{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		recipeStepInstruments = append(recipeStepInstruments, recipeStepInstrumentFromRow((*generated.GetRecipeStepInstrumentRow)(result)))
+		recipeStepInstruments = append(recipeStepInstruments, recipeStepInstrumentFromRow(&conversions, (*generated.GetRecipeStepInstrumentRow)(result)))
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return recipeStepInstruments, nil
@@ -152,6 +171,11 @@ func (q *repository) createRecipeStepInstrument(ctx context.Context, querier dat
 	tracing.AttachToSpan(span, mealplanningkeys.RecipeStepInstrumentIDKey, input.ID)
 	logger := q.logger.WithValue(mealplanningkeys.RecipeStepIDKey, input.BelongsToRecipeStep).WithValue(mealplanningkeys.RecipeStepInstrumentIDKey, input.ID)
 
+	maxQuantity, conversionErr := nullable.NullInt32FromUint32Pointer(input.MaxQuantity)
+	if conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting recipe step instrument quantity")
+	}
+
 	// create the recipe step instrument.
 	if err := q.generatedQuerier.CreateRecipeStepInstrument(ctx, querier, &generated.CreateRecipeStepInstrumentParams{
 		ID:                  input.ID,
@@ -160,7 +184,7 @@ func (q *repository) createRecipeStepInstrument(ctx context.Context, querier dat
 		BelongsToRecipeStep: input.BelongsToRecipeStep,
 		InstrumentID:        nullable.NullStringFromStringPointer(input.InstrumentID),
 		RecipeStepProductID: nullable.NullStringFromStringPointer(input.RecipeStepProductID),
-		MaximumQuantity:     nullInt32FromUint32Pointer(input.MaxQuantity),
+		MaximumQuantity:     maxQuantity,
 		PreferenceRank:      int32(input.PreferenceRank),
 		Index:               int32(input.Index),
 		OptionIndex:         int32(input.OptionIndex),
@@ -243,6 +267,11 @@ func (q *repository) UpdateRecipeStepInstrument(ctx context.Context, recipeID st
 		mealplanningkeys.RecipeStepIDKey:           updated.BelongsToRecipeStep,
 		mealplanningkeys.RecipeStepInstrumentIDKey: updated.ID,
 	}, func(tx database.Tx) error {
+		maxQuantity, conversionErr := nullable.NullInt32FromUint32Pointer(updated.MaxQuantity)
+		if conversionErr != nil {
+			return conversionErr
+		}
+
 		_, updateErr := q.generatedQuerier.UpdateRecipeStepInstrument(ctx, tx, &generated.UpdateRecipeStepInstrumentParams{
 			InstrumentID:        nullable.NullStringFromStringPointer(instrumentID),
 			RecipeStepProductID: nullable.NullStringFromStringPointer(updated.RecipeStepProductID),
@@ -253,7 +282,7 @@ func (q *repository) UpdateRecipeStepInstrument(ctx context.Context, recipeID st
 			Index:               int32(updated.Index),
 			OptionIndex:         int32(updated.OptionIndex),
 			MinimumQuantity:     int32(updated.MinQuantity),
-			MaximumQuantity:     nullInt32FromUint32Pointer(updated.MaxQuantity),
+			MaximumQuantity:     maxQuantity,
 			BelongsToRecipeStep: updated.BelongsToRecipeStep,
 			ID:                  updated.ID,
 			ScaleFactor:         nullable.StringFromFloat32(updated.ScaleFactor),
@@ -311,8 +340,8 @@ func (q *repository) ArchiveRecipeStepInstrument(ctx context.Context, recipeID, 
 // join found one, to the domain type; a non-positive stored scale factor reads as 1. The single-
 // instrument and per-recipe reads select the same columns, so their row types convert to
 // generated.GetRecipeStepInstrumentRow.
-func recipeStepInstrumentFromRow(result *generated.GetRecipeStepInstrumentRow) *mealplanning.RecipeStepInstrument {
-	scaleFactor := float32FromString(result.ScaleFactor)
+func recipeStepInstrumentFromRow(conversions *nullable.Conversions, result *generated.GetRecipeStepInstrumentRow) *mealplanning.RecipeStepInstrument {
+	scaleFactor := conversions.Value(nullable.Float32FromString(result.ScaleFactor))
 	if scaleFactor <= 0 {
 		scaleFactor = 1.0
 	}
@@ -323,7 +352,7 @@ func recipeStepInstrumentFromRow(result *generated.GetRecipeStepInstrumentRow) *
 		RecipeStepProductID: nullable.StringPointerFromNullString(result.RecipeStepProductID),
 		ArchivedAt:          nullable.TimePointerFromNullTime(result.ArchivedAt),
 		MinQuantity:         uint32(result.MinimumQuantity),
-		MaxQuantity:         uint32PointerFromNullInt32(result.MaximumQuantity),
+		MaxQuantity:         conversions.Value(nullable.Uint32PointerFromNullInt32(result.MaximumQuantity)),
 		Notes:               result.Notes,
 		Name:                result.Name,
 		BelongsToRecipeStep: result.BelongsToRecipeStep,
@@ -357,8 +386,8 @@ func recipeStepInstrumentFromRow(result *generated.GetRecipeStepInstrumentRow) *
 
 // recipeStepInstrumentFromListRow is recipeStepInstrumentFromRow for the paginated read, whose row
 // also carries the filtered and total counts.
-func recipeStepInstrumentFromListRow(result *generated.GetRecipeStepInstrumentsRow) *mealplanning.RecipeStepInstrument {
-	scaleFactor := float32FromString(result.ScaleFactor)
+func recipeStepInstrumentFromListRow(conversions *nullable.Conversions, result *generated.GetRecipeStepInstrumentsRow) *mealplanning.RecipeStepInstrument {
+	scaleFactor := conversions.Value(nullable.Float32FromString(result.ScaleFactor))
 	if scaleFactor <= 0 {
 		scaleFactor = 1.0
 	}
@@ -369,7 +398,7 @@ func recipeStepInstrumentFromListRow(result *generated.GetRecipeStepInstrumentsR
 		RecipeStepProductID: nullable.StringPointerFromNullString(result.RecipeStepProductID),
 		ArchivedAt:          nullable.TimePointerFromNullTime(result.ArchivedAt),
 		MinQuantity:         uint32(result.MinimumQuantity),
-		MaxQuantity:         uint32PointerFromNullInt32(result.MaximumQuantity),
+		MaxQuantity:         conversions.Value(nullable.Uint32PointerFromNullInt32(result.MaximumQuantity)),
 		Notes:               result.Notes,
 		Name:                result.Name,
 		BelongsToRecipeStep: result.BelongsToRecipeStep,

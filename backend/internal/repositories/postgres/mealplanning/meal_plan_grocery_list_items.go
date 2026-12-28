@@ -100,25 +100,27 @@ func (q *repository) GetMealPlanGroceryListItem(ctx context.Context, mealPlanID,
 		return nil, observability.PrepareAndLogError(err, logger, span, "fetching meal plan grocery list item")
 	}
 
+	var conversions nullable.Conversions
+
 	mealPlanGroceryListItem := &mealplanning.MealPlanGroceryListItem{
 		CreatedAt:         result.CreatedAt,
 		LastUpdatedAt:     nullable.TimePointerFromNullTime(result.LastUpdatedAt),
-		PurchasePrice:     float32PointerFromNullString(result.PurchasePrice),
+		PurchasePrice:     conversions.Value(nullable.Float32PointerFromNullString(result.PurchasePrice)),
 		PurchasedUPC:      nullable.StringPointerFromNullString(result.PurchasedUpc),
 		ArchivedAt:        nullable.TimePointerFromNullTime(result.ArchivedAt),
-		QuantityPurchased: float32PointerFromNullString(result.QuantityPurchased),
+		QuantityPurchased: conversions.Value(nullable.Float32PointerFromNullString(result.QuantityPurchased)),
 
 		BelongsToMealPlan:       result.BelongsToMealPlan,
 		Status:                  string(result.Status),
 		StatusExplanation:       result.StatusExplanation,
 		ID:                      result.ID,
-		MinQuantityNeeded:       float32FromString(result.MinimumQuantityNeeded),
-		MaxQuantityNeeded:       float32PointerFromNullString(result.MaximumQuantityNeeded),
+		MinQuantityNeeded:       conversions.Value(nullable.Float32FromString(result.MinimumQuantityNeeded)),
+		MaxQuantityNeeded:       conversions.Value(nullable.Float32PointerFromNullString(result.MaximumQuantityNeeded)),
 		BelongsToMealPlanOption: nullable.StringPointerFromNullString(result.BelongsToMealPlanOption),
 		RecipeID:                nullable.StringPointerFromNullString(result.RecipeID),
 		RecipeStepID:            nullable.StringPointerFromNullString(result.RecipeStepID),
-		IngredientIndex:         uint16PointerFromNullInt32(result.IngredientIndex),
-		OptionIndex:             uint16PointerFromNullInt32(result.OptionIndex),
+		IngredientIndex:         conversions.Value(nullable.Uint16PointerFromNullInt32(result.IngredientIndex)),
+		OptionIndex:             conversions.Value(nullable.Uint16PointerFromNullInt32(result.OptionIndex)),
 		MeasurementUnit: mealplanning.ValidMeasurementUnit{
 			CreatedAt:     result.ValidMeasurementUnitCreatedAt,
 			LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
@@ -138,8 +140,8 @@ func (q *repository) GetMealPlanGroceryListItem(ctx context.Context, mealPlanID,
 			CreatedAt:                      result.ValidIngredientCreatedAt,
 			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
 			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-			MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+			MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 			IconPath:                       result.ValidIngredientIconPath,
 			Warning:                        result.ValidIngredientWarning,
 			PluralName:                     result.ValidIngredientPluralName,
@@ -174,6 +176,10 @@ func (q *repository) GetMealPlanGroceryListItem(ctx context.Context, mealPlanID,
 			IsAcid:                         result.ValidIngredientIsAcid,
 			IsHeat:                         result.ValidIngredientIsHeat,
 		},
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	if result.PurchasedMeasurementUnit.Valid {
@@ -226,25 +232,27 @@ func (q *repository) GetMealPlanGroceryListItemsForMealPlan(ctx context.Context,
 		filteredCount, totalCount uint64
 	)
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		mealPlanGroceryListItem := &mealplanning.MealPlanGroceryListItem{
 			CreatedAt:               result.CreatedAt,
 			LastUpdatedAt:           nullable.TimePointerFromNullTime(result.LastUpdatedAt),
-			PurchasePrice:           float32PointerFromNullString(result.PurchasePrice),
+			PurchasePrice:           conversions.Value(nullable.Float32PointerFromNullString(result.PurchasePrice)),
 			PurchasedUPC:            nullable.StringPointerFromNullString(result.PurchasedUpc),
 			ArchivedAt:              nullable.TimePointerFromNullTime(result.ArchivedAt),
-			QuantityPurchased:       float32PointerFromNullString(result.QuantityPurchased),
+			QuantityPurchased:       conversions.Value(nullable.Float32PointerFromNullString(result.QuantityPurchased)),
 			BelongsToMealPlan:       result.BelongsToMealPlan,
 			Status:                  string(result.Status),
 			StatusExplanation:       result.StatusExplanation,
 			ID:                      result.ID,
-			MinQuantityNeeded:       float32FromString(result.MinimumQuantityNeeded),
-			MaxQuantityNeeded:       float32PointerFromNullString(result.MaximumQuantityNeeded),
+			MinQuantityNeeded:       conversions.Value(nullable.Float32FromString(result.MinimumQuantityNeeded)),
+			MaxQuantityNeeded:       conversions.Value(nullable.Float32PointerFromNullString(result.MaximumQuantityNeeded)),
 			BelongsToMealPlanOption: nullable.StringPointerFromNullString(result.BelongsToMealPlanOption),
 			RecipeID:                nullable.StringPointerFromNullString(result.RecipeID),
 			RecipeStepID:            nullable.StringPointerFromNullString(result.RecipeStepID),
-			IngredientIndex:         uint16PointerFromNullInt32(result.IngredientIndex),
-			OptionIndex:             uint16PointerFromNullInt32(result.OptionIndex),
+			IngredientIndex:         conversions.Value(nullable.Uint16PointerFromNullInt32(result.IngredientIndex)),
+			OptionIndex:             conversions.Value(nullable.Uint16PointerFromNullInt32(result.OptionIndex)),
 			MeasurementUnit: mealplanning.ValidMeasurementUnit{
 				CreatedAt:     result.ValidMeasurementUnitCreatedAt,
 				LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
@@ -264,8 +272,8 @@ func (q *repository) GetMealPlanGroceryListItemsForMealPlan(ctx context.Context,
 				CreatedAt:                      result.ValidIngredientCreatedAt,
 				LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
 				ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-				MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-				MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+				MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+				MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 				IconPath:                       result.ValidIngredientIconPath,
 				Warning:                        result.ValidIngredientWarning,
 				PluralName:                     result.ValidIngredientPluralName,
@@ -320,6 +328,10 @@ func (q *repository) GetMealPlanGroceryListItemsForMealPlan(ctx context.Context,
 		totalCount = uint64(result.TotalCount)
 
 		x = append(x, mealPlanGroceryListItem)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	for i := range x {

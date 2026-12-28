@@ -69,7 +69,14 @@ func (q *repository) GetRecipeStepProduct(ctx context.Context, recipeID, recipeS
 		return nil, observability.PrepareAndLogError(err, logger, span, "getting recipe step product")
 	}
 
-	return recipeStepProductFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := recipeStepProductFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // getRecipeStepProductsForRecipe fetches a list of recipe step products from the database that meet a particular filter.
@@ -88,8 +95,14 @@ func (q *repository) getRecipeStepProductsForRecipe(ctx context.Context, recipeI
 	}
 
 	recipeStepProducts := []*mealplanning.RecipeStepProduct{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		recipeStepProducts = append(recipeStepProducts, recipeStepProductFromRow((*generated.GetRecipeStepProductRow)(result)))
+		recipeStepProducts = append(recipeStepProducts, recipeStepProductFromRow(&conversions, (*generated.GetRecipeStepProductRow)(result)))
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return recipeStepProducts, nil
@@ -127,15 +140,21 @@ func (q *repository) GetRecipeStepProducts(ctx context.Context, recipeID, recipe
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe step products list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
-		recipeStepProductFromListRow,
+		collecting(&conversions, recipeStepProductFromListRow),
 		func(result *generated.GetRecipeStepProductsRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(rsp *mealplanning.RecipeStepProduct) string { return rsp.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -147,6 +166,11 @@ func (q *repository) createRecipeStepProduct(ctx context.Context, db database.SQ
 
 	if input == nil {
 		return nil, platformerrors.ErrNilInputParameter
+	}
+
+	maxStorageDuration, conversionErr := nullable.NullInt32FromUint32Pointer(input.MaxStorageDurationInSeconds)
+	if conversionErr != nil {
+		return nil, observability.PrepareError(conversionErr, span, "converting recipe step product storage duration")
 	}
 
 	// create the recipe step product.
@@ -164,7 +188,7 @@ func (q *repository) createRecipeStepProduct(ctx context.Context, db database.SQ
 		MinimumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
 		MaximumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
 		MeasurementUnit:                    nullable.NullStringFromStringPointer(input.MeasurementUnitID),
-		MaximumStorageDurationInSeconds:    nullInt32FromUint32Pointer(input.MaxStorageDurationInSeconds),
+		MaximumStorageDurationInSeconds:    maxStorageDuration,
 		ContainedInVesselIndex:             nullable.NullInt32FromUint16Pointer(input.ContainedInVesselIndex),
 		Index:                              int32(input.Index),
 		Compostable:                        input.Compostable,
@@ -252,6 +276,11 @@ func (q *repository) UpdateRecipeStepProduct(ctx context.Context, recipeID strin
 		mealplanningkeys.RecipeStepIDKey:        updated.BelongsToRecipeStep,
 		mealplanningkeys.RecipeStepProductIDKey: updated.ID,
 	}, func(tx database.Tx) error {
+		maxStorageDuration, conversionErr := nullable.NullInt32FromUint32Pointer(updated.MaxStorageDurationInSeconds)
+		if conversionErr != nil {
+			return conversionErr
+		}
+
 		_, updateErr := q.generatedQuerier.UpdateRecipeStepProduct(ctx, tx, &generated.UpdateRecipeStepProductParams{
 			Name:                               updated.Name,
 			Type:                               generated.RecipeStepProductType(updated.Type),
@@ -262,7 +291,7 @@ func (q *repository) UpdateRecipeStepProduct(ctx context.Context, recipeID strin
 			MaximumItemQuantityValue:           nullable.NullStringFromFloat32Pointer(updated.MaxItemQuantity),
 			QuantityNotes:                      updated.QuantityNotes,
 			Compostable:                        updated.Compostable,
-			MaximumStorageDurationInSeconds:    nullInt32FromUint32Pointer(updated.MaxStorageDurationInSeconds),
+			MaximumStorageDurationInSeconds:    maxStorageDuration,
 			MinimumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
 			MaximumStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
 			StorageInstructions:                updated.StorageInstructions,
@@ -325,20 +354,20 @@ func (q *repository) ArchiveRecipeStepProduct(ctx context.Context, recipeID, rec
 // recipeStepProductFromRow maps a recipe step product row, and its measurement unit when the left
 // join found one, to the domain type. The single-product and per-recipe reads select the same
 // columns, so their row types convert to generated.GetRecipeStepProductRow.
-func recipeStepProductFromRow(result *generated.GetRecipeStepProductRow) *mealplanning.RecipeStepProduct {
+func recipeStepProductFromRow(conversions *nullable.Conversions, result *generated.GetRecipeStepProductRow) *mealplanning.RecipeStepProduct {
 	recipeStepProduct := &mealplanning.RecipeStepProduct{
 		CreatedAt:                      result.CreatedAt,
-		MinMeasurementQuantity:         float32PointerFromNullString(result.MinimumMeasurementQuantityValue),
-		MaxMeasurementQuantity:         float32PointerFromNullString(result.MaximumMeasurementQuantityValue),
-		MinItemQuantity:                float32PointerFromNullString(result.MinimumItemQuantityValue),
-		MaxItemQuantity:                float32PointerFromNullString(result.MaximumItemQuantityValue),
-		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
-		MaxStorageDurationInSeconds:    uint32PointerFromNullInt32(result.MaximumStorageDurationInSeconds),
+		MinMeasurementQuantity:         conversions.Value(nullable.Float32PointerFromNullString(result.MinimumMeasurementQuantityValue)),
+		MaxMeasurementQuantity:         conversions.Value(nullable.Float32PointerFromNullString(result.MaximumMeasurementQuantityValue)),
+		MinItemQuantity:                conversions.Value(nullable.Float32PointerFromNullString(result.MinimumItemQuantityValue)),
+		MaxItemQuantity:                conversions.Value(nullable.Float32PointerFromNullString(result.MaximumItemQuantityValue)),
+		MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius)),
+		MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius)),
+		MaxStorageDurationInSeconds:    conversions.Value(nullable.Uint32PointerFromNullInt32(result.MaximumStorageDurationInSeconds)),
 		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
 		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		MeasurementUnit:                nil,
-		ContainedInVesselIndex:         uint16PointerFromNullInt32(result.ContainedInVesselIndex),
+		ContainedInVesselIndex:         conversions.Value(nullable.Uint16PointerFromNullInt32(result.ContainedInVesselIndex)),
 		Name:                           result.Name,
 		BelongsToRecipeStep:            result.BelongsToRecipeStep,
 		Type:                           string(result.Type),
@@ -374,20 +403,20 @@ func recipeStepProductFromRow(result *generated.GetRecipeStepProductRow) *mealpl
 
 // recipeStepProductFromListRow is recipeStepProductFromRow for the paginated read, whose row also
 // carries the filtered and total counts.
-func recipeStepProductFromListRow(result *generated.GetRecipeStepProductsRow) *mealplanning.RecipeStepProduct {
+func recipeStepProductFromListRow(conversions *nullable.Conversions, result *generated.GetRecipeStepProductsRow) *mealplanning.RecipeStepProduct {
 	recipeStepProduct := &mealplanning.RecipeStepProduct{
 		CreatedAt:                      result.CreatedAt,
-		MinMeasurementQuantity:         float32PointerFromNullString(result.MinimumMeasurementQuantityValue),
-		MaxMeasurementQuantity:         float32PointerFromNullString(result.MaximumMeasurementQuantityValue),
-		MinItemQuantity:                float32PointerFromNullString(result.MinimumItemQuantityValue),
-		MaxItemQuantity:                float32PointerFromNullString(result.MaximumItemQuantityValue),
-		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
-		MaxStorageDurationInSeconds:    uint32PointerFromNullInt32(result.MaximumStorageDurationInSeconds),
+		MinMeasurementQuantity:         conversions.Value(nullable.Float32PointerFromNullString(result.MinimumMeasurementQuantityValue)),
+		MaxMeasurementQuantity:         conversions.Value(nullable.Float32PointerFromNullString(result.MaximumMeasurementQuantityValue)),
+		MinItemQuantity:                conversions.Value(nullable.Float32PointerFromNullString(result.MinimumItemQuantityValue)),
+		MaxItemQuantity:                conversions.Value(nullable.Float32PointerFromNullString(result.MaximumItemQuantityValue)),
+		MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius)),
+		MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius)),
+		MaxStorageDurationInSeconds:    conversions.Value(nullable.Uint32PointerFromNullInt32(result.MaximumStorageDurationInSeconds)),
 		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
 		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		MeasurementUnit:                nil,
-		ContainedInVesselIndex:         uint16PointerFromNullInt32(result.ContainedInVesselIndex),
+		ContainedInVesselIndex:         conversions.Value(nullable.Uint16PointerFromNullInt32(result.ContainedInVesselIndex)),
 		Name:                           result.Name,
 		BelongsToRecipeStep:            result.BelongsToRecipeStep,
 		Type:                           string(result.Type),

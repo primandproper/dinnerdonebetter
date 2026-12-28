@@ -64,14 +64,16 @@ func (q *repository) GetRecipePrepTask(ctx context.Context, recipeID, recipePrep
 		return nil, observability.PrepareAndLogError(err, logger, span, "getting recipe prep task")
 	}
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		if x == nil {
 			x = &mealplanning.RecipePrepTask{
 				CreatedAt:                          result.CreatedAt,
-				MinStorageTemperatureInCelsius:     float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
-				MaxStorageTemperatureInCelsius:     float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
+				MinStorageTemperatureInCelsius:     conversions.Value(nullable.Float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius)),
+				MaxStorageTemperatureInCelsius:     conversions.Value(nullable.Float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius)),
 				MinTimeBufferBeforeRecipeInSeconds: uint32(result.MinimumTimeBufferBeforeRecipeInSeconds),
-				MaxTimeBufferBeforeRecipeInSeconds: uint32PointerFromNullInt32(result.MaximumTimeBufferBeforeRecipeInSeconds),
+				MaxTimeBufferBeforeRecipeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt32(result.MaximumTimeBufferBeforeRecipeInSeconds)),
 				ArchivedAt:                         nullable.TimePointerFromNullTime(result.ArchivedAt),
 				LastUpdatedAt:                      nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 				ID:                                 result.ID,
@@ -99,6 +101,10 @@ func (q *repository) GetRecipePrepTask(ctx context.Context, recipeID, recipePrep
 		})
 	}
 
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
 	if x == nil || x.ID == "" {
 		return nil, sql.ErrNoRows
 	}
@@ -119,6 +125,11 @@ func (q *repository) createRecipePrepTask(ctx context.Context, querier database.
 	tracing.AttachToSpan(span, mealplanningkeys.MealPlanIDKey, input.ID)
 	logger = logger.WithValue(mealplanningkeys.RecipePrepTaskIDKey, input.ID)
 
+	maxTimeBuffer, conversionErr := nullable.NullInt32FromUint32Pointer(input.MaxTimeBufferBeforeRecipeInSeconds)
+	if conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting recipe prep task time buffer")
+	}
+
 	// create the recipe prep task.
 	if err := q.generatedQuerier.CreateRecipePrepTask(ctx, querier, &generated.CreateRecipePrepTaskParams{
 		ID:                                     input.ID,
@@ -130,7 +141,7 @@ func (q *repository) createRecipePrepTask(ctx context.Context, querier database.
 		StorageType:                            generated.NullStorageContainerType{StorageContainerType: generated.StorageContainerType(input.StorageType), Valid: true},
 		MinimumStorageTemperatureInCelsius:     nullable.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
 		MaximumStorageTemperatureInCelsius:     nullable.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
-		MaximumTimeBufferBeforeRecipeInSeconds: nullInt32FromUint32Pointer(input.MaxTimeBufferBeforeRecipeInSeconds),
+		MaximumTimeBufferBeforeRecipeInSeconds: maxTimeBuffer,
 		MinimumTimeBufferBeforeRecipeInSeconds: int32(input.MinTimeBufferBeforeRecipeInSeconds),
 		Optional:                               input.Optional,
 	}); err != nil {
@@ -261,6 +272,8 @@ func (q *repository) getRecipePrepTasksForRecipe(ctx context.Context, recipeID s
 	x := []*mealplanning.RecipePrepTask{}
 
 	var currentRecipePrepTask *mealplanning.RecipePrepTask
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		prepTaskStep := &mealplanning.RecipePrepTaskStep{
 			ID:                      result.TaskStepID,
@@ -279,10 +292,10 @@ func (q *repository) getRecipePrepTasksForRecipe(ctx context.Context, recipeID s
 				CreatedAt:                          result.CreatedAt,
 				ArchivedAt:                         nullable.TimePointerFromNullTime(result.ArchivedAt),
 				LastUpdatedAt:                      nullable.TimePointerFromNullTime(result.LastUpdatedAt),
-				MinStorageTemperatureInCelsius:     float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius),
-				MaxStorageTemperatureInCelsius:     float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius),
+				MinStorageTemperatureInCelsius:     conversions.Value(nullable.Float32PointerFromNullString(result.MinimumStorageTemperatureInCelsius)),
+				MaxStorageTemperatureInCelsius:     conversions.Value(nullable.Float32PointerFromNullString(result.MaximumStorageTemperatureInCelsius)),
 				MinTimeBufferBeforeRecipeInSeconds: uint32(result.MinimumTimeBufferBeforeRecipeInSeconds),
-				MaxTimeBufferBeforeRecipeInSeconds: uint32PointerFromNullInt32(result.MaximumTimeBufferBeforeRecipeInSeconds),
+				MaxTimeBufferBeforeRecipeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt32(result.MaximumTimeBufferBeforeRecipeInSeconds)),
 				ID:                                 result.ID,
 				StorageType:                        string(result.StorageType.StorageContainerType),
 				BelongsToRecipe:                    result.BelongsToRecipe,
@@ -295,6 +308,10 @@ func (q *repository) getRecipePrepTasksForRecipe(ctx context.Context, recipeID s
 			}
 		}
 		currentRecipePrepTask.TaskSteps = append(currentRecipePrepTask.TaskSteps, prepTaskStep)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	if currentRecipePrepTask != nil && currentRecipePrepTask.ID != "" {
@@ -357,6 +374,11 @@ func (q *repository) UpdateRecipePrepTask(ctx context.Context, updated *mealplan
 		mealplanningkeys.RecipeIDKey:         updated.BelongsToRecipe,
 		mealplanningkeys.RecipePrepTaskIDKey: updated.ID,
 	}, func(tx database.Tx) error {
+		maxTimeBuffer, conversionErr := nullable.NullInt32FromUint32Pointer(updated.MaxTimeBufferBeforeRecipeInSeconds)
+		if conversionErr != nil {
+			return conversionErr
+		}
+
 		_, updateErr := q.generatedQuerier.UpdateRecipePrepTask(ctx, tx, &generated.UpdateRecipePrepTaskParams{
 			Name:                                   updated.Name,
 			Description:                            updated.Description,
@@ -364,7 +386,7 @@ func (q *repository) UpdateRecipePrepTask(ctx context.Context, updated *mealplan
 			Optional:                               updated.Optional,
 			ExplicitStorageInstructions:            updated.ExplicitStorageInstructions,
 			MinimumTimeBufferBeforeRecipeInSeconds: int32(updated.MinTimeBufferBeforeRecipeInSeconds),
-			MaximumTimeBufferBeforeRecipeInSeconds: nullInt32FromUint32Pointer(updated.MaxTimeBufferBeforeRecipeInSeconds),
+			MaximumTimeBufferBeforeRecipeInSeconds: maxTimeBuffer,
 			StorageType:                            generated.NullStorageContainerType{StorageContainerType: generated.StorageContainerType(updated.StorageType), Valid: true},
 			MinimumStorageTemperatureInCelsius:     nullable.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
 			MaximumStorageTemperatureInCelsius:     nullable.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),

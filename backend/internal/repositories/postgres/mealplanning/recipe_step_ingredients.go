@@ -69,10 +69,16 @@ func (q *repository) GetRecipeStepIngredient(ctx context.Context, recipeID, reci
 		return nil, observability.PrepareAndLogError(err, logger, span, "getting recipe step ingredient")
 	}
 
-	recipeStepIngredient := recipeStepIngredientFromRow(result)
+	var conversions nullable.Conversions
+
+	recipeStepIngredient := recipeStepIngredientFromRow(&conversions, result)
 
 	if result.ValidIngredientID.Valid && result.ValidIngredientID.String != "" {
-		recipeStepIngredient.Ingredient = recipeStepIngredientIngredientFromRow(result)
+		recipeStepIngredient.Ingredient = recipeStepIngredientIngredientFromRow(&conversions, result)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return recipeStepIngredient, nil
@@ -94,14 +100,20 @@ func (q *repository) getRecipeStepIngredientsForRecipe(ctx context.Context, reci
 	}
 
 	recipeStepIngredients := []*mealplanning.RecipeStepIngredient{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		recipeStepIngredient := recipeStepIngredientFromRow((*generated.GetRecipeStepIngredientRow)(result))
+		recipeStepIngredient := recipeStepIngredientFromRow(&conversions, (*generated.GetRecipeStepIngredientRow)(result))
 
 		if result.ValidIngredientID.Valid {
-			recipeStepIngredient.Ingredient = recipeStepIngredientIngredientFromRow((*generated.GetRecipeStepIngredientRow)(result))
+			recipeStepIngredient.Ingredient = recipeStepIngredientIngredientFromRow(&conversions, (*generated.GetRecipeStepIngredientRow)(result))
 		}
 
 		recipeStepIngredients = append(recipeStepIngredients, recipeStepIngredient)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return recipeStepIngredients, nil
@@ -139,10 +151,12 @@ func (q *repository) GetRecipeStepIngredients(ctx context.Context, recipeID, rec
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe step ingredients list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x := filtering.Drain(
 		results,
 		func(result *generated.GetRecipeStepIngredientsRow) *mealplanning.RecipeStepIngredient {
-			scaleFactor := float32FromString(result.ScaleFactor)
+			scaleFactor := conversions.Value(nullable.Float32FromString(result.ScaleFactor))
 			if scaleFactor <= 0 {
 				scaleFactor = 1.0
 			}
@@ -151,8 +165,8 @@ func (q *repository) GetRecipeStepIngredients(ctx context.Context, recipeID, rec
 				RecipeStepProductID:       nullable.StringPointerFromNullString(result.RecipeStepProductID),
 				ArchivedAt:                nullable.TimePointerFromNullTime(result.ArchivedAt),
 				LastUpdatedAt:             nullable.TimePointerFromNullTime(result.LastUpdatedAt),
-				VesselIndex:               uint16PointerFromNullInt32(result.VesselIndex),
-				ProductPercentageToUse:    float32PointerFromNullString(result.ProductPercentageToUse),
+				VesselIndex:               conversions.Value(nullable.Uint16PointerFromNullInt32(result.VesselIndex)),
+				ProductPercentageToUse:    conversions.Value(nullable.Float32PointerFromNullString(result.ProductPercentageToUse)),
 				RecipeStepProductRecipeID: nullable.StringPointerFromNullString(result.RecipeStepProductRecipeID),
 				QuantityNotes:             result.QuantityNotes,
 				ID:                        result.ID,
@@ -175,8 +189,8 @@ func (q *repository) GetRecipeStepIngredients(ctx context.Context, recipeID, rec
 					Metric:        result.ValidMeasurementUnitMetric,
 					Imperial:      result.ValidMeasurementUnitImperial,
 				},
-				MinQuantity: float32FromString(result.MinimumQuantityValue),
-				MaxQuantity: float32PointerFromNullString(result.MaximumQuantityValue),
+				MinQuantity: conversions.Value(nullable.Float32FromString(result.MinimumQuantityValue)),
+				MaxQuantity: conversions.Value(nullable.Float32PointerFromNullString(result.MaximumQuantityValue)),
 				Index:       uint16(result.Index),
 				OptionIndex: uint16(result.OptionIndex),
 				Optional:    result.Optional,
@@ -187,8 +201,8 @@ func (q *repository) GetRecipeStepIngredients(ctx context.Context, recipeID, rec
 					CreatedAt:                      result.ValidIngredientCreatedAt.Time,
 					LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
 					ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-					MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-					MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+					MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+					MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 					IconPath:                       result.ValidIngredientIconPath.String,
 					Warning:                        result.ValidIngredientWarning.String,
 					PluralName:                     result.ValidIngredientPluralName.String,
@@ -234,6 +248,10 @@ func (q *repository) GetRecipeStepIngredients(ctx context.Context, recipeID, rec
 		},
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -434,8 +452,8 @@ func (q *repository) ArchiveRecipeStepIngredient(ctx context.Context, recipeID, 
 // and getRecipeStepIngredientsForRecipe test for its presence differently. Both queries select the
 // same columns, so the latter's row type converts to generated.GetRecipeStepIngredientRow. The
 // paginated read's row also carries counts and keeps its own mapping.
-func recipeStepIngredientFromRow(result *generated.GetRecipeStepIngredientRow) *mealplanning.RecipeStepIngredient {
-	scaleFactor := float32FromString(result.ScaleFactor)
+func recipeStepIngredientFromRow(conversions *nullable.Conversions, result *generated.GetRecipeStepIngredientRow) *mealplanning.RecipeStepIngredient {
+	scaleFactor := conversions.Value(nullable.Float32FromString(result.ScaleFactor))
 	if scaleFactor <= 0 {
 		scaleFactor = 1.0
 	}
@@ -444,8 +462,8 @@ func recipeStepIngredientFromRow(result *generated.GetRecipeStepIngredientRow) *
 		RecipeStepProductID:       nullable.StringPointerFromNullString(result.RecipeStepProductID),
 		ArchivedAt:                nullable.TimePointerFromNullTime(result.ArchivedAt),
 		LastUpdatedAt:             nullable.TimePointerFromNullTime(result.LastUpdatedAt),
-		VesselIndex:               uint16PointerFromNullInt32(result.VesselIndex),
-		ProductPercentageToUse:    float32PointerFromNullString(result.ProductPercentageToUse),
+		VesselIndex:               conversions.Value(nullable.Uint16PointerFromNullInt32(result.VesselIndex)),
+		ProductPercentageToUse:    conversions.Value(nullable.Float32PointerFromNullString(result.ProductPercentageToUse)),
 		RecipeStepProductRecipeID: nullable.StringPointerFromNullString(result.RecipeStepProductRecipeID),
 		QuantityNotes:             result.QuantityNotes,
 		ID:                        result.ID,
@@ -468,8 +486,8 @@ func recipeStepIngredientFromRow(result *generated.GetRecipeStepIngredientRow) *
 			Metric:        result.ValidMeasurementUnitMetric,
 			Imperial:      result.ValidMeasurementUnitImperial,
 		},
-		MinQuantity: float32FromString(result.MinimumQuantityValue),
-		MaxQuantity: float32PointerFromNullString(result.MaximumQuantityValue),
+		MinQuantity: conversions.Value(nullable.Float32FromString(result.MinimumQuantityValue)),
+		MaxQuantity: conversions.Value(nullable.Float32PointerFromNullString(result.MaximumQuantityValue)),
 		Index:       uint16(result.Index),
 		OptionIndex: uint16(result.OptionIndex),
 		Optional:    result.Optional,
@@ -483,13 +501,13 @@ func recipeStepIngredientFromRow(result *generated.GetRecipeStepIngredientRow) *
 // ingredient row. Callers only use it once they have established the ingredient is present, since
 // every column is nullable on the join. Like recipeStepIngredientFromRow, it takes
 // generated.GetRecipeStepIngredientRow, which the recipe-wide read's row converts to.
-func recipeStepIngredientIngredientFromRow(result *generated.GetRecipeStepIngredientRow) *mealplanning.ValidIngredient {
+func recipeStepIngredientIngredientFromRow(conversions *nullable.Conversions, result *generated.GetRecipeStepIngredientRow) *mealplanning.ValidIngredient {
 	return &mealplanning.ValidIngredient{
 		CreatedAt:                      result.ValidIngredientCreatedAt.Time,
 		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
 		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+		MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+		MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 		IconPath:                       result.ValidIngredientIconPath.String,
 		Warning:                        result.ValidIngredientWarning.String,
 		PluralName:                     result.ValidIngredientPluralName.String,

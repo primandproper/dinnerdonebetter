@@ -53,7 +53,14 @@ func (q *repository) GetValidPreparationVessel(ctx context.Context, validPrepara
 		return nil, observability.PrepareError(err, span, "reading valid preparation vessel from database")
 	}
 
-	return validPreparationVesselFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := validPreparationVesselFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareError(conversionErr, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetValidPreparationVessels fetches a list of valid preparation vessels from the database that meet a particular filter.
@@ -80,10 +87,12 @@ func (q *repository) GetValidPreparationVessels(ctx context.Context, filter *fil
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid preparation vessels list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetValidPreparationVesselsRow) *mealplanning.ValidPreparationVessel {
-			validPreparationVessel := validPreparationVesselFromListRow(result)
+			validPreparationVessel := validPreparationVesselFromListRow(&conversions, result)
 			if validPreparationVessel.Vessel.CapacityUnit.ID == "" {
 				validPreparationVessel.Vessel.CapacityUnit = nil
 			}
@@ -95,6 +104,10 @@ func (q *repository) GetValidPreparationVessels(ctx context.Context, filter *fil
 		func(vpv *mealplanning.ValidPreparationVessel) string { return vpv.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -134,10 +147,12 @@ func (q *repository) GetValidPreparationVesselsForPreparation(ctx context.Contex
 		return nil, sql.ErrNoRows
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetValidPreparationVesselsForPreparationRow) *mealplanning.ValidPreparationVessel {
-			validPreparationVessel := validPreparationVesselFromListRow((*generated.GetValidPreparationVesselsRow)(result))
+			validPreparationVessel := validPreparationVesselFromListRow(&conversions, (*generated.GetValidPreparationVesselsRow)(result))
 			if validPreparationVessel.Vessel.CapacityUnit.ID == "" {
 				validPreparationVessel.Vessel.CapacityUnit = nil
 			}
@@ -149,6 +164,10 @@ func (q *repository) GetValidPreparationVesselsForPreparation(ctx context.Contex
 		func(vpv *mealplanning.ValidPreparationVessel) string { return vpv.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -188,10 +207,12 @@ func (q *repository) GetValidPreparationVesselsForVessel(ctx context.Context, ve
 		return nil, sql.ErrNoRows
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetValidPreparationVesselsForVesselRow) *mealplanning.ValidPreparationVessel {
-			validPreparationVessel := validPreparationVesselFromListRow((*generated.GetValidPreparationVesselsRow)(result))
+			validPreparationVessel := validPreparationVesselFromListRow(&conversions, (*generated.GetValidPreparationVesselsRow)(result))
 			if validPreparationVessel.Vessel.CapacityUnit.ID == "" {
 				validPreparationVessel.Vessel.CapacityUnit = nil
 			}
@@ -203,6 +224,10 @@ func (q *repository) GetValidPreparationVesselsForVessel(ctx context.Context, ve
 		func(vpv *mealplanning.ValidPreparationVessel) string { return vpv.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -224,13 +249,19 @@ func (q *repository) GetValidPreparationVesselsByIDs(ctx context.Context, ids []
 	}
 
 	resultMap := make(map[string]*mealplanning.ValidPreparationVessel, len(results))
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		validPreparationVessel := validPreparationVesselFromRow((*generated.GetValidPreparationVesselRow)(result))
+		validPreparationVessel := validPreparationVesselFromRow(&conversions, (*generated.GetValidPreparationVesselRow)(result))
 		if validPreparationVessel.Vessel.CapacityUnit.ID == "" {
 			validPreparationVessel.Vessel.CapacityUnit = nil
 		}
 
 		resultMap[result.ValidPreparationVesselID] = validPreparationVessel
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return resultMap, nil
@@ -355,7 +386,7 @@ func (q *repository) ArchiveValidPreparationVessel(ctx context.Context, validPre
 // preparation vessels by ID selects the same columns, so each of those queries' row types converts
 // to generated.GetValidPreparationVesselRow and comes through here. Callers that clear an absent
 // capacity unit still do so themselves.
-func validPreparationVesselFromRow(result *generated.GetValidPreparationVesselRow) *mealplanning.ValidPreparationVessel {
+func validPreparationVesselFromRow(conversions *nullable.Conversions, result *generated.GetValidPreparationVesselRow) *mealplanning.ValidPreparationVessel {
 	return &mealplanning.ValidPreparationVessel{
 		CreatedAt:     result.ValidPreparationVesselCreatedAt,
 		LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidPreparationVesselLastUpdatedAt),
@@ -388,10 +419,10 @@ func validPreparationVesselFromRow(result *generated.GetValidPreparationVesselRo
 			Slug:                           result.ValidVesselSlug,
 			Shape:                          string(result.ValidVesselShape),
 			ID:                             result.ValidVesselID,
-			WidthInMillimeters:             float32FromNullString(result.ValidVesselWidthInMillimeters),
-			LengthInMillimeters:            float32FromNullString(result.ValidVesselLengthInMillimeters),
-			HeightInMillimeters:            float32FromNullString(result.ValidVesselHeightInMillimeters),
-			Capacity:                       float32FromString(result.ValidVesselCapacity),
+			WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.ValidVesselWidthInMillimeters)),
+			LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselLengthInMillimeters)),
+			HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselHeightInMillimeters)),
+			Capacity:                       conversions.Value(nullable.Float32FromString(result.ValidVesselCapacity)),
 			IncludeInGeneratedInstructions: result.ValidVesselIncludeInGeneratedInstructions,
 			DisplayInSummaryLists:          result.ValidVesselDisplayInSummaryLists,
 			UsableForStorage:               result.ValidVesselUsableForStorage,
@@ -399,11 +430,11 @@ func validPreparationVesselFromRow(result *generated.GetValidPreparationVesselRo
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount)),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxIngredientCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount)),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
+			MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount)),
 			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
 			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,
@@ -426,7 +457,7 @@ func validPreparationVesselFromRow(result *generated.GetValidPreparationVesselRo
 // validPreparationVesselFromListRow is validPreparationVesselFromRow for the paginated reads, whose
 // rows also carry the filtered and total counts and so convert to
 // generated.GetValidPreparationVesselsRow instead.
-func validPreparationVesselFromListRow(result *generated.GetValidPreparationVesselsRow) *mealplanning.ValidPreparationVessel {
+func validPreparationVesselFromListRow(conversions *nullable.Conversions, result *generated.GetValidPreparationVesselsRow) *mealplanning.ValidPreparationVessel {
 	return &mealplanning.ValidPreparationVessel{
 		CreatedAt:     result.ValidPreparationVesselCreatedAt,
 		LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidPreparationVesselLastUpdatedAt),
@@ -459,10 +490,10 @@ func validPreparationVesselFromListRow(result *generated.GetValidPreparationVess
 			Slug:                           result.ValidVesselSlug,
 			Shape:                          string(result.ValidVesselShape),
 			ID:                             result.ValidVesselID,
-			WidthInMillimeters:             float32FromNullString(result.ValidVesselWidthInMillimeters),
-			LengthInMillimeters:            float32FromNullString(result.ValidVesselLengthInMillimeters),
-			HeightInMillimeters:            float32FromNullString(result.ValidVesselHeightInMillimeters),
-			Capacity:                       float32FromString(result.ValidVesselCapacity),
+			WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.ValidVesselWidthInMillimeters)),
+			LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselLengthInMillimeters)),
+			HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselHeightInMillimeters)),
+			Capacity:                       conversions.Value(nullable.Float32FromString(result.ValidVesselCapacity)),
 			IncludeInGeneratedInstructions: result.ValidVesselIncludeInGeneratedInstructions,
 			DisplayInSummaryLists:          result.ValidVesselDisplayInSummaryLists,
 			UsableForStorage:               result.ValidVesselUsableForStorage,
@@ -470,11 +501,11 @@ func validPreparationVesselFromListRow(result *generated.GetValidPreparationVess
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount)),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxIngredientCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount)),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
+			MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount)),
 			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
 			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,

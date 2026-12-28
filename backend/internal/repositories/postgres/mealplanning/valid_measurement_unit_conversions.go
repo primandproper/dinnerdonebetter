@@ -53,7 +53,14 @@ func (q *repository) GetValidMeasurementUnitConversion(ctx context.Context, vali
 		return nil, observability.PrepareAndLogError(err, logger, span, "scanning valid measurement conversion")
 	}
 
-	return validMeasurementUnitConversionFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := validMeasurementUnitConversionFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetValidMeasurementUnitConversionsForIngredients fetches all valid measurement conversions applicable to the given ingredient IDs
@@ -70,8 +77,14 @@ func (q *repository) GetValidMeasurementUnitConversionsForIngredients(ctx contex
 	}
 
 	data := make([]*mealplanning.ValidMeasurementUnitConversion, 0, len(results))
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		data = append(data, validMeasurementUnitConversionFromRow((*generated.GetValidMeasurementUnitConversionRow)(result)))
+		data = append(data, validMeasurementUnitConversionFromRow(&conversions, (*generated.GetValidMeasurementUnitConversionRow)(result)))
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return data, nil
@@ -105,7 +118,9 @@ func (q *repository) GetValidMeasurementUnitConversionsForUnit(ctx context.Conte
 		return nil, observability.PrepareAndLogError(err, logger, span, "querying for valid measurement conversions")
 	}
 
-	return filtering.Drain(
+	var conversions nullable.Conversions
+
+	x := filtering.Drain(
 		results,
 		func(result *generated.GetValidMeasurementUnitConversionsForMeasurementUnitRow) *mealplanning.ValidMeasurementUnitConversion {
 			conversion := &mealplanning.ValidMeasurementUnitConversion{
@@ -144,15 +159,15 @@ func (q *repository) GetValidMeasurementUnitConversionsForUnit(ctx context.Conte
 					Metric:        result.ToUnitMetric,
 					Imperial:      result.ToUnitImperial,
 				},
-				Modifier: float32FromString(result.ValidMeasurementUnitConversionModifier),
+				Modifier: conversions.Value(nullable.Float32FromString(result.ValidMeasurementUnitConversionModifier)),
 			}
 			if result.ValidIngredientID.Valid && result.ValidIngredientID.String != "" {
 				conversion.OnlyForIngredient = &mealplanning.ValidIngredient{
 					CreatedAt:                      result.ValidIngredientCreatedAt.Time,
 					LastUpdatedAt:                  &result.ValidIngredientLastUpdatedAt.Time,
 					ArchivedAt:                     &result.ValidIngredientArchivedAt.Time,
-					MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-					MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+					MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+					MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 					IconPath:                       result.ValidIngredientIconPath.String,
 					Warning:                        result.ValidIngredientWarning.String,
 					PluralName:                     result.ValidIngredientPluralName.String,
@@ -195,7 +210,12 @@ func (q *repository) GetValidMeasurementUnitConversionsForUnit(ctx context.Conte
 		},
 		func(c *mealplanning.ValidMeasurementUnitConversion) string { return c.ID },
 		filter,
-	), nil
+	)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // CreateValidMeasurementUnitConversion creates a valid measurement conversion in the database.
@@ -397,7 +417,7 @@ func derefValidMeasurementUnit(u *mealplanning.ValidMeasurementUnit) mealplannin
 // from and to units and its optional ingredient, to its domain type. The single read and the
 // by-ingredients read select the same columns, so the latter converts to
 // generated.GetValidMeasurementUnitConversionRow and comes through here too.
-func validMeasurementUnitConversionFromRow(result *generated.GetValidMeasurementUnitConversionRow) *mealplanning.ValidMeasurementUnitConversion {
+func validMeasurementUnitConversionFromRow(conversions *nullable.Conversions, result *generated.GetValidMeasurementUnitConversionRow) *mealplanning.ValidMeasurementUnitConversion {
 	validMeasurementUnitConversion := &mealplanning.ValidMeasurementUnitConversion{
 		CreatedAt:     result.ValidMeasurementUnitConversionCreatedAt,
 		LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitConversionLastUpdatedAt),
@@ -434,7 +454,7 @@ func validMeasurementUnitConversionFromRow(result *generated.GetValidMeasurement
 			Metric:        result.ToUnitMetric,
 			Imperial:      result.ToUnitImperial,
 		},
-		Modifier: float32FromString(result.ValidMeasurementUnitConversionModifier),
+		Modifier: conversions.Value(nullable.Float32FromString(result.ValidMeasurementUnitConversionModifier)),
 	}
 
 	if result.ValidIngredientID.Valid && result.ValidIngredientID.String != "" {
@@ -442,8 +462,8 @@ func validMeasurementUnitConversionFromRow(result *generated.GetValidMeasurement
 			CreatedAt:                      result.ValidIngredientCreatedAt.Time,
 			LastUpdatedAt:                  &result.ValidIngredientLastUpdatedAt.Time,
 			ArchivedAt:                     &result.ValidIngredientArchivedAt.Time,
-			MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+			MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 			IconPath:                       result.ValidIngredientIconPath.String,
 			Warning:                        result.ValidIngredientWarning.String,
 			PluralName:                     result.ValidIngredientPluralName.String,

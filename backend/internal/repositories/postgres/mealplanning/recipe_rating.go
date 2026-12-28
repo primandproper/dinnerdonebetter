@@ -60,7 +60,14 @@ func (q *repository) GetRecipeRating(ctx context.Context, recipeID, recipeRating
 		return nil, observability.PrepareAndLogError(err, logger, span, "fetching recipe rating")
 	}
 
-	return recipeRatingFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := recipeRatingFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetRecipeRatingsForRecipe fetches a list of recipe ratings from the database that meet a particular filter.
@@ -93,15 +100,21 @@ func (q *repository) GetRecipeRatingsForRecipe(ctx context.Context, recipeID str
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe ratings list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
-		recipeRatingFromListRow,
+		collecting(&conversions, recipeRatingFromListRow),
 		func(result *generated.GetRecipeRatingsForRecipeRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(rr *types.RecipeRating) string { return rr.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -136,10 +149,12 @@ func (q *repository) GetRecipeRatingsForUser(ctx context.Context, userID string,
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe ratings list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetRecipeRatingsForUserRow) *types.RecipeRating {
-			return recipeRatingFromListRow((*generated.GetRecipeRatingsForRecipeRow)(result))
+			return recipeRatingFromListRow(&conversions, (*generated.GetRecipeRatingsForRecipeRow)(result))
 		},
 		func(result *generated.GetRecipeRatingsForUserRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -147,6 +162,10 @@ func (q *repository) GetRecipeRatingsForUser(ctx context.Context, userID string,
 		func(rr *types.RecipeRating) string { return rr.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -273,7 +292,7 @@ func (q *repository) ArchiveRecipeRating(ctx context.Context, recipeID, recipeRa
 
 // recipeRatingFromRow maps a recipe rating row to its domain type. The single-rating read returns
 // the table model, generated.RecipeRatings; the paginated reads go through recipeRatingFromListRow.
-func recipeRatingFromRow(result *generated.RecipeRatings) *types.RecipeRating {
+func recipeRatingFromRow(conversions *nullable.Conversions, result *generated.RecipeRatings) *types.RecipeRating {
 	return &types.RecipeRating{
 		CreatedAt:       result.CreatedAt,
 		LastUpdatedAt:   nullable.TimePointerFromNullTime(result.LastUpdatedAt),
@@ -282,18 +301,18 @@ func recipeRatingFromRow(result *generated.RecipeRatings) *types.RecipeRating {
 		ID:              result.ID,
 		BelongsToRecipe: result.BelongsToRecipe,
 		CreatedByUser:   result.CreatedByUser,
-		Taste:           float32FromNullString(result.Taste),
-		Instructions:    float32FromNullString(result.Instructions),
-		Overall:         float32FromNullString(result.Overall),
-		Cleanup:         float32FromNullString(result.Cleanup),
-		Difficulty:      float32FromNullString(result.Difficulty),
+		Taste:           conversions.Value(nullable.Float32FromNullString(result.Taste)),
+		Instructions:    conversions.Value(nullable.Float32FromNullString(result.Instructions)),
+		Overall:         conversions.Value(nullable.Float32FromNullString(result.Overall)),
+		Cleanup:         conversions.Value(nullable.Float32FromNullString(result.Cleanup)),
+		Difficulty:      conversions.Value(nullable.Float32FromNullString(result.Difficulty)),
 	}
 }
 
 // recipeRatingFromListRow is recipeRatingFromRow for the paginated reads, whose rows also carry the
 // filtered and total counts. The by-recipe and by-user reads select the same columns, so the
 // by-user row converts to generated.GetRecipeRatingsForRecipeRow.
-func recipeRatingFromListRow(result *generated.GetRecipeRatingsForRecipeRow) *types.RecipeRating {
+func recipeRatingFromListRow(conversions *nullable.Conversions, result *generated.GetRecipeRatingsForRecipeRow) *types.RecipeRating {
 	return &types.RecipeRating{
 		CreatedAt:       result.CreatedAt,
 		LastUpdatedAt:   nullable.TimePointerFromNullTime(result.LastUpdatedAt),
@@ -302,10 +321,10 @@ func recipeRatingFromListRow(result *generated.GetRecipeRatingsForRecipeRow) *ty
 		ID:              result.ID,
 		BelongsToRecipe: result.BelongsToRecipe,
 		CreatedByUser:   result.CreatedByUser,
-		Taste:           float32FromNullString(result.Taste),
-		Instructions:    float32FromNullString(result.Instructions),
-		Overall:         float32FromNullString(result.Overall),
-		Cleanup:         float32FromNullString(result.Cleanup),
-		Difficulty:      float32FromNullString(result.Difficulty),
+		Taste:           conversions.Value(nullable.Float32FromNullString(result.Taste)),
+		Instructions:    conversions.Value(nullable.Float32FromNullString(result.Instructions)),
+		Overall:         conversions.Value(nullable.Float32FromNullString(result.Overall)),
+		Cleanup:         conversions.Value(nullable.Float32FromNullString(result.Cleanup)),
+		Difficulty:      conversions.Value(nullable.Float32FromNullString(result.Difficulty)),
 	}
 }

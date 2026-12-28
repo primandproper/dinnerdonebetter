@@ -54,7 +54,14 @@ func (q *repository) GetValidPreparation(ctx context.Context, validPreparationID
 		return nil, observability.PrepareAndLogError(err, logger, span, "getting random valid preparation")
 	}
 
-	return validPreparationFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := validPreparationFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetRandomValidPreparation fetches a valid preparation from the database.
@@ -67,7 +74,14 @@ func (q *repository) GetRandomValidPreparation(ctx context.Context) (*mealplanni
 		return nil, observability.PrepareError(err, span, "getting random valid preparation")
 	}
 
-	return validPreparationFromRow((*generated.GetValidPreparationRow)(result)), nil
+	var conversions nullable.Conversions
+
+	x := validPreparationFromRow(&conversions, (*generated.GetValidPreparationRow)(result))
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareError(conversionErr, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // SearchForValidPreparations fetches a valid preparation from the database.
@@ -101,10 +115,12 @@ func (q *repository) SearchForValidPreparations(ctx context.Context, query strin
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing valid preparations search")
 	}
 
+	var conversions nullable.Conversions
+
 	x := filtering.Drain(
 		results,
 		func(result *generated.SearchForValidPreparationsRow) *mealplanning.ValidPreparation {
-			return validPreparationFromListRow((*generated.GetValidPreparationsRow)(result))
+			return validPreparationFromListRow(&conversions, (*generated.GetValidPreparationsRow)(result))
 		},
 		func(result *generated.SearchForValidPreparationsRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -112,6 +128,10 @@ func (q *repository) SearchForValidPreparations(ctx context.Context, query strin
 		func(vp *mealplanning.ValidPreparation) string { return vp.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -140,15 +160,21 @@ func (q *repository) GetValidPreparations(ctx context.Context, filter *filtering
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid preparations list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
-		validPreparationFromListRow,
+		collecting(&conversions, validPreparationFromListRow),
 		func(result *generated.GetValidPreparationsRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(vp *mealplanning.ValidPreparation) string { return vp.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -169,8 +195,14 @@ func (q *repository) GetValidPreparationsWithIDs(ctx context.Context, ids []stri
 	}
 
 	preparations := []*mealplanning.ValidPreparation{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		preparations = append(preparations, validPreparationFromRow((*generated.GetValidPreparationRow)(result)))
+		preparations = append(preparations, validPreparationFromRow(&conversions, (*generated.GetValidPreparationRow)(result)))
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return preparations, nil
@@ -366,7 +398,7 @@ func (q *repository) ArchiveValidPreparation(ctx context.Context, validPreparati
 // validPreparationFromRow maps a valid preparation row to its domain type. Every read that returns
 // valid preparations by ID selects the same columns, so each of those queries' row types converts
 // to generated.GetValidPreparationRow and comes through here.
-func validPreparationFromRow(result *generated.GetValidPreparationRow) *mealplanning.ValidPreparation {
+func validPreparationFromRow(conversions *nullable.Conversions, result *generated.GetValidPreparationRow) *mealplanning.ValidPreparation {
 	return &mealplanning.ValidPreparation{
 		CreatedAt:                   result.CreatedAt,
 		ArchivedAt:                  nullable.TimePointerFromNullTime(result.ArchivedAt),
@@ -378,11 +410,11 @@ func validPreparationFromRow(result *generated.GetValidPreparationRow) *mealplan
 		Description:                 result.Description,
 		Slug:                        result.Slug,
 		MinIngredientCount:          uint16(result.MinimumIngredientCount),
-		MaxIngredientCount:          uint16PointerFromNullInt32(result.MaximumIngredientCount),
+		MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.MaximumIngredientCount)),
 		MinInstrumentCount:          uint16(result.MinimumInstrumentCount),
-		MaxInstrumentCount:          uint16PointerFromNullInt32(result.MaximumInstrumentCount),
+		MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.MaximumInstrumentCount)),
 		MinVesselCount:              uint16(result.MinimumVesselCount),
-		MaxVesselCount:              uint16PointerFromNullInt32(result.MaximumVesselCount),
+		MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.MaximumVesselCount)),
 		RestrictToIngredients:       result.RestrictToIngredients,
 		TemperatureRequired:         result.TemperatureRequired,
 		TimeEstimateRequired:        result.TimeEstimateRequired,
@@ -395,15 +427,15 @@ func validPreparationFromRow(result *generated.GetValidPreparationRow) *mealplan
 
 // validPreparationFromListRow is validPreparationFromRow for the paginated reads, whose rows also
 // carry the filtered and total counts and so convert to generated.GetValidPreparationsRow instead.
-func validPreparationFromListRow(result *generated.GetValidPreparationsRow) *mealplanning.ValidPreparation {
+func validPreparationFromListRow(conversions *nullable.Conversions, result *generated.GetValidPreparationsRow) *mealplanning.ValidPreparation {
 	return &mealplanning.ValidPreparation{
 		CreatedAt:                   result.CreatedAt,
 		MinIngredientCount:          uint16(result.MinimumIngredientCount),
-		MaxIngredientCount:          uint16PointerFromNullInt32(result.MaximumIngredientCount),
+		MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.MaximumIngredientCount)),
 		MinInstrumentCount:          uint16(result.MinimumInstrumentCount),
-		MaxInstrumentCount:          uint16PointerFromNullInt32(result.MaximumInstrumentCount),
+		MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.MaximumInstrumentCount)),
 		MinVesselCount:              uint16(result.MinimumVesselCount),
-		MaxVesselCount:              uint16PointerFromNullInt32(result.MaximumVesselCount),
+		MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.MaximumVesselCount)),
 		ArchivedAt:                  nullable.TimePointerFromNullTime(result.ArchivedAt),
 		LastUpdatedAt:               nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		IconPath:                    result.IconPath,

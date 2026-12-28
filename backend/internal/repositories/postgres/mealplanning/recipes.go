@@ -103,6 +103,8 @@ func (q *repository) getRecipe(ctx context.Context, recipeID string, visited ...
 		return nil, observability.PrepareError(err, span, "fetching recipe")
 	}
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		if x == nil {
 			x = &mealplanning.Recipe{
@@ -120,8 +122,8 @@ func (q *repository) getRecipe(ctx context.Context, recipeID string, visited ...
 				SourceISBN:           result.SourceIsbn,
 				Slug:                 result.Slug,
 				YieldsComponentType:  string(result.YieldsComponentType),
-				MinEstimatedPortions: float32FromString(result.MinEstimatedPortions),
-				MaxEstimatedPortions: float32PointerFromNullString(result.MaxEstimatedPortions),
+				MinEstimatedPortions: conversions.Value(nullable.Float32FromString(result.MinEstimatedPortions)),
+				MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(result.MaxEstimatedPortions)),
 				Status:               string(result.Status),
 				EligibleForMeals:     result.EligibleForMeals,
 			}
@@ -131,10 +133,10 @@ func (q *repository) getRecipe(ctx context.Context, recipeID string, visited ...
 		if result.RecipeStepID.Valid {
 			x.Steps = append(x.Steps, &mealplanning.RecipeStep{
 				CreatedAt:                 result.RecipeStepCreatedAt.Time,
-				MinEstimatedTimeInSeconds: uint32PointerFromNullInt64(result.RecipeStepMinimumEstimatedTimeInSeconds),
-				MaxEstimatedTimeInSeconds: uint32PointerFromNullInt64(result.RecipeStepMaximumEstimatedTimeInSeconds),
-				MinTemperatureInCelsius:   float32PointerFromNullString(result.RecipeStepMinimumTemperatureInCelsius),
-				MaxTemperatureInCelsius:   float32PointerFromNullString(result.RecipeStepMaximumTemperatureInCelsius),
+				MinEstimatedTimeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt64(result.RecipeStepMinimumEstimatedTimeInSeconds)),
+				MaxEstimatedTimeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt64(result.RecipeStepMaximumEstimatedTimeInSeconds)),
+				MinTemperatureInCelsius:   conversions.Value(nullable.Float32PointerFromNullString(result.RecipeStepMinimumTemperatureInCelsius)),
+				MaxTemperatureInCelsius:   conversions.Value(nullable.Float32PointerFromNullString(result.RecipeStepMaximumTemperatureInCelsius)),
 				ArchivedAt:                nullable.TimePointerFromNullTime(result.RecipeStepArchivedAt),
 				LastUpdatedAt:             nullable.TimePointerFromNullTime(result.RecipeStepLastUpdatedAt),
 				BelongsToRecipe:           result.RecipeStepBelongsToRecipe.String,
@@ -145,11 +147,11 @@ func (q *repository) getRecipe(ctx context.Context, recipeID string, visited ...
 				Preparation: mealplanning.ValidPreparation{
 					CreatedAt:                   result.RecipeStepPreparationCreatedAt.Time,
 					MinInstrumentCount:          uint16(result.RecipeStepPreparationMinimumInstrumentCount.Int32),
-					MaxInstrumentCount:          uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumInstrumentCount),
+					MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumInstrumentCount)),
 					MinIngredientCount:          uint16(result.RecipeStepPreparationMinimumIngredientCount.Int32),
-					MaxIngredientCount:          uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumIngredientCount),
+					MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumIngredientCount)),
 					MinVesselCount:              uint16(result.RecipeStepPreparationMinimumVesselCount.Int32),
-					MaxVesselCount:              uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumVesselCount),
+					MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumVesselCount)),
 					ArchivedAt:                  nullable.TimePointerFromNullTime(result.RecipeStepPreparationArchivedAt),
 					LastUpdatedAt:               nullable.TimePointerFromNullTime(result.RecipeStepPreparationLastUpdatedAt),
 					IconPath:                    result.RecipeStepPreparationIconPath.String,
@@ -172,6 +174,10 @@ func (q *repository) getRecipe(ctx context.Context, recipeID string, visited ...
 				Media:                   []*mealplanning.RecipeMedia{},
 			})
 		}
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareError(conversionErr, span, "converting query results")
 	}
 
 	if x == nil {
@@ -428,15 +434,21 @@ func (q *repository) GetRecipes(ctx context.Context, status string, filter *filt
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipes list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
-		recipeFromListRow,
+		collecting(&conversions, recipeFromListRow),
 		func(result *generated.GetRecipesRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(r *mealplanning.Recipe) string { return r.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -471,10 +483,12 @@ func (q *repository) GetRecipesCreatedByUser(ctx context.Context, userID string,
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipes list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetRecipesCreatedByUserRow) *mealplanning.Recipe {
-			return recipeFromListRow((*generated.GetRecipesRow)(result))
+			return recipeFromListRow(&conversions, (*generated.GetRecipesRow)(result))
 		},
 		func(result *generated.GetRecipesCreatedByUserRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -482,6 +496,10 @@ func (q *repository) GetRecipesCreatedByUser(ctx context.Context, userID string,
 		func(r *mealplanning.Recipe) string { return r.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -503,6 +521,8 @@ func (q *repository) GetRecipesWithIDs(ctx context.Context, ids []string) ([]*me
 	}
 
 	recipesByID := map[string]*mealplanning.Recipe{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		r, exists := recipesByID[result.ID]
 		if !exists {
@@ -521,8 +541,8 @@ func (q *repository) GetRecipesWithIDs(ctx context.Context, ids []string) ([]*me
 				SourceISBN:           result.SourceIsbn,
 				Slug:                 result.Slug,
 				YieldsComponentType:  string(result.YieldsComponentType),
-				MinEstimatedPortions: float32FromString(result.MinEstimatedPortions),
-				MaxEstimatedPortions: float32PointerFromNullString(result.MaxEstimatedPortions),
+				MinEstimatedPortions: conversions.Value(nullable.Float32FromString(result.MinEstimatedPortions)),
+				MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(result.MaxEstimatedPortions)),
 				Status:               string(result.Status),
 				EligibleForMeals:     result.EligibleForMeals,
 				Steps:                []*mealplanning.RecipeStep{},
@@ -557,16 +577,16 @@ func (q *repository) GetRecipesWithIDs(ctx context.Context, ids []string) ([]*me
 					RestrictToIngredients:       nullable.BoolFromNullBool(result.RecipeStepPreparationRestrictToIngredients),
 					PastTense:                   result.RecipeStepPreparationPastTense.String,
 					MinIngredientCount:          ingMin,
-					MaxIngredientCount:          uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumIngredientCount),
+					MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumIngredientCount)),
 					MinInstrumentCount:          instMin,
-					MaxInstrumentCount:          uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumInstrumentCount),
+					MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumInstrumentCount)),
 					TemperatureRequired:         nullable.BoolFromNullBool(result.RecipeStepPreparationTemperatureRequired),
 					TimeEstimateRequired:        nullable.BoolFromNullBool(result.RecipeStepPreparationTimeEstimateRequired),
 					ConditionExpressionRequired: nullable.BoolFromNullBool(result.RecipeStepPreparationConditionExpressionRequired),
 					ConsumesVessel:              nullable.BoolFromNullBool(result.RecipeStepPreparationConsumesVessel),
 					OnlyForVessels:              nullable.BoolFromNullBool(result.RecipeStepPreparationOnlyForVessels),
 					MinVesselCount:              vesselMin,
-					MaxVesselCount:              uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumVesselCount),
+					MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.RecipeStepPreparationMaximumVesselCount)),
 					CreatedAt:                   nullable.TimeFromNullTime(result.RecipeStepPreparationCreatedAt),
 					LastUpdatedAt:               nullable.TimePointerFromNullTime(result.RecipeStepPreparationLastUpdatedAt),
 					ArchivedAt:                  nullable.TimePointerFromNullTime(result.RecipeStepPreparationArchivedAt),
@@ -582,10 +602,10 @@ func (q *repository) GetRecipesWithIDs(ctx context.Context, ids []string) ([]*me
 				ID:                        result.RecipeStepID.String,
 				BelongsToRecipe:           result.RecipeStepBelongsToRecipe.String,
 				Index:                     stepIndex,
-				MinEstimatedTimeInSeconds: uint32PointerFromNullInt64(result.RecipeStepMinimumEstimatedTimeInSeconds),
-				MaxEstimatedTimeInSeconds: uint32PointerFromNullInt64(result.RecipeStepMaximumEstimatedTimeInSeconds),
-				MinTemperatureInCelsius:   float32PointerFromNullString(result.RecipeStepMinimumTemperatureInCelsius),
-				MaxTemperatureInCelsius:   float32PointerFromNullString(result.RecipeStepMaximumTemperatureInCelsius),
+				MinEstimatedTimeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt64(result.RecipeStepMinimumEstimatedTimeInSeconds)),
+				MaxEstimatedTimeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt64(result.RecipeStepMaximumEstimatedTimeInSeconds)),
+				MinTemperatureInCelsius:   conversions.Value(nullable.Float32PointerFromNullString(result.RecipeStepMinimumTemperatureInCelsius)),
+				MaxTemperatureInCelsius:   conversions.Value(nullable.Float32PointerFromNullString(result.RecipeStepMaximumTemperatureInCelsius)),
 				Notes:                     result.RecipeStepNotes.String,
 				ExplicitInstructions:      result.RecipeStepExplicitInstructions.String,
 				ConditionExpression:       result.RecipeStepConditionExpression.String,
@@ -597,6 +617,10 @@ func (q *repository) GetRecipesWithIDs(ctx context.Context, ids []string) ([]*me
 				Preparation:               prep,
 			})
 		}
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	out := make([]*mealplanning.Recipe, 0, len(recipesByID))
@@ -654,10 +678,12 @@ func (q *repository) SearchForRecipes(ctx context.Context, recipeNameQuery strin
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipes search query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.RecipeSearchRow) *mealplanning.Recipe {
-			return recipeFromListRow((*generated.GetRecipesRow)(result))
+			return recipeFromListRow(&conversions, (*generated.GetRecipesRow)(result))
 		},
 		func(result *generated.RecipeSearchRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -665,6 +691,10 @@ func (q *repository) SearchForRecipes(ctx context.Context, recipeNameQuery strin
 		func(r *mealplanning.Recipe) string { return r.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -694,10 +724,12 @@ func (q *repository) SearchForMealEligibleRecipes(ctx context.Context, recipeNam
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipes search query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.SearchForMealEligibleRecipesRow) *mealplanning.Recipe {
-			return recipeFromListRow((*generated.GetRecipesRow)(result))
+			return recipeFromListRow(&conversions, (*generated.GetRecipesRow)(result))
 		},
 		func(result *generated.SearchForMealEligibleRecipesRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -705,6 +737,10 @@ func (q *repository) SearchForMealEligibleRecipes(ctx context.Context, recipeNam
 		func(r *mealplanning.Recipe) string { return r.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -735,10 +771,12 @@ func (q *repository) SearchForRecipesWithInstrumentOwnership(ctx context.Context
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipes search with instrument ownership query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.SearchForRecipesWithInstrumentOwnershipRow) *mealplanning.Recipe {
-			return recipeFromListRow((*generated.GetRecipesRow)(result))
+			return recipeFromListRow(&conversions, (*generated.GetRecipesRow)(result))
 		},
 		func(result *generated.SearchForRecipesWithInstrumentOwnershipRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -746,6 +784,10 @@ func (q *repository) SearchForRecipesWithInstrumentOwnership(ctx context.Context
 		func(r *mealplanning.Recipe) string { return r.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -1186,7 +1228,7 @@ func (q *repository) AddRecipeImage(ctx context.Context, recipeID, uploadedMedia
 // Every list and search read selects the same recipe columns plus the filtered and total counts,
 // so each of those queries' row types converts to generated.GetRecipesRow and comes through here.
 // GetRecipeByID's row also carries the joined step columns and keeps its own literal.
-func recipeFromListRow(result *generated.GetRecipesRow) *mealplanning.Recipe {
+func recipeFromListRow(conversions *nullable.Conversions, result *generated.GetRecipesRow) *mealplanning.Recipe {
 	return &mealplanning.Recipe{
 		CreatedAt:            result.CreatedAt,
 		InspiredByRecipeID:   nullable.StringPointerFromNullString(result.InspiredByRecipeID),
@@ -1202,8 +1244,8 @@ func recipeFromListRow(result *generated.GetRecipesRow) *mealplanning.Recipe {
 		SourceISBN:           result.SourceIsbn,
 		Slug:                 result.Slug,
 		YieldsComponentType:  string(result.YieldsComponentType),
-		MinEstimatedPortions: float32FromString(result.MinEstimatedPortions),
-		MaxEstimatedPortions: float32PointerFromNullString(result.MaxEstimatedPortions),
+		MinEstimatedPortions: conversions.Value(nullable.Float32FromString(result.MinEstimatedPortions)),
+		MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(result.MaxEstimatedPortions)),
 		Status:               string(result.Status),
 		EligibleForMeals:     result.EligibleForMeals,
 	}

@@ -67,6 +67,8 @@ func (q *repository) GetUserIngredientPreference(ctx context.Context, userIngred
 		return nil, observability.PrepareAndLogError(err, logger, span, "scanning userIngredientPreference")
 	}
 
+	var conversions nullable.Conversions
+
 	userIngredientPreference := &mealplanning.UserIngredientPreference{
 		CreatedAt:     result.CreatedAt,
 		LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
@@ -80,8 +82,8 @@ func (q *repository) GetUserIngredientPreference(ctx context.Context, userIngred
 			CreatedAt:                      result.ValidIngredientCreatedAt,
 			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
 			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-			MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+			MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 			IconPath:                       result.ValidIngredientIconPath,
 			Warning:                        result.ValidIngredientWarning,
 			PluralName:                     result.ValidIngredientPluralName,
@@ -118,6 +120,10 @@ func (q *repository) GetUserIngredientPreference(ctx context.Context, userIngred
 		},
 	}
 
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
 	return userIngredientPreference, nil
 }
 
@@ -149,6 +155,8 @@ func (q *repository) GetUserIngredientPreferences(ctx context.Context, userID st
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing user ingredient preferences list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetUserIngredientPreferencesForUserRow) *mealplanning.UserIngredientPreference {
@@ -165,8 +173,8 @@ func (q *repository) GetUserIngredientPreferences(ctx context.Context, userID st
 					CreatedAt:                      result.ValidIngredientCreatedAt,
 					LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
 					ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-					MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-					MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+					MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+					MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 					IconPath:                       result.ValidIngredientIconPath,
 					Warning:                        result.ValidIngredientWarning,
 					PluralName:                     result.ValidIngredientPluralName,
@@ -209,6 +217,10 @@ func (q *repository) GetUserIngredientPreferences(ctx context.Context, userID st
 		func(uip *mealplanning.UserIngredientPreference) string { return uip.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }

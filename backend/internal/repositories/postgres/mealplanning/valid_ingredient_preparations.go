@@ -53,7 +53,14 @@ func (q *repository) GetValidIngredientPreparation(ctx context.Context, validIng
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing valid ingredient preparation retrieval")
 	}
 
-	return validIngredientPreparationFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := validIngredientPreparationFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetValidIngredientPreparations fetches a list of valid ingredient preparations from the database that meet a particular filter.
@@ -80,15 +87,21 @@ func (q *repository) GetValidIngredientPreparations(ctx context.Context, filter 
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid ingredient preparations list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
-		validIngredientPreparationFromListRow,
+		collecting(&conversions, validIngredientPreparationFromListRow),
 		func(result *generated.GetValidIngredientPreparationsRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(vip *mealplanning.ValidIngredientPreparation) string { return vip.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -124,10 +137,12 @@ func (q *repository) GetValidIngredientPreparationsForPreparation(ctx context.Co
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid ingredient preparations list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetValidIngredientPreparationsForPreparationRow) *mealplanning.ValidIngredientPreparation {
-			return validIngredientPreparationFromListRow((*generated.GetValidIngredientPreparationsRow)(result))
+			return validIngredientPreparationFromListRow(&conversions, (*generated.GetValidIngredientPreparationsRow)(result))
 		},
 		func(result *generated.GetValidIngredientPreparationsForPreparationRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -135,6 +150,10 @@ func (q *repository) GetValidIngredientPreparationsForPreparation(ctx context.Co
 		func(vip *mealplanning.ValidIngredientPreparation) string { return vip.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -170,10 +189,12 @@ func (q *repository) GetValidIngredientPreparationsForIngredient(ctx context.Con
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid ingredient preparations list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetValidIngredientPreparationsForIngredientRow) *mealplanning.ValidIngredientPreparation {
-			return validIngredientPreparationFromListRow((*generated.GetValidIngredientPreparationsRow)(result))
+			return validIngredientPreparationFromListRow(&conversions, (*generated.GetValidIngredientPreparationsRow)(result))
 		},
 		func(result *generated.GetValidIngredientPreparationsForIngredientRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -181,6 +202,10 @@ func (q *repository) GetValidIngredientPreparationsForIngredient(ctx context.Con
 		func(vip *mealplanning.ValidIngredientPreparation) string { return vip.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -202,8 +227,14 @@ func (q *repository) GetValidIngredientPreparationsByIDs(ctx context.Context, id
 	}
 
 	resultMap := make(map[string]*mealplanning.ValidIngredientPreparation, len(results))
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		resultMap[result.ValidIngredientPreparationID] = validIngredientPreparationFromRow((*generated.GetValidIngredientPreparationRow)(result))
+		resultMap[result.ValidIngredientPreparationID] = validIngredientPreparationFromRow(&conversions, (*generated.GetValidIngredientPreparationRow)(result))
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return resultMap, nil
@@ -323,7 +354,7 @@ func (q *repository) ArchiveValidIngredientPreparation(ctx context.Context, vali
 // validIngredientPreparationFromRow maps a valid ingredient preparation row, with its joined ingredient
 // and preparation, to its domain type. The by-ID reads select the same columns, so each of those
 // queries' row types converts to generated.GetValidIngredientPreparationRow and comes through here.
-func validIngredientPreparationFromRow(result *generated.GetValidIngredientPreparationRow) *mealplanning.ValidIngredientPreparation {
+func validIngredientPreparationFromRow(conversions *nullable.Conversions, result *generated.GetValidIngredientPreparationRow) *mealplanning.ValidIngredientPreparation {
 	return &mealplanning.ValidIngredientPreparation{
 		CreatedAt:     result.ValidIngredientPreparationCreatedAt,
 		LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidIngredientPreparationLastUpdatedAt),
@@ -334,8 +365,8 @@ func validIngredientPreparationFromRow(result *generated.GetValidIngredientPrepa
 			CreatedAt:                      result.ValidIngredientCreatedAt,
 			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
 			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-			MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+			MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 			IconPath:                       result.ValidIngredientIconPath,
 			Warning:                        result.ValidIngredientWarning,
 			PluralName:                     result.ValidIngredientPluralName,
@@ -373,11 +404,11 @@ func validIngredientPreparationFromRow(result *generated.GetValidIngredientPrepa
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount)),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxIngredientCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount)),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
+			MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount)),
 			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
 			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,
@@ -400,7 +431,7 @@ func validIngredientPreparationFromRow(result *generated.GetValidIngredientPrepa
 // validIngredientPreparationFromListRow is validIngredientPreparationFromRow for the paginated reads,
 // whose rows also carry the filtered and total counts and so convert to
 // generated.GetValidIngredientPreparationsRow instead.
-func validIngredientPreparationFromListRow(result *generated.GetValidIngredientPreparationsRow) *mealplanning.ValidIngredientPreparation {
+func validIngredientPreparationFromListRow(conversions *nullable.Conversions, result *generated.GetValidIngredientPreparationsRow) *mealplanning.ValidIngredientPreparation {
 	return &mealplanning.ValidIngredientPreparation{
 		CreatedAt:     result.ValidIngredientPreparationCreatedAt,
 		LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidIngredientPreparationLastUpdatedAt),
@@ -411,8 +442,8 @@ func validIngredientPreparationFromListRow(result *generated.GetValidIngredientP
 			CreatedAt:                      result.ValidIngredientCreatedAt,
 			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
 			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-			MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+			MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 			IconPath:                       result.ValidIngredientIconPath,
 			Warning:                        result.ValidIngredientWarning,
 			PluralName:                     result.ValidIngredientPluralName,
@@ -450,11 +481,11 @@ func validIngredientPreparationFromListRow(result *generated.GetValidIngredientP
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount)),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxIngredientCount:          uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount)),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
+			MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount)),
 			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
 			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,

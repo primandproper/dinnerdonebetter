@@ -95,6 +95,8 @@ func (q *repository) GetMealPlanOption(ctx context.Context, mealPlanID, mealPlan
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing meal plan option query")
 	}
 
+	var conversions nullable.Conversions
+
 	mealPlanOption := &mealplanning.MealPlanOption{
 		CreatedAt:              result.CreatedAt,
 		LastUpdatedAt:          nullable.TimePointerFromNullTime(result.LastUpdatedAt),
@@ -112,13 +114,17 @@ func (q *repository) GetMealPlanOption(ctx context.Context, mealPlanID, mealPlan
 			Description:          result.MealDescription,
 			CreatedByUser:        result.MealCreatedByUser,
 			Name:                 result.MealName,
-			MinEstimatedPortions: float32FromString(result.MealMinEstimatedPortions),
-			MaxEstimatedPortions: float32PointerFromNullString(result.MealMaxEstimatedPortions),
+			MinEstimatedPortions: conversions.Value(nullable.Float32FromString(result.MealMinEstimatedPortions)),
+			MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(result.MealMaxEstimatedPortions)),
 			EligibleForMealPlans: result.MealEligibleForMealPlans,
 		},
-		MealScale: float32FromString(result.MealScale),
+		MealScale: conversions.Value(nullable.Float32FromString(result.MealScale)),
 		Chosen:    result.Chosen,
 		TieBroken: result.Tiebroken,
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return mealPlanOption, nil
@@ -139,6 +145,8 @@ func (q *repository) getMealPlanOptionByID(ctx context.Context, mealPlanOptionID
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing meal plan option query")
 	}
 
+	var conversions nullable.Conversions
+
 	mealPlanOption := &mealplanning.MealPlanOption{
 		CreatedAt:              result.CreatedAt,
 		LastUpdatedAt:          nullable.TimePointerFromNullTime(result.LastUpdatedAt),
@@ -153,8 +161,8 @@ func (q *repository) getMealPlanOptionByID(ctx context.Context, mealPlanOptionID
 			CreatedAt:            result.MealCreatedAt,
 			ArchivedAt:           nullable.TimePointerFromNullTime(result.MealArchivedAt),
 			LastUpdatedAt:        nullable.TimePointerFromNullTime(result.MealLastUpdatedAt),
-			MinEstimatedPortions: float32FromString(result.MealMinEstimatedPortions),
-			MaxEstimatedPortions: float32PointerFromNullString(result.MealMaxEstimatedPortions),
+			MinEstimatedPortions: conversions.Value(nullable.Float32FromString(result.MealMinEstimatedPortions)),
+			MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(result.MealMaxEstimatedPortions)),
 			ID:                   result.MealID,
 			Description:          result.MealDescription,
 			CreatedByUser:        result.MealCreatedByUser,
@@ -162,9 +170,13 @@ func (q *repository) getMealPlanOptionByID(ctx context.Context, mealPlanOptionID
 			Components:           []*mealplanning.MealComponent{},
 			EligibleForMealPlans: result.MealEligibleForMealPlans,
 		},
-		MealScale: float32FromString(result.MealScale),
+		MealScale: conversions.Value(nullable.Float32FromString(result.MealScale)),
 		Chosen:    result.Chosen,
 		TieBroken: result.Tiebroken,
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return mealPlanOption, nil
@@ -195,6 +207,8 @@ func (q *repository) getMealPlanOptionsForMealPlanEvent(ctx context.Context, mea
 	}
 
 	x := []*mealplanning.MealPlanOption{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		meal, mealErr := q.GetMeal(ctx, result.MealID)
 		if mealErr != nil {
@@ -212,10 +226,14 @@ func (q *repository) getMealPlanOptionsForMealPlanEvent(ctx context.Context, mea
 			ID:                     result.ID,
 			Votes:                  nil,
 			Meal:                   *meal,
-			MealScale:              float32FromString(result.MealScale),
+			MealScale:              conversions.Value(nullable.Float32FromString(result.MealScale)),
 			Chosen:                 result.Chosen,
 			TieBroken:              result.Tiebroken,
 		})
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	for i, opt := range x {
@@ -269,6 +287,8 @@ func (q *repository) GetMealPlanOptions(ctx context.Context, mealPlanID, mealPla
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing meal plan options list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetMealPlanOptionsRow) *mealplanning.MealPlanOption {
@@ -285,7 +305,7 @@ func (q *repository) GetMealPlanOptions(ctx context.Context, mealPlanID, mealPla
 				Meal: mealplanning.Meal{
 					ID: result.MealID,
 				},
-				MealScale: float32FromString(result.MealScale),
+				MealScale: conversions.Value(nullable.Float32FromString(result.MealScale)),
 				Chosen:    result.Chosen,
 				TieBroken: result.Tiebroken,
 			}
@@ -296,6 +316,10 @@ func (q *repository) GetMealPlanOptions(ctx context.Context, mealPlanID, mealPla
 		func(mpo *mealplanning.MealPlanOption) string { return mpo.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }

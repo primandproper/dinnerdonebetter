@@ -69,7 +69,14 @@ func (q *repository) GetRecipeStepVessel(ctx context.Context, recipeID, recipeSt
 		return nil, observability.PrepareAndLogError(err, logger, span, "getting recipe step vessel")
 	}
 
-	return recipeStepVesselFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := recipeStepVesselFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetRecipeStepVessels fetches a list of recipe step vessels from the database that meet a particular filter.
@@ -104,17 +111,19 @@ func (q *repository) GetRecipeStepVessels(ctx context.Context, recipeID, recipeS
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe step vessels list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetRecipeStepVesselsRow) *mealplanning.RecipeStepVessel {
-			scaleFactor := float32FromString(result.ScaleFactor)
+			scaleFactor := conversions.Value(nullable.Float32FromString(result.ScaleFactor))
 			if scaleFactor <= 0 {
 				scaleFactor = 1.0
 			}
 			recipeStepVessel := &mealplanning.RecipeStepVessel{
 				CreatedAt:            result.CreatedAt,
 				MinQuantity:          uint16(result.MinimumQuantity),
-				MaxQuantity:          uint16PointerFromNullInt32(result.MaximumQuantity),
+				MaxQuantity:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.MaximumQuantity)),
 				LastUpdatedAt:        nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 				ArchivedAt:           nullable.TimePointerFromNullTime(result.ArchivedAt),
 				RecipeStepProductID:  nullable.StringPointerFromNullString(result.RecipeStepProductID),
@@ -142,10 +151,10 @@ func (q *repository) GetRecipeStepVessels(ctx context.Context, recipeID, recipeS
 					Slug:                           result.ValidVesselSlug.String,
 					Shape:                          string(result.ValidVesselShape.VesselShape),
 					ID:                             result.ValidVesselID.String,
-					WidthInMillimeters:             float32FromNullString(result.ValidVesselWidthInMillimeters),
-					LengthInMillimeters:            float32FromNullString(result.ValidVesselLengthInMillimeters),
-					HeightInMillimeters:            float32FromNullString(result.ValidVesselHeightInMillimeters),
-					Capacity:                       float32FromNullString(result.ValidVesselCapacity),
+					WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.ValidVesselWidthInMillimeters)),
+					LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselLengthInMillimeters)),
+					HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselHeightInMillimeters)),
+					Capacity:                       conversions.Value(nullable.Float32FromNullString(result.ValidVesselCapacity)),
 					IncludeInGeneratedInstructions: result.ValidVesselIncludeInGeneratedInstructions.Bool,
 					DisplayInSummaryLists:          result.ValidVesselDisplayInSummaryLists.Bool,
 					UsableForStorage:               result.ValidVesselUsableForStorage.Bool,
@@ -178,6 +187,10 @@ func (q *repository) GetRecipeStepVessels(ctx context.Context, recipeID, recipeS
 		filter,
 	)
 
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
 	return x, nil
 }
 
@@ -197,10 +210,16 @@ func (q *repository) getRecipeStepVesselsForRecipe(ctx context.Context, recipeID
 	}
 
 	recipeStepVessels := []*mealplanning.RecipeStepVessel{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		recipeStepVessel := recipeStepVesselFromRow((*generated.GetRecipeStepVesselRow)(result))
+		recipeStepVessel := recipeStepVesselFromRow(&conversions, (*generated.GetRecipeStepVesselRow)(result))
 
 		recipeStepVessels = append(recipeStepVessels, recipeStepVessel)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return recipeStepVessels, nil
@@ -377,15 +396,15 @@ func (q *repository) ArchiveRecipeStepVessel(ctx context.Context, recipeID, reci
 // GetRecipeStepVesselsForRecipe select the same columns, so the latter's row type converts to
 // generated.GetRecipeStepVesselRow. The paginated read's row also carries counts and keeps its own
 // mapping.
-func recipeStepVesselFromRow(result *generated.GetRecipeStepVesselRow) *mealplanning.RecipeStepVessel {
-	scaleFactor := float32FromString(result.ScaleFactor)
+func recipeStepVesselFromRow(conversions *nullable.Conversions, result *generated.GetRecipeStepVesselRow) *mealplanning.RecipeStepVessel {
+	scaleFactor := conversions.Value(nullable.Float32FromString(result.ScaleFactor))
 	if scaleFactor <= 0 {
 		scaleFactor = 1.0
 	}
 	recipeStepVessel := &mealplanning.RecipeStepVessel{
 		CreatedAt:            result.CreatedAt,
 		MinQuantity:          uint16(result.MinimumQuantity),
-		MaxQuantity:          uint16PointerFromNullInt32(result.MaximumQuantity),
+		MaxQuantity:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.MaximumQuantity)),
 		LastUpdatedAt:        nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		ArchivedAt:           nullable.TimePointerFromNullTime(result.ArchivedAt),
 		RecipeStepProductID:  nullable.StringPointerFromNullString(result.RecipeStepProductID),
@@ -414,10 +433,10 @@ func recipeStepVesselFromRow(result *generated.GetRecipeStepVesselRow) *mealplan
 			Slug:                           result.ValidVesselSlug.String,
 			Shape:                          string(result.ValidVesselShape.VesselShape),
 			ID:                             result.ValidVesselID.String,
-			WidthInMillimeters:             float32FromNullString(result.ValidVesselWidthInMillimeters),
-			LengthInMillimeters:            float32FromNullString(result.ValidVesselLengthInMillimeters),
-			HeightInMillimeters:            float32FromNullString(result.ValidVesselHeightInMillimeters),
-			Capacity:                       float32FromNullString(result.ValidVesselCapacity),
+			WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.ValidVesselWidthInMillimeters)),
+			LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselLengthInMillimeters)),
+			HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselHeightInMillimeters)),
+			Capacity:                       conversions.Value(nullable.Float32FromNullString(result.ValidVesselCapacity)),
 			IncludeInGeneratedInstructions: result.ValidVesselIncludeInGeneratedInstructions.Bool,
 			DisplayInSummaryLists:          result.ValidVesselDisplayInSummaryLists.Bool,
 			UsableForStorage:               result.ValidVesselUsableForStorage.Bool,

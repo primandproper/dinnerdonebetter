@@ -63,6 +63,8 @@ func (q *repository) GetMealPlanTask(ctx context.Context, mealPlanTaskID string)
 		return nil, observability.PrepareAndLogError(err, logger, span, "getting meal plan task")
 	}
 
+	var conversions nullable.Conversions
+
 	mealPlanTask := &types.MealPlanTask{
 		RecipePrepTask: types.RecipePrepTask{
 			ID:   nullable.StringFromNullString(result.PrepTaskID),
@@ -90,10 +92,14 @@ func (q *repository) GetMealPlanTask(ctx context.Context, mealPlanTaskID string)
 			Meal: types.Meal{
 				ID: result.MealPlanOptionMealID,
 			},
-			MealScale: float32FromString(result.MealPlanOptionMealScale),
+			MealScale: conversions.Value(nullable.Float32FromString(result.MealPlanOptionMealScale)),
 			Chosen:    result.MealPlanOptionChosen,
 			TieBroken: result.MealPlanOptionTiebroken,
 		},
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return mealPlanTask, nil
@@ -203,6 +209,8 @@ func (q *repository) GetMealPlanTasksForMealPlan(ctx context.Context, mealPlanID
 	// Group results by task ID (since each task can have multiple rows - one per prep task step)
 	taskMap := make(map[string]*types.MealPlanTask)
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		var mealPlanTask *types.MealPlanTask
 		var exists bool
@@ -232,7 +240,7 @@ func (q *repository) GetMealPlanTasksForMealPlan(ctx context.Context, mealPlanID
 					Meal: types.Meal{
 						ID: result.MealPlanOptionMealID,
 					},
-					MealScale: float32FromString(result.MealPlanOptionMealScale),
+					MealScale: conversions.Value(nullable.Float32FromString(result.MealPlanOptionMealScale)),
 					Chosen:    result.MealPlanOptionChosen,
 					TieBroken: result.MealPlanOptionTiebroken,
 				},
@@ -247,10 +255,10 @@ func (q *repository) GetMealPlanTasksForMealPlan(ctx context.Context, mealPlanID
 					CreatedAt:                          nullable.TimeFromNullTime(result.PrepTaskCreatedAt),
 					LastUpdatedAt:                      nullable.TimePointerFromNullTime(result.PrepTaskLastUpdatedAt),
 					ArchivedAt:                         nullable.TimePointerFromNullTime(result.PrepTaskArchivedAt),
-					MinStorageTemperatureInCelsius:     float32PointerFromNullString(result.PrepTaskMinimumStorageTemperatureInCelsius),
-					MaxStorageTemperatureInCelsius:     float32PointerFromNullString(result.PrepTaskMaximumStorageTemperatureInCelsius),
+					MinStorageTemperatureInCelsius:     conversions.Value(nullable.Float32PointerFromNullString(result.PrepTaskMinimumStorageTemperatureInCelsius)),
+					MaxStorageTemperatureInCelsius:     conversions.Value(nullable.Float32PointerFromNullString(result.PrepTaskMaximumStorageTemperatureInCelsius)),
 					MinTimeBufferBeforeRecipeInSeconds: uint32(result.PrepTaskMinimumTimeBufferBeforeRecipeInSeconds.Int32),
-					MaxTimeBufferBeforeRecipeInSeconds: uint32PointerFromNullInt32(result.PrepTaskMaximumTimeBufferBeforeRecipeInSeconds),
+					MaxTimeBufferBeforeRecipeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt32(result.PrepTaskMaximumTimeBufferBeforeRecipeInSeconds)),
 					TaskSteps:                          []*types.RecipePrepTaskStep{},
 				},
 			}
@@ -283,6 +291,10 @@ func (q *repository) GetMealPlanTasksForMealPlan(ctx context.Context, mealPlanID
 				})
 			}
 		}
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	// Convert map to slice

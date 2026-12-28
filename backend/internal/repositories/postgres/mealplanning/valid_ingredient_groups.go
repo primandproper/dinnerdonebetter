@@ -70,8 +70,14 @@ func (q *repository) GetValidIngredientGroup(ctx context.Context, validIngredien
 		return nil, observability.PrepareAndLogError(err, logger, span, "fetching valid ingredients group members from database")
 	}
 
+	var conversions nullable.Conversions
+
 	for _, memberResult := range membersResults {
-		validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(memberResult))
+		validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(&conversions, memberResult))
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return validIngredientGroup, nil
@@ -113,6 +119,8 @@ func (q *repository) SearchForValidIngredientGroups(ctx context.Context, query s
 		filteredCount, totalCount uint64
 	)
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		filteredCount = uint64(result.FilteredCount)
 		totalCount = uint64(result.TotalCount)
@@ -126,10 +134,14 @@ func (q *repository) SearchForValidIngredientGroups(ctx context.Context, query s
 		}
 
 		for _, memberResult := range membersResults {
-			validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(memberResult))
+			validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(&conversions, memberResult))
 		}
 
 		validIngredientGroups = append(validIngredientGroups, validIngredientGroup)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	x := filtering.NewQueryFilteredResult(validIngredientGroups, filteredCount, totalCount, func(vig *mealplanning.ValidIngredientGroup) string { return vig.ID }, filter)
@@ -167,6 +179,8 @@ func (q *repository) GetValidIngredientGroups(ctx context.Context, filter *filte
 		totalCount    uint64
 	)
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		if totalCount == 0 {
 			filteredCount = uint64(result.FilteredCount)
@@ -181,10 +195,14 @@ func (q *repository) GetValidIngredientGroups(ctx context.Context, filter *filte
 		}
 
 		for _, memberResult := range membersResults {
-			validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(memberResult))
+			validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(&conversions, memberResult))
 		}
 
 		data = append(data, validIngredientGroup)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	x = filtering.NewQueryFilteredResult(
@@ -361,7 +379,7 @@ func validIngredientGroupFromListRow(result *generated.GetValidIngredientGroupsR
 // validIngredientGroupMemberFromRow maps a valid ingredient group member row, with its joined valid
 // ingredient, to its domain type. Every group read loads its members through
 // GetValidIngredientGroupMembers, so this takes that query's row type.
-func validIngredientGroupMemberFromRow(result *generated.GetValidIngredientGroupMembersRow) *mealplanning.ValidIngredientGroupMember {
+func validIngredientGroupMemberFromRow(conversions *nullable.Conversions, result *generated.GetValidIngredientGroupMembersRow) *mealplanning.ValidIngredientGroupMember {
 	return &mealplanning.ValidIngredientGroupMember{
 		CreatedAt:      result.CreatedAt,
 		ArchivedAt:     nullable.TimePointerFromNullTime(result.ArchivedAt),
@@ -371,8 +389,8 @@ func validIngredientGroupMemberFromRow(result *generated.GetValidIngredientGroup
 			CreatedAt:                      result.ValidIngredientCreatedAt,
 			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
 			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-			MinStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+			MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 			IconPath:                       result.ValidIngredientIconPath,
 			Warning:                        result.ValidIngredientWarning,
 			PluralName:                     result.ValidIngredientPluralName,

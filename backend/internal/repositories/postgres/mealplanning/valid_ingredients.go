@@ -54,7 +54,14 @@ func (q *repository) GetValidIngredient(ctx context.Context, validIngredientID s
 		return nil, observability.PrepareAndLogError(err, logger, span, "fetching valid ingredient")
 	}
 
-	return validIngredientFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := validIngredientFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetRandomValidIngredient fetches a valid ingredient from the database.
@@ -67,7 +74,14 @@ func (q *repository) GetRandomValidIngredient(ctx context.Context) (*mealplannin
 		return nil, observability.PrepareError(err, span, "fetching random valid ingredient")
 	}
 
-	return validIngredientFromRow((*generated.GetValidIngredientRow)(result)), nil
+	var conversions nullable.Conversions
+
+	x := validIngredientFromRow(&conversions, (*generated.GetValidIngredientRow)(result))
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareError(conversionErr, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // SearchForValidIngredients fetches a valid ingredient from the database.
@@ -102,10 +116,16 @@ func (q *repository) SearchForValidIngredients(ctx context.Context, query string
 	}
 
 	var data []*mealplanning.ValidIngredient
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		validIngredient := validIngredientFromListRow((*generated.GetValidIngredientsRow)(result))
+		validIngredient := validIngredientFromListRow(&conversions, (*generated.GetValidIngredientsRow)(result))
 
 		data = append(data, validIngredient)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return filtering.NewQueryFilteredResult(
@@ -148,10 +168,16 @@ func (q *repository) SearchForValidIngredientsForPreparation(ctx context.Context
 
 	var data []*mealplanning.ValidIngredient
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		validIngredient := validIngredientFromRow((*generated.GetValidIngredientRow)(result))
+		validIngredient := validIngredientFromRow(&conversions, (*generated.GetValidIngredientRow)(result))
 
 		data = append(data, validIngredient)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return filtering.NewQueryFilteredResult(
@@ -187,15 +213,21 @@ func (q *repository) GetValidIngredients(ctx context.Context, filter *filtering.
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid ingredients list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
-		validIngredientFromListRow,
+		collecting(&conversions, validIngredientFromListRow),
 		func(result *generated.GetValidIngredientsRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(vi *mealplanning.ValidIngredient) string { return vi.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -217,10 +249,16 @@ func (q *repository) GetValidIngredientsWithIDs(ctx context.Context, ids []strin
 	}
 
 	var ingredients []*mealplanning.ValidIngredient
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		validIngredient := validIngredientFromRow((*generated.GetValidIngredientRow)(result))
+		validIngredient := validIngredientFromRow(&conversions, (*generated.GetValidIngredientRow)(result))
 
 		ingredients = append(ingredients, validIngredient)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return ingredients, nil
@@ -465,13 +503,13 @@ func (q *repository) ArchiveValidIngredient(ctx context.Context, validIngredient
 // validIngredientFromRow maps a valid ingredient row to its domain type. Every read of valid
 // ingredients whose rows carry no counts selects the same columns, so each of those queries' row types
 // converts to generated.GetValidIngredientRow and comes through here.
-func validIngredientFromRow(result *generated.GetValidIngredientRow) *mealplanning.ValidIngredient {
+func validIngredientFromRow(conversions *nullable.Conversions, result *generated.GetValidIngredientRow) *mealplanning.ValidIngredient {
 	return &mealplanning.ValidIngredient{
 		CreatedAt:                      result.CreatedAt,
 		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
-		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius),
+		MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius)),
+		MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius)),
 		IconPath:                       result.IconPath,
 		Warning:                        result.Warning,
 		PluralName:                     result.PluralName,
@@ -510,13 +548,13 @@ func validIngredientFromRow(result *generated.GetValidIngredientRow) *mealplanni
 
 // validIngredientFromListRow is validIngredientFromRow for the reads whose rows also carry the
 // filtered and total counts, and so convert to generated.GetValidIngredientsRow instead.
-func validIngredientFromListRow(result *generated.GetValidIngredientsRow) *mealplanning.ValidIngredient {
+func validIngredientFromListRow(conversions *nullable.Conversions, result *generated.GetValidIngredientsRow) *mealplanning.ValidIngredient {
 	return &mealplanning.ValidIngredient{
 		CreatedAt:                      result.CreatedAt,
 		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
-		MinStorageTemperatureInCelsius: float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius),
+		MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius)),
+		MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius)),
 		IconPath:                       result.IconPath,
 		Warning:                        result.Warning,
 		PluralName:                     result.PluralName,
