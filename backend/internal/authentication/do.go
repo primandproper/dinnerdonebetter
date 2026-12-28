@@ -83,7 +83,7 @@ func RegisterAuth(i do.Injector) {
 			do.MustInvoke[database.Client](i),
 			do.MustInvoke[platformidentity.Store](i),
 			do.MustInvoke[Authenticator](i),
-			do.MustInvoke[tokens.Issuer](i),
+			do.MustInvoke[tokens.IssuerVerifier](i),
 			// The role a registrant owns their account with. RegistrationPolicy names it too;
 			// the service requires a default of its own whatever a policy does.
 			[]string{authorization.AccountAdminRoleName},
