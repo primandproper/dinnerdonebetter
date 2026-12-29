@@ -10,16 +10,16 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 	queuescfg "github.com/primandproper/dinnerdonebetter/backend/internal/queues/config"
 
-	"github.com/primandproper/platform-go/v15/notifications/mail"
-	"github.com/primandproper/primitives-go/v2/email"
-	emailmock "github.com/primandproper/primitives-go/v2/email/mock"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	"github.com/primandproper/primitives-go/v2/messagequeue"
-	msgqueuemock "github.com/primandproper/primitives-go/v2/messagequeue/mock"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/platform-go/v16/notifications/mail"
+	"github.com/primandproper/primitives-go/v3/email"
+	emailmock "github.com/primandproper/primitives-go/v3/email/mock"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	"github.com/primandproper/primitives-go/v3/messagequeue"
+	msgqueuemock "github.com/primandproper/primitives-go/v3/messagequeue/mock"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -41,11 +41,15 @@ func newBlockingConsumer() *blockingConsumer {
 	}
 }
 
-func (c *blockingConsumer) Consume(ctx context.Context, _ chan<- error) {
+func (c *blockingConsumer) Consume(ctx context.Context) error {
 	c.once.Do(func() { close(c.started) })
 	<-ctx.Done()
 	close(c.stopped)
+
+	return ctx.Err()
 }
+
+func (c *blockingConsumer) Close(context.Context) error { return nil }
 
 func buildTestPoolsHandler(t *testing.T, consumerProvider messagequeue.ConsumerProvider) *AsyncDataChangeMessageHandler {
 	t.Helper()
@@ -104,7 +108,7 @@ func TestAsyncDataChangeMessageHandler_Start(T *testing.T) {
 		)
 
 		consumerProvider := &msgqueuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(_ context.Context, topic string, _ messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(_ context.Context, topic string, _ messagequeue.Handler, _ ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				hat.Lock()
 				topics = append(topics, topic)
 				hat.Unlock()
@@ -146,7 +150,7 @@ func TestAsyncDataChangeMessageHandler_Start(T *testing.T) {
 		ctx := t.Context()
 
 		consumerProvider := &msgqueuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(context.Context, string, messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(context.Context, string, messagequeue.Handler, ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				return newBlockingConsumer(), nil
 			},
 		}
@@ -176,7 +180,7 @@ func TestAsyncDataChangeMessageHandler_Start(T *testing.T) {
 		)
 
 		consumerProvider := &msgqueuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(context.Context, string, messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(context.Context, string, messagequeue.Handler, ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				hat.Lock()
 				defer hat.Unlock()
 
@@ -231,7 +235,7 @@ func TestAsyncDataChangeMessageHandler_Close(T *testing.T) {
 		)
 
 		consumerProvider := &msgqueuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(context.Context, string, messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(context.Context, string, messagequeue.Handler, ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				c := newBlockingConsumer()
 
 				hat.Lock()
@@ -281,7 +285,7 @@ func TestAsyncDataChangeMessageHandler_Close(T *testing.T) {
 		ctx := t.Context()
 
 		consumerProvider := &msgqueuemock.ConsumerProviderMock{
-			NewConsumerFunc: func(context.Context, string, messagequeue.ConsumerFunc) (messagequeue.Consumer, error) {
+			NewConsumerFunc: func(context.Context, string, messagequeue.Handler, ...messagequeue.ConsumerOption) (messagequeue.Consumer, error) {
 				return newBlockingConsumer(), nil
 			},
 		}

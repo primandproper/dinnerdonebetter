@@ -2,13 +2,14 @@
 	"recipientEmailAddress": "verygoodsoftwarenotvirus@protonmail.com",
 	"serviceEnvironment": "prod",
 	"observability": {
-		"profiling": {
-			"pyroscope": {
-				"serverAddress": "https://profiles-prod-001.grafana.net",
-				"uploadRate": 15000000000
+		"tracing": {
+			"otelgrpc": {
+				"collector_endpoint": "otel-collector-svc.prod.svc.cluster.local:4317",
+				"insecure": true
 			},
-			"serviceName": "email_deliverability_test",
-			"provider": "pyroscope"
+			"spanCollectionProbability": 1,
+			"service_name": "email_deliverability_test",
+			"provider": "otelgrpc"
 		},
 		"logging": {
 			"serviceName": "email_deliverability_test",
@@ -16,28 +17,27 @@
 			"otelslog": {
 				"endpointURL": "otel-collector-svc.prod.svc.cluster.local:4317",
 				"insecure": true,
-				"timeout": 2000000000
+				"timeout": "2s"
 			},
 			"provider": "otelslog"
+		},
+		"profiling": {
+			"pyroscope": {
+				"serverAddress": "https://profiles-prod-001.grafana.net",
+				"uploadRate": "15s"
+			},
+			"serviceName": "email_deliverability_test",
+			"provider": "pyroscope"
 		},
 		"metrics": {
 			"otelgrpc": {
 				"metricsCollectorEndpoint": "otel-collector-svc.prod.svc.cluster.local:4317",
-				"collectionInterval": 30000000000,
+				"collectionInterval": "30s",
 				"insecure": true
 			},
 			"serviceName": "email_deliverability_test",
 			"provider": "otelgrpc",
 			"enabled": true
-		},
-		"tracing": {
-			"otelgrpc": {
-				"collector_endpoint": "otel-collector-svc.prod.svc.cluster.local:4317",
-				"insecure": true
-			},
-			"service_name": "email_deliverability_test",
-			"provider": "otelgrpc",
-			"spanCollectionProbability": 1
 		}
 	},
 	"email": {

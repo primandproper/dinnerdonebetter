@@ -3,14 +3,14 @@ package catalog
 import (
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	"github.com/primandproper/platform-go/v15/authentication/passkeys"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/comments"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/waitlists"
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/comments"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/waitlists"
+	"github.com/primandproper/platform-go/v16/webhooks"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

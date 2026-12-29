@@ -7,9 +7,9 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
-	authzmock "github.com/primandproper/primitives-go/v2/authorization/mock"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
+	authzmock "github.com/primandproper/primitives-go/v3/authorization/mock"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

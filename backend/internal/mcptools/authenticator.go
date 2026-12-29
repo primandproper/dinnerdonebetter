@@ -6,11 +6,11 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication/sessions"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	oauth2mcp "github.com/primandproper/primitives-go/v2/authentication/oauth2server/mcp"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	oauth2mcp "github.com/primandproper/primitives-go/v3/authentication/oauth2server/mcp"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )

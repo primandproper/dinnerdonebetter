@@ -21,14 +21,14 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/recipeanalysis"
 	mealplanfinalization "github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/workers/meal_plan_finalization"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/saga"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/saga"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"github.com/samber/do/v2"
 )

@@ -8,11 +8,11 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/searchindexes"
 	queuetest "github.com/primandproper/dinnerdonebetter/backend/internal/services/internalops/workers/queue_test"
 
-	platformdataprivacy "github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/platform-go/v15/metering"
-	"github.com/primandproper/platform-go/v15/retention"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
+	platformdataprivacy "github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/platform-go/v16/metering"
+	"github.com/primandproper/platform-go/v16/retention"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 
 	"github.com/samber/do/v2"
 )

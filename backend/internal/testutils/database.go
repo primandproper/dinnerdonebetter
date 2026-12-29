@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	mockdatabase "github.com/primandproper/primitives-go/v2/database/mock"
+	"github.com/primandproper/primitives-go/v3/database"
+	mockdatabase "github.com/primandproper/primitives-go/v3/database/mock"
 )
 
 // MockDatabaseClient is a database.Client for a test that has mocked the store beneath it.
@@ -26,7 +26,7 @@ func MockDatabaseClient() *mockdatabase.ClientMock {
 	return &mockdatabase.ClientMock{
 		ReaderFunc: func() database.SQLQueryExecutor { return executor },
 		WriterFunc: func() database.SQLQueryExecutor { return executor },
-		WithTransactionFunc: func(ctx context.Context, fn func(querier database.Tx) error) error {
+		WithTransactionFunc: func(ctx context.Context, fn func(querier database.Tx) error, _ ...database.TxOption) error {
 			return fn(database.NewTxForTesting(executor))
 		},
 

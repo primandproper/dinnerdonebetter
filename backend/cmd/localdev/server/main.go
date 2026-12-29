@@ -14,15 +14,15 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/oauth"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/localdev"
 
-	platformoauth2clients "github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	platformsettings "github.com/primandproper/platform-go/v15/settings"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformoauth2clients "github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	platformsettings "github.com/primandproper/platform-go/v16/settings"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 const (
@@ -78,7 +78,10 @@ func main() {
 
 			adminAccountID = accounts.Data[0].ID
 
-			hasher := authentication.NewArgon2Authenticator(argon2.WithLogger(logger), argon2.WithTracerProvider(tracerProvider))
+			hasher, hasherErr := authentication.NewArgon2Authenticator(argon2.WithLogger(logger), argon2.WithTracerProvider(tracerProvider))
+			if hasherErr != nil {
+				return hasherErr
+			}
 
 			// Create two member users
 			memberUsers := []*struct {

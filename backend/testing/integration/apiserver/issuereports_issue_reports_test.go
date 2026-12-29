@@ -6,9 +6,9 @@ import (
 	issuereportfakes "github.com/primandproper/dinnerdonebetter/backend/internal/domain/issuereports/fakes"
 	"github.com/primandproper/dinnerdonebetter/backend/pkg/client"
 
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	platformissuereports "github.com/primandproper/platform-go/v15/issuereports"
-	issuereportspb "github.com/primandproper/platform-go/v15/issuereports/issuereportspb"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
+	platformissuereports "github.com/primandproper/platform-go/v16/issuereports"
+	issuereportspb "github.com/primandproper/platform-go/v16/issuereports/issuereportspb"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

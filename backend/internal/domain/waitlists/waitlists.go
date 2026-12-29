@@ -25,7 +25,7 @@ signup's Subject, not the list's scope; see SubjectFor.
 package waitlists
 
 import (
-	platformwaitlists "github.com/primandproper/platform-go/v15/waitlists"
+	platformwaitlists "github.com/primandproper/platform-go/v16/waitlists"
 )
 
 // SubjectFor is the principal a signup made by a signed-in user belongs to.

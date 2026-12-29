@@ -3,7 +3,7 @@ package api
 import (
 	paymentsbuild "github.com/primandproper/dinnerdonebetter/backend/internal/build/payments"
 
-	analyticscfg "github.com/primandproper/primitives-go/v2/analytics/config"
+	analyticscfg "github.com/primandproper/primitives-go/v3/analytics/config"
 
 	"github.com/samber/do/v2"
 )

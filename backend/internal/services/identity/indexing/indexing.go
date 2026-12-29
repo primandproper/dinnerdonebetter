@@ -4,10 +4,10 @@ import (
 	"context"
 	"math"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	syncsource "github.com/primandproper/platform-go/v15/searchsync/source"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	syncsource "github.com/primandproper/platform-go/v16/searchsync/source"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // UserSource reads users as search documents, for both the change feed and a reindex.

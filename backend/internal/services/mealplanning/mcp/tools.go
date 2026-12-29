@@ -30,8 +30,8 @@ import (
 	mealplanningmgr "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/managers"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/mcptools"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
 
 	sdkmcp "github.com/modelcontextprotocol/go-sdk/mcp"
 )

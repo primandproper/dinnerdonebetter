@@ -21,25 +21,25 @@ import (
 	pgtesting "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/testing"
 	"github.com/primandproper/dinnerdonebetter/backend/pkg/client"
 
-	platformoauth2clients "github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	platformsettings "github.com/primandproper/platform-go/v15/settings"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/httpclient"
-	msgconfig "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	"github.com/primandproper/primitives-go/v2/messagequeue/redis"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/random"
-	"github.com/primandproper/primitives-go/v2/tenancy"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/redistest"
+	platformoauth2clients "github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	platformsettings "github.com/primandproper/platform-go/v16/settings"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/httpclient"
+	msgconfig "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/messagequeue/redis"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/random"
+	"github.com/primandproper/primitives-go/v3/tenancy"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/redistest"
 
 	"golang.org/x/oauth2"
 	"google.golang.org/grpc"
@@ -83,7 +83,10 @@ func CreatePremadeAdminUser(
 	dbClient database.Client,
 	premadeAdminUser *platformidentity.User,
 ) (*platformidentity.User, error) {
-	hasher := authentication.NewArgon2Authenticator(argon2.WithLogger(logger), argon2.WithTracerProvider(tracerProvider))
+	hasher, hasherErr := authentication.NewArgon2Authenticator(argon2.WithLogger(logger), argon2.WithTracerProvider(tracerProvider))
+	if hasherErr != nil {
+		return nil, hasherErr
+	}
 
 	actuallyHashedPass, err := hasher.HashPassword(ctx, premadeAdminUser.HashedPassword)
 	if err != nil {

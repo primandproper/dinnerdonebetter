@@ -9,9 +9,10 @@ import (
 	"os"
 	"testing"
 
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/testutils/containers"
-	"github.com/primandproper/primitives-go/v2/testutils/containers/pgtest"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	"github.com/primandproper/primitives-go/v3/testutils/containers"
+	"github.com/primandproper/primitives-go/v3/testutils/containers/pgtest"
 
 	"github.com/stretchr/testify/require"
 )
@@ -190,8 +191,8 @@ func NewIsolatedDatabaseForTest(t *testing.T) (*sql.DB, *databasecfg.Config) {
 	// The pools a repository opens from this config draw on one server's connection
 	// budget rather than on a container of their own, so they are sized to share —
 	// matching the pool Clone just handed back, which pgtest sizes the same way.
-	config.MaxOpenConns = pgtest.DefaultIsolatedMaxOpenConns
-	config.MaxIdleConns = pgtest.DefaultIsolatedMaxIdleConns
+	config.MaxOpenConns = pointer.To[uint16](pgtest.DefaultIsolatedMaxOpenConns)
+	config.MaxIdleConns = pointer.To[uint16](pgtest.DefaultIsolatedMaxIdleConns)
 
 	return isolated.DB, config
 }

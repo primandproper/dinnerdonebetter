@@ -10,13 +10,14 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -94,7 +95,10 @@ func (q *repository) FindMealWithSameComponents(ctx context.Context, creatorID s
 				componentsMatch = false
 				break
 			}
-			rowScale := database.Float32FromString(row.ComponentRecipeScale)
+			rowScale, scaleErr := nullable.Float32FromString(row.ComponentRecipeScale)
+			if scaleErr != nil {
+				return nil, observability.PrepareAndLogError(scaleErr, logger, span, "converting meal component scale")
+			}
 			if row.ComponentRecipeID != c.RecipeID ||
 				string(row.ComponentMealComponentType) != c.ComponentType ||
 				rowScale != c.RecipeScale {
@@ -144,9 +148,11 @@ func (q *repository) GetMeal(ctx context.Context, mealID string) (*mealplanning.
 	}
 
 	var meal *mealplanning.Meal
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		if meal == nil {
-			meal = mealFromRow(result)
+			meal = mealFromRow(&conversions, result)
 		}
 
 		recipe, recipeErr := q.getRecipe(ctx, result.ComponentRecipeID)
@@ -157,8 +163,12 @@ func (q *repository) GetMeal(ctx context.Context, mealID string) (*mealplanning.
 		meal.Components = append(meal.Components, &mealplanning.MealComponent{
 			ComponentType: string(result.ComponentMealComponentType),
 			Recipe:        *recipe,
-			RecipeScale:   database.Float32FromString(result.ComponentRecipeScale),
+			RecipeScale:   conversions.Value(nullable.Float32FromString(result.ComponentRecipeScale)),
 		})
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	if meal == nil || meal.ID == "" || len(meal.Components) == 0 {
@@ -186,12 +196,12 @@ func (q *repository) GetMeal(ctx context.Context, mealID string) (*mealplanning.
 //
 // Every column is nullable because the join reaching them is a LEFT one; the caller
 // only gets here once it has established the recipe row is present.
-func recipeSummaryFromGetMealsRow(row *generated.GetMealsRow) mealplanning.Recipe {
+func recipeSummaryFromGetMealsRow(conversions *nullable.Conversions, row *generated.GetMealsRow) mealplanning.Recipe {
 	return mealplanning.Recipe{
 		CreatedAt:            row.ComponentRecipeCreatedAt.Time,
-		LastUpdatedAt:        database.TimePointerFromNullTime(row.ComponentRecipeLastUpdatedAt),
-		ArchivedAt:           database.TimePointerFromNullTime(row.ComponentRecipeArchivedAt),
-		InspiredByRecipeID:   database.StringPointerFromNullString(row.ComponentRecipeInspiredByRecipeID),
+		LastUpdatedAt:        nullable.TimePointerFromNullTime(row.ComponentRecipeLastUpdatedAt),
+		ArchivedAt:           nullable.TimePointerFromNullTime(row.ComponentRecipeArchivedAt),
+		InspiredByRecipeID:   nullable.StringPointerFromNullString(row.ComponentRecipeInspiredByRecipeID),
 		ID:                   row.ComponentRecipeID.String,
 		Name:                 row.ComponentRecipeName.String,
 		Slug:                 row.ComponentRecipeSlug.String,
@@ -203,8 +213,8 @@ func recipeSummaryFromGetMealsRow(row *generated.GetMealsRow) mealplanning.Recip
 		PluralPortionName:    row.ComponentRecipePluralPortionName.String,
 		CreatedByUser:        row.ComponentRecipeCreatedByUser.String,
 		YieldsComponentType:  string(row.ComponentRecipeYieldsComponentType.ComponentType),
-		MinEstimatedPortions: database.Float32FromString(row.ComponentRecipeMinEstimatedPortions.String),
-		MaxEstimatedPortions: database.Float32PointerFromNullString(row.ComponentRecipeMaxEstimatedPortions),
+		MinEstimatedPortions: conversions.Value(nullable.Float32FromNullString(row.ComponentRecipeMinEstimatedPortions)),
+		MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(row.ComponentRecipeMaxEstimatedPortions)),
 		EligibleForMeals:     row.ComponentRecipeEligibleForMeals.Bool,
 		Steps:                []*mealplanning.RecipeStep{},
 		Media:                []*mealplanning.RecipeMedia{},
@@ -216,12 +226,12 @@ func recipeSummaryFromGetMealsRow(row *generated.GetMealsRow) mealplanning.Recip
 // recipeSummaryFromSearchForMealsRow is recipeSummaryFromGetMealsRow for the search
 // query's row. SearchForMeals reaches recipes through inner joins, so its columns are
 // not nullable and the two rows cannot share a type.
-func recipeSummaryFromSearchForMealsRow(row *generated.SearchForMealsRow) mealplanning.Recipe {
+func recipeSummaryFromSearchForMealsRow(conversions *nullable.Conversions, row *generated.SearchForMealsRow) mealplanning.Recipe {
 	return mealplanning.Recipe{
 		CreatedAt:            row.ComponentRecipeCreatedAt,
-		LastUpdatedAt:        database.TimePointerFromNullTime(row.ComponentRecipeLastUpdatedAt),
-		ArchivedAt:           database.TimePointerFromNullTime(row.ComponentRecipeArchivedAt),
-		InspiredByRecipeID:   database.StringPointerFromNullString(row.ComponentRecipeInspiredByRecipeID),
+		LastUpdatedAt:        nullable.TimePointerFromNullTime(row.ComponentRecipeLastUpdatedAt),
+		ArchivedAt:           nullable.TimePointerFromNullTime(row.ComponentRecipeArchivedAt),
+		InspiredByRecipeID:   nullable.StringPointerFromNullString(row.ComponentRecipeInspiredByRecipeID),
 		ID:                   row.ComponentRecipeID,
 		Name:                 row.ComponentRecipeName,
 		Slug:                 row.ComponentRecipeSlug,
@@ -233,8 +243,8 @@ func recipeSummaryFromSearchForMealsRow(row *generated.SearchForMealsRow) mealpl
 		PluralPortionName:    row.ComponentRecipePluralPortionName,
 		CreatedByUser:        row.ComponentRecipeCreatedByUser,
 		YieldsComponentType:  string(row.ComponentRecipeYieldsComponentType),
-		MinEstimatedPortions: database.Float32FromString(row.ComponentRecipeMinEstimatedPortions),
-		MaxEstimatedPortions: database.Float32PointerFromNullString(row.ComponentRecipeMaxEstimatedPortions),
+		MinEstimatedPortions: conversions.Value(nullable.Float32FromString(row.ComponentRecipeMinEstimatedPortions)),
+		MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(row.ComponentRecipeMaxEstimatedPortions)),
 		EligibleForMeals:     row.ComponentRecipeEligibleForMeals,
 		Steps:                []*mealplanning.RecipeStep{},
 		Media:                []*mealplanning.RecipeMedia{},
@@ -274,6 +284,8 @@ func (q *repository) GetMeals(ctx context.Context, filter *filtering.QueryFilter
 	}
 
 	var meal *mealplanning.Meal
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		if meal != nil && meal.ID != result.ID {
 			data = append(data, meal)
@@ -283,15 +295,15 @@ func (q *repository) GetMeals(ctx context.Context, filter *filtering.QueryFilter
 		if meal == nil {
 			meal = &mealplanning.Meal{
 				CreatedAt:            result.CreatedAt,
-				ArchivedAt:           database.TimePointerFromNullTime(result.ArchivedAt),
-				LastUpdatedAt:        database.TimePointerFromNullTime(result.LastUpdatedAt),
+				ArchivedAt:           nullable.TimePointerFromNullTime(result.ArchivedAt),
+				LastUpdatedAt:        nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 				ID:                   result.ID,
 				Description:          result.Description,
 				CreatedByUser:        result.CreatedByUser,
 				Name:                 result.Name,
 				Components:           []*mealplanning.MealComponent{},
-				MinEstimatedPortions: database.Float32FromString(result.MinEstimatedPortions),
-				MaxEstimatedPortions: database.Float32PointerFromNullString(result.MaxEstimatedPortions),
+				MinEstimatedPortions: conversions.Value(nullable.Float32FromString(result.MinEstimatedPortions)),
+				MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(result.MaxEstimatedPortions)),
 				EligibleForMealPlans: result.EligibleForMealPlans,
 			}
 		}
@@ -314,18 +326,22 @@ func (q *repository) GetMeals(ctx context.Context, filter *filtering.QueryFilter
 			}
 			recipeScale := float32(0)
 			if result.ComponentRecipeScale.Valid {
-				recipeScale = database.Float32FromString(result.ComponentRecipeScale.String)
+				recipeScale = conversions.Value(nullable.Float32FromString(result.ComponentRecipeScale.String))
 			}
 
 			meal.Components = append(meal.Components, &mealplanning.MealComponent{
 				ComponentType: componentType,
-				Recipe:        recipeSummaryFromGetMealsRow(result),
+				Recipe:        recipeSummaryFromGetMealsRow(&conversions, result),
 				RecipeScale:   recipeScale,
 			})
 		}
 
 		filteredCount = uint64(result.FilteredCount)
 		totalCount = uint64(result.TotalCount)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	if meal != nil {
@@ -375,6 +391,8 @@ func (q *repository) GetMealsCreatedByUser(ctx context.Context, userID string, f
 	}
 
 	var meal *mealplanning.Meal
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		if meal != nil && meal.ID != result.ID {
 			data = append(data, meal)
@@ -384,15 +402,15 @@ func (q *repository) GetMealsCreatedByUser(ctx context.Context, userID string, f
 		if meal == nil {
 			meal = &mealplanning.Meal{
 				CreatedAt:            result.CreatedAt,
-				ArchivedAt:           database.TimePointerFromNullTime(result.ArchivedAt),
-				LastUpdatedAt:        database.TimePointerFromNullTime(result.LastUpdatedAt),
+				ArchivedAt:           nullable.TimePointerFromNullTime(result.ArchivedAt),
+				LastUpdatedAt:        nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 				ID:                   result.ID,
 				Description:          result.Description,
 				CreatedByUser:        result.CreatedByUser,
 				Name:                 result.Name,
 				Components:           []*mealplanning.MealComponent{},
-				MinEstimatedPortions: database.Float32FromString(result.MinEstimatedPortions),
-				MaxEstimatedPortions: database.Float32PointerFromNullString(result.MaxEstimatedPortions),
+				MinEstimatedPortions: conversions.Value(nullable.Float32FromString(result.MinEstimatedPortions)),
+				MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(result.MaxEstimatedPortions)),
 				EligibleForMealPlans: result.EligibleForMealPlans,
 			}
 		}
@@ -415,7 +433,7 @@ func (q *repository) GetMealsCreatedByUser(ctx context.Context, userID string, f
 			}
 			recipeScale := float32(0)
 			if result.ComponentRecipeScale.Valid {
-				recipeScale = database.Float32FromString(result.ComponentRecipeScale.String)
+				recipeScale = conversions.Value(nullable.Float32FromString(result.ComponentRecipeScale.String))
 			}
 
 			meal.Components = append(meal.Components, &mealplanning.MealComponent{
@@ -427,6 +445,10 @@ func (q *repository) GetMealsCreatedByUser(ctx context.Context, userID string, f
 
 		filteredCount = uint64(result.FilteredCount)
 		totalCount = uint64(result.TotalCount)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	if meal != nil {
@@ -461,10 +483,12 @@ func (q *repository) GetMealsWithIDs(ctx context.Context, ids []string) ([]*meal
 	}
 
 	mealsByID := map[string]*mealplanning.Meal{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		m, exists := mealsByID[result.ID]
 		if !exists {
-			m = mealFromRow((*generated.GetMealRow)(result))
+			m = mealFromRow(&conversions, (*generated.GetMealRow)(result))
 			mealsByID[result.ID] = m
 		}
 
@@ -482,8 +506,12 @@ func (q *repository) GetMealsWithIDs(ctx context.Context, ids []string) ([]*meal
 		m.Components = append(m.Components, &mealplanning.MealComponent{
 			ComponentType: string(result.ComponentMealComponentType),
 			Recipe:        *recipe,
-			RecipeScale:   database.Float32FromString(result.ComponentRecipeScale),
+			RecipeScale:   conversions.Value(nullable.Float32FromString(result.ComponentRecipeScale)),
 		})
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	meals := make([]*mealplanning.Meal, 0, len(mealsByID))
@@ -548,6 +576,8 @@ func (q *repository) SearchForMeals(ctx context.Context, mealNameQuery string, f
 	}
 
 	var meal *mealplanning.Meal
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		if meal != nil && meal.ID != result.ID {
 			data = append(data, meal)
@@ -557,15 +587,15 @@ func (q *repository) SearchForMeals(ctx context.Context, mealNameQuery string, f
 		if meal == nil {
 			meal = &mealplanning.Meal{
 				CreatedAt:            result.CreatedAt,
-				ArchivedAt:           database.TimePointerFromNullTime(result.ArchivedAt),
-				LastUpdatedAt:        database.TimePointerFromNullTime(result.LastUpdatedAt),
+				ArchivedAt:           nullable.TimePointerFromNullTime(result.ArchivedAt),
+				LastUpdatedAt:        nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 				ID:                   result.ID,
 				Description:          result.Description,
 				CreatedByUser:        result.CreatedByUser,
 				Name:                 result.Name,
 				Components:           []*mealplanning.MealComponent{},
-				MinEstimatedPortions: database.Float32FromString(result.MinEstimatedPortions),
-				MaxEstimatedPortions: database.Float32PointerFromNullString(result.MaxEstimatedPortions),
+				MinEstimatedPortions: conversions.Value(nullable.Float32FromString(result.MinEstimatedPortions)),
+				MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(result.MaxEstimatedPortions)),
 				EligibleForMealPlans: result.EligibleForMealPlans,
 			}
 		}
@@ -574,12 +604,16 @@ func (q *repository) SearchForMeals(ctx context.Context, mealNameQuery string, f
 		// archived never reaches this loop at all.
 		meal.Components = append(meal.Components, &mealplanning.MealComponent{
 			ComponentType: string(result.ComponentMealComponentType),
-			Recipe:        recipeSummaryFromSearchForMealsRow(result),
-			RecipeScale:   database.Float32FromString(result.ComponentRecipeScale),
+			Recipe:        recipeSummaryFromSearchForMealsRow(&conversions, result),
+			RecipeScale:   conversions.Value(nullable.Float32FromString(result.ComponentRecipeScale)),
 		})
 
 		filteredCount = uint64(result.FilteredCount)
 		totalCount = uint64(result.TotalCount)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	if meal != nil {
@@ -612,9 +646,9 @@ func (q *repository) createMeal(ctx context.Context, querier database.Tx, input 
 		ID:                   input.ID,
 		Name:                 input.Name,
 		Description:          input.Description,
-		MinEstimatedPortions: database.StringFromFloat32(input.MinEstimatedPortions),
+		MinEstimatedPortions: nullable.StringFromFloat32(input.MinEstimatedPortions),
 		CreatedByUser:        input.CreatedByUser,
-		MaxEstimatedPortions: database.NullStringFromFloat32Pointer(input.MaxEstimatedPortions),
+		MaxEstimatedPortions: nullable.NullStringFromFloat32Pointer(input.MaxEstimatedPortions),
 		EligibleForMealPlans: input.EligibleForMealPlans,
 	}); err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing meal creation query")
@@ -699,7 +733,7 @@ func (q *repository) createMealComponent(ctx context.Context, querier database.T
 		BelongsToMeal:     mealID,
 		RecipeID:          input.RecipeID,
 		MealComponentType: generated.ComponentType(input.ComponentType),
-		RecipeScale:       database.StringFromFloat32(input.RecipeScale),
+		RecipeScale:       nullable.StringFromFloat32(input.RecipeScale),
 	}); err != nil {
 		return observability.PrepareAndLogError(err, logger, span, "creating meal component")
 	}
@@ -807,18 +841,18 @@ func (q *repository) AddMealImage(ctx context.Context, mealID, uploadedMediaID, 
 // latter's row converts to generated.GetMealRow. The paginated reads cannot come through here:
 // each reaches components through a different join, so their rows differ in nullability and
 // share no type.
-func mealFromRow(result *generated.GetMealRow) *mealplanning.Meal {
+func mealFromRow(conversions *nullable.Conversions, result *generated.GetMealRow) *mealplanning.Meal {
 	return &mealplanning.Meal{
 		CreatedAt:            result.CreatedAt,
-		ArchivedAt:           database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:        database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:           nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:        nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		ID:                   result.ID,
 		Description:          result.Description,
 		CreatedByUser:        result.CreatedByUser,
 		Name:                 result.Name,
 		Components:           nil,
-		MinEstimatedPortions: database.Float32FromString(result.MinEstimatedPortions),
-		MaxEstimatedPortions: database.Float32PointerFromNullString(result.MaxEstimatedPortions),
+		MinEstimatedPortions: conversions.Value(nullable.Float32FromString(result.MinEstimatedPortions)),
+		MaxEstimatedPortions: conversions.Value(nullable.Float32PointerFromNullString(result.MaxEstimatedPortions)),
 		EligibleForMealPlans: result.EligibleForMealPlans,
 	}
 }

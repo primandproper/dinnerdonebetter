@@ -9,8 +9,8 @@ import (
 
 	queuemessages "github.com/primandproper/dinnerdonebetter/backend/internal/queues/messages"
 
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/retry"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/retry"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -65,7 +65,7 @@ func (a *AsyncDataChangeMessageHandler) handleEmailRequest(
 		return errRequiredDataIsNil
 	}
 
-	if err := a.emailer.SendEmail(ctx, &mail.OutboundEmailMessage); err != nil {
+	if _, err := a.emailer.SendEmail(ctx, &mail.OutboundEmailMessage); err != nil {
 		observability.AcknowledgeError(err, a.logger, span, "sending email")
 		a.emailsFailedCounter.Add(ctx, 1)
 		return fmt.Errorf("sending email: %w", err)

@@ -11,17 +11,17 @@ import (
 
 	paymentsbuild "github.com/primandproper/dinnerdonebetter/backend/internal/build/payments"
 
-	capitalismcfg "github.com/primandproper/primitives-go/v2/capitalism/config"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	"github.com/primandproper/primitives-go/v2/fake"
-	"github.com/primandproper/primitives-go/v2/healthcheck"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/routing"
-	"github.com/primandproper/primitives-go/v2/routing/backends/chi"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	"github.com/primandproper/primitives-go/v2/version"
+	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	"github.com/primandproper/primitives-go/v3/fake"
+	"github.com/primandproper/primitives-go/v3/healthcheck"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/routing"
+	"github.com/primandproper/primitives-go/v3/routing/backends/chi"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	"github.com/primandproper/primitives-go/v3/version"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -203,7 +203,7 @@ func buildAPIRouter(t *testing.T, authService *stubAuthService, webhooks *stubWe
 
 	router, err := ProvideAPIRouter(
 		t.Context(),
-		routingcfg.Config{
+		&routingcfg.Config{
 			Provider: routingcfg.ProviderChi,
 			Chi:      &chi.Config{ServiceName: t.Name(), SilenceRouteLogging: true},
 		},

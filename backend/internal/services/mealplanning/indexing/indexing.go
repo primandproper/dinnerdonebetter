@@ -13,7 +13,7 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/searchindex"
 
-	syncsource "github.com/primandproper/platform-go/v15/searchsync/source"
+	syncsource "github.com/primandproper/platform-go/v16/searchsync/source"
 )
 
 type (

@@ -3,8 +3,8 @@ package integration
 import (
 	"testing"
 
-	identity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
+	identity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

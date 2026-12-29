@@ -9,10 +9,10 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/types"
 	mealplanningconverters "github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/grpc/converters"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	errorsgrpc "github.com/primandproper/primitives-go/v2/errors/grpc"
-	filteringgrpc "github.com/primandproper/primitives-go/v2/filtering/grpc"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	errorsgrpc "github.com/primandproper/primitives-go/v3/errors/grpc"
+	filteringgrpc "github.com/primandproper/primitives-go/v3/filtering/grpc"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"google.golang.org/grpc/codes"
 )

@@ -1,13 +1,13 @@
 package authentication
 
 import (
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	platformauth "github.com/primandproper/primitives-go/v2/authentication"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	platformauth "github.com/primandproper/primitives-go/v3/authentication"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
-// Re-exports of types that now live in github.com/primandproper/primitives-go/v2/authentication.
+// Re-exports of types that now live in github.com/primandproper/primitives-go/v3/authentication.
 // These aliases let existing consumers keep using the `authentication` package while the
 // interface and argon2 provider definitions live in the shared platform module.
 type (
@@ -36,7 +36,14 @@ var (
 	// since been issued a newer pair of tokens. The session is fine; this particular
 	// refresh token has been spent, and replaying it must not mint a third pair.
 	ErrSessionSuperseded = platformerrors.New("session has been issued newer tokens")
-
-	// NewArgon2Authenticator returns an argon2 powered Authenticator.
-	NewArgon2Authenticator = argon2.NewArgon2Authenticator
 )
+
+// NewArgon2Authenticator returns an argon2 powered Authenticator at platform's default cost.
+func NewArgon2Authenticator(opts ...argon2.Option) (Authenticator, error) {
+	authenticator, err := argon2.NewAuthenticator(&argon2.Config{}, opts...)
+	if err != nil {
+		return nil, platformerrors.Wrap(err, "building the argon2 authenticator")
+	}
+
+	return authenticator, nil
+}

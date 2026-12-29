@@ -13,48 +13,49 @@ import (
 	paymentscfg "github.com/primandproper/dinnerdonebetter/backend/internal/services/payments/config"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/testutils"
 
-	oauth2database "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore"
-	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	webauthncfg "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/config"
-	platformdataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
-	"github.com/primandproper/platform-go/v15/service"
-	analyticscfg "github.com/primandproper/primitives-go/v2/analytics/config"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	platformwebauthn "github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	cachecfg "github.com/primandproper/primitives-go/v2/cache/config"
-	cacheredis "github.com/primandproper/primitives-go/v2/cache/redis"
-	capitalismcfg "github.com/primandproper/primitives-go/v2/capitalism/config"
-	circuitbreakingcfg "github.com/primandproper/primitives-go/v2/circuitbreaking/config"
-	encryptioncfg "github.com/primandproper/primitives-go/v2/cryptography/encryption/config"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	distributedlockcfg "github.com/primandproper/primitives-go/v2/distributedlock/config"
-	pglock "github.com/primandproper/primitives-go/v2/distributedlock/postgres"
-	emailcfg "github.com/primandproper/primitives-go/v2/email/config"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	featureflagscfg "github.com/primandproper/primitives-go/v2/featureflags/config"
-	idempotencycfg "github.com/primandproper/primitives-go/v2/idempotency/config"
-	msgconfig "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	"github.com/primandproper/primitives-go/v2/messagequeue/redis"
-	notificationscfg "github.com/primandproper/primitives-go/v2/notifications/mobile/config"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	logotelgrpc "github.com/primandproper/primitives-go/v2/observability/logging/otelgrpc"
-	metricscfg "github.com/primandproper/primitives-go/v2/observability/metrics/config"
-	"github.com/primandproper/primitives-go/v2/observability/metrics/otelgrpc"
-	profilingcfg "github.com/primandproper/primitives-go/v2/observability/profiling/config"
-	"github.com/primandproper/primitives-go/v2/observability/profiling/pprof"
-	tracingcfg "github.com/primandproper/primitives-go/v2/observability/tracing/config"
-	"github.com/primandproper/primitives-go/v2/observability/tracing/oteltrace"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	ratelimitingcfg "github.com/primandproper/primitives-go/v2/ratelimiting/config"
-	"github.com/primandproper/primitives-go/v2/routing/backends/chi"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
-	"github.com/primandproper/primitives-go/v2/server/grpc"
-	"github.com/primandproper/primitives-go/v2/server/http"
-	uploadscfg "github.com/primandproper/primitives-go/v2/uploads/config"
-	"github.com/primandproper/primitives-go/v2/uploads/objectstorage"
+	oauth2database "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore"
+	oauth2servercfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	webauthncfg "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/config"
+	platformdataprivacycfg "github.com/primandproper/platform-go/v16/dataprivacy/config"
+	"github.com/primandproper/platform-go/v16/service"
+	analyticscfg "github.com/primandproper/primitives-go/v3/analytics/config"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	platformwebauthn "github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	cachecfg "github.com/primandproper/primitives-go/v3/cache/config"
+	cacheredis "github.com/primandproper/primitives-go/v3/cache/redis"
+	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
+	circuitbreakingcfg "github.com/primandproper/primitives-go/v3/circuitbreaking/config"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
+	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	distributedlockcfg "github.com/primandproper/primitives-go/v3/distributedlock/config"
+	pglock "github.com/primandproper/primitives-go/v3/distributedlock/postgres"
+	emailcfg "github.com/primandproper/primitives-go/v3/email/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	featureflagscfg "github.com/primandproper/primitives-go/v3/featureflags/config"
+	idempotencycfg "github.com/primandproper/primitives-go/v3/idempotency/config"
+	msgconfig "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/messagequeue/redis"
+	notificationscfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	logotelgrpc "github.com/primandproper/primitives-go/v3/observability/logging/otelgrpc"
+	metricscfg "github.com/primandproper/primitives-go/v3/observability/metrics/config"
+	"github.com/primandproper/primitives-go/v3/observability/metrics/otelgrpc"
+	profilingcfg "github.com/primandproper/primitives-go/v3/observability/profiling/config"
+	"github.com/primandproper/primitives-go/v3/observability/profiling/pprof"
+	tracingcfg "github.com/primandproper/primitives-go/v3/observability/tracing/config"
+	"github.com/primandproper/primitives-go/v3/observability/tracing/oteltrace"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	ratelimitingcfg "github.com/primandproper/primitives-go/v3/ratelimiting/config"
+	"github.com/primandproper/primitives-go/v3/routing/backends/chi"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
+	"github.com/primandproper/primitives-go/v3/server/grpc"
+	"github.com/primandproper/primitives-go/v3/server/http"
+	uploadscfg "github.com/primandproper/primitives-go/v3/uploads/config"
+	"github.com/primandproper/primitives-go/v3/uploads/objectstorage"
 )
 
 const (
@@ -73,12 +74,12 @@ const (
 
 var (
 	localdevPostgresDBConnectionDetails = databasecfg.ConnectionDetails{
-		Username:   "dbuser",
-		Password:   "hunter2",
-		Database:   serviceName,
-		Host:       "pgdatabase",
-		Port:       5432,
-		DisableSSL: true,
+		Username: "dbuser",
+		Password: "hunter2",
+		Database: serviceName,
+		Host:     "pgdatabase",
+		Port:     5432,
+		SSLMode:  databasecfg.SSLModeDisable,
 	}
 )
 
@@ -98,7 +99,7 @@ func localObservabilityConfig() observability.Config {
 			OtelSlog: &logotelgrpc.Config{
 				CollectorEndpoint: otelCollectorAddress,
 				Insecure:          true,
-				Timeout:           time.Second * 3,
+				Timeout:           platformconfig.Duration(time.Second * 3),
 			},
 		},
 		Metrics: metricscfg.Config{
@@ -106,7 +107,7 @@ func localObservabilityConfig() observability.Config {
 			Otel: &otelgrpc.Config{
 				Insecure:           true,
 				CollectorEndpoint:  otelCollectorAddress,
-				CollectionInterval: time.Second,
+				CollectionInterval: platformconfig.Duration(time.Second),
 			},
 			Provider: metricscfg.ProviderOtel,
 			Enabled:  true,
@@ -114,7 +115,7 @@ func localObservabilityConfig() observability.Config {
 		Tracing: tracingcfg.Config{
 			Provider:                  tracingcfg.ProviderOtel,
 			ServiceName:               otelServiceName,
-			SpanCollectionProbability: 1,
+			SpanCollectionProbability: pointer.To(float64(1)),
 			Otel: &oteltrace.Config{
 				Insecure:          true,
 				CollectorEndpoint: otelCollectorAddress,
@@ -193,20 +194,19 @@ func BuildLocalDevConfig() *config.APIServiceConfig {
 			},
 			Database: &databasecfg.Config{
 				Provider:        databasecfg.ProviderPostgres,
-				Debug:           true,
 				RunMigrations:   true,
 				LogQueries:      true,
 				MaxPingAttempts: maxAttempts,
-				PingWaitPeriod:  time.Second,
-				MaxIdleConns:    5,
-				MaxOpenConns:    7,
-				ConnMaxLifetime: 30 * time.Minute,
+				PingWaitPeriod:  platformconfig.Duration(time.Second),
+				MaxIdleConns:    pointer.To[uint16](5),
+				MaxOpenConns:    pointer.To[uint16](7),
+				ConnMaxLifetime: pointer.To(platformconfig.Duration(30 * time.Minute)),
 				ReadConnection:  localdevPostgresDBConnectionDetails,
 				WriteConnection: localdevPostgresDBConnectionDetails,
 			},
 			HTTPServer: &http.Config{
 				Port:            defaultHTTPPort,
-				StartupDeadline: time.Minute,
+				StartupDeadline: platformconfig.Duration(time.Minute),
 				AppleAppSiteAssociation: &http.AppleAppSiteAssociationConfig{
 					TeamID:   appleTeamID,
 					BundleID: appleBundleID,
@@ -234,10 +234,10 @@ func BuildLocalDevConfig() *config.APIServiceConfig {
 				},
 				Lock: distributedlockcfg.Config{
 					Provider: distributedlockcfg.PostgresProvider,
-					Postgres: &pglock.Config{ConnWaitTimeout: 5 * time.Second},
+					Postgres: &pglock.Config{ConnWaitTimeout: platformconfig.Duration(5 * time.Second)},
 				},
-				TTL:         24 * time.Hour,
-				InFlightTTL: 2 * time.Minute,
+				TTL:         platformconfig.Duration(24 * time.Hour),
+				InFlightTTL: platformconfig.Duration(2 * time.Minute),
 			},
 		},
 		Queues: queuescfg.Config{
@@ -291,7 +291,7 @@ func BuildLocalDevConfig() *config.APIServiceConfig {
 					// fallback named — nothing has ever served either app there, so a local
 					// passkey ceremony would have failed verification on arrival.
 					RPOrigins:       branding.LocalDevWebAppOrigins(),
-					CeremonyTimeout: passkeyCeremonyTimeout,
+					CeremonyTimeout: platformconfig.Duration(passkeyCeremonyTimeout),
 				},
 			},
 		},
@@ -327,21 +327,23 @@ func BuildLocalDevConfig() *config.APIServiceConfig {
 					// Explicitly none, because the db-cleaner job sweeps for the fleet. v14
 					// made this a *time.Duration, so an explicit zero now means "no sweeper"
 					// instead of being rewritten to the ten-minute default — platform-go#456.
-					SweepInterval: pointer.To(time.Duration(0)),
+					SweepInterval: pointer.To(platformconfig.Duration(time.Duration(0))),
 				},
 				Debug: true,
 				RateLimiting: ratelimitingcfg.Config{
+					Name:           authRateLimiterName,
 					Provider:       ratelimitingcfg.ProviderMemory,
 					RequestsPerSec: 10,
 					BurstSize:      50,
 				},
 				Tokens: authcfg.TokensConfig{
 					Config: tokenscfg.Config{
-						Provider:                tokenscfg.ProviderPASETO,
-						Issuer:                  serviceName,
-						Audience:                "https://api.dinnerdonebetter.dev",
-						Base64EncodedSigningKey: base64.URLEncoding.EncodeToString([]byte(testutils.Example32ByteKey)),
+						Provider:     tokenscfg.ProviderPASETO,
+						Issuer:       serviceName,
+						Audience:     "https://api.dinnerdonebetter.dev",
+						CurrentKeyID: tokenKeyID,
 					},
+					SigningKey: platformconfig.Secret(base64.URLEncoding.EncodeToString([]byte(testutils.Example32ByteKey))),
 				},
 			},
 			DataPrivacy: dataprivacycfg.Config{

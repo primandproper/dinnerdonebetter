@@ -3,7 +3,7 @@ package searchindex
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning"
 
-	textsearch "github.com/primandproper/primitives-go/v2/search/text"
+	textsearch "github.com/primandproper/primitives-go/v3/search/text"
 )
 
 // NamedID pairs an identifier with a human-readable name.

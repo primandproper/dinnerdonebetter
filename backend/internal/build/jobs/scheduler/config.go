@@ -4,8 +4,8 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 	queuescfg "github.com/primandproper/dinnerdonebetter/backend/internal/queues/config"
 
-	notificationscfg "github.com/primandproper/primitives-go/v2/notifications/mobile/config"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
+	notificationscfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
 
 	"github.com/samber/do/v2"
 )

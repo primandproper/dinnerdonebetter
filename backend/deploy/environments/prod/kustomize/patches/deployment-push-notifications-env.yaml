@@ -37,8 +37,8 @@
 - op: add
   path: "/spec/template/spec/containers/0/env/-"
   value:
-    name: DINNER_DONE_BETTER_PUSH_NOTIFICATIONS_APNS_PRODUCTION
+    name: DINNER_DONE_BETTER_PUSH_NOTIFICATIONS_APNS_ENVIRONMENT
     valueFrom:
       secretKeyRef:
         name: api-service-config
-        key: PUSH_NOTIFICATIONS_APNS_PRODUCTION
+        key: PUSH_NOTIFICATIONS_APNS_ENVIRONMENT

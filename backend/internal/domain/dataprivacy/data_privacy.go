@@ -26,19 +26,19 @@ package dataprivacy
 import (
 	"context"
 
-	auditprivacy "github.com/primandproper/platform-go/v15/audit/privacy"
-	oauth2clientsprivacy "github.com/primandproper/platform-go/v15/authentication/oauth2clients/privacy"
-	passkeysprivacy "github.com/primandproper/platform-go/v15/authentication/passkeys/privacy"
-	passwordresetprivacy "github.com/primandproper/platform-go/v15/authentication/passwordreset/privacy"
-	signindevicesprivacy "github.com/primandproper/platform-go/v15/authentication/signin/devices/privacy"
-	billingprivacy "github.com/primandproper/platform-go/v15/billing/privacy"
-	commentsprivacy "github.com/primandproper/platform-go/v15/comments/privacy"
-	identityprivacy "github.com/primandproper/platform-go/v15/identity/privacy"
-	issuereportsprivacy "github.com/primandproper/platform-go/v15/issuereports/privacy"
-	mediaregistryprivacy "github.com/primandproper/platform-go/v15/mediaregistry/privacy"
-	notificationsprivacy "github.com/primandproper/platform-go/v15/notifications/privacy"
-	settingsprivacy "github.com/primandproper/platform-go/v15/settings/privacy"
-	waitlistsprivacy "github.com/primandproper/platform-go/v15/waitlists/privacy"
+	auditprivacy "github.com/primandproper/platform-go/v16/audit/privacy"
+	oauth2clientsprivacy "github.com/primandproper/platform-go/v16/authentication/oauth2clients/privacy"
+	passkeysprivacy "github.com/primandproper/platform-go/v16/authentication/passkeys/privacy"
+	passwordresetprivacy "github.com/primandproper/platform-go/v16/authentication/passwordreset/privacy"
+	signindevicesprivacy "github.com/primandproper/platform-go/v16/authentication/signin/devices/privacy"
+	billingprivacy "github.com/primandproper/platform-go/v16/billing/privacy"
+	commentsprivacy "github.com/primandproper/platform-go/v16/comments/privacy"
+	identityprivacy "github.com/primandproper/platform-go/v16/identity/privacy"
+	issuereportsprivacy "github.com/primandproper/platform-go/v16/issuereports/privacy"
+	mediaregistryprivacy "github.com/primandproper/platform-go/v16/mediaregistry/privacy"
+	notificationsprivacy "github.com/primandproper/platform-go/v16/notifications/privacy"
+	settingsprivacy "github.com/primandproper/platform-go/v16/settings/privacy"
+	waitlistsprivacy "github.com/primandproper/platform-go/v16/waitlists/privacy"
 )
 
 // Registration keys. These become section names in the export artifact and

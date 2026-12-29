@@ -4,8 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/numbers"
+	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/rounding"
+
+	"github.com/primandproper/primitives-go/v3/filtering"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -126,7 +127,7 @@ func (x *ValidMeasurementUnitConversion) ConvertFromToTo(value float32, precisio
 		p = precision[0]
 	}
 
-	return numbers.RoundToDecimalPlaces(result, p)
+	return rounding.ToDecimalPlaces(result, p)
 }
 
 // ConvertToToFrom converts a value from the "To" unit back to the "From" unit.
@@ -141,7 +142,7 @@ func (x *ValidMeasurementUnitConversion) ConvertToToFrom(value float32, precisio
 		p = precision[0]
 	}
 
-	return numbers.RoundToDecimalPlaces(result, p)
+	return rounding.ToDecimalPlaces(result, p)
 }
 
 var _ validation.ValidatableWithContext = (*ValidMeasurementUnitConversionCreationRequestInput)(nil)

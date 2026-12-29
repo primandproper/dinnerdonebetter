@@ -12,7 +12,7 @@
 package queuemessages
 
 import (
-	"github.com/primandproper/primitives-go/v2/email"
+	"github.com/primandproper/primitives-go/v3/email"
 )
 
 type (

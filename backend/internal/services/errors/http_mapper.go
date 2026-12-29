@@ -5,7 +5,7 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication/sessions"
 
-	httperrors "github.com/primandproper/primitives-go/v2/errors/http"
+	httperrors "github.com/primandproper/primitives-go/v3/errors/http"
 )
 
 func init() {

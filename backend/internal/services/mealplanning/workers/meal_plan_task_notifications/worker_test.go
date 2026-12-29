@@ -10,21 +10,21 @@ import (
 	mealplanningfakes "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/fakes"
 	mealplanningmock "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/mocks"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
-	platformnotifs "github.com/primandproper/platform-go/v15/notifications"
-	platformnotificationsmock "github.com/primandproper/platform-go/v15/notifications/mock"
-	"github.com/primandproper/platform-go/v15/notifications/push"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/fake"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	platformnotifications "github.com/primandproper/primitives-go/v2/notifications/mobile"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	identitymock "github.com/primandproper/platform-go/v16/identity/mock"
+	platformnotifs "github.com/primandproper/platform-go/v16/notifications"
+	platformnotificationsmock "github.com/primandproper/platform-go/v16/notifications/mock"
+	"github.com/primandproper/platform-go/v16/notifications/push"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/fake"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	platformnotifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -134,10 +134,10 @@ func readyWith(keys ...string) [][]Item {
 // stubSender stands in for APNs. The default accepts everything; a test that wants a refusal
 // swaps in its own.
 type stubSender struct {
-	send func(ctx context.Context, platform, token string, msg platformnotifications.PushMessage) error
+	send func(ctx context.Context, platform platformnotifications.Platform, token string, msg *platformnotifications.Message) error
 }
 
-func (s *stubSender) SendPush(ctx context.Context, platform, token string, msg platformnotifications.PushMessage) error {
+func (s *stubSender) SendPush(ctx context.Context, platform platformnotifications.Platform, token string, msg *platformnotifications.Message) error {
 	if s.send == nil {
 		return nil
 	}
@@ -310,7 +310,7 @@ func TestWorker_Work(t *testing.T) {
 		w.repo.GetMealPlanTaskIDsThatNeedNotificationFunc = func(context.Context) ([]string, error) { return nil, nil }
 		w.queue.ready = readyWith(taskID)
 		w.notifiable(t, taskID)
-		w.sender.send = func(context.Context, string, string, platformnotifications.PushMessage) error {
+		w.sender.send = func(context.Context, platformnotifications.Platform, string, *platformnotifications.Message) error {
 			return errors.New("APNs is having a moment")
 		}
 

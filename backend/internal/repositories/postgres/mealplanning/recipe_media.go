@@ -8,10 +8,11 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -64,7 +65,7 @@ func (q *repository) getRecipeMediaForRecipe(ctx context.Context, recipeID strin
 		return nil, err
 	}
 
-	results, err := q.generatedQuerier.GetRecipeMediaForRecipe(ctx, q.readDB, database.NullStringFromString(recipeID))
+	results, err := q.generatedQuerier.GetRecipeMediaForRecipe(ctx, q.readDB, nullable.NullStringFromString(recipeID))
 	if err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe media list retrieval query")
 	}
@@ -91,8 +92,8 @@ func (q *repository) getRecipeMediaForRecipeStep(ctx context.Context, recipeID, 
 	}
 
 	results, err := q.generatedQuerier.GetRecipeMediaForRecipeStep(ctx, q.readDB, &generated.GetRecipeMediaForRecipeStepParams{
-		RecipeID:     database.NullStringFromString(recipeID),
-		RecipeStepID: database.NullStringFromString(recipeStepID),
+		RecipeID:     nullable.NullStringFromString(recipeID),
+		RecipeStepID: nullable.NullStringFromString(recipeStepID),
 	})
 	if err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe media list retrieval query")
@@ -126,8 +127,8 @@ func (q *repository) CreateRecipeMedia(ctx context.Context, input *types.RecipeM
 			MimeType:            input.MimeType,
 			InternalPath:        input.InternalPath,
 			ExternalPath:        input.ExternalPath,
-			BelongsToRecipe:     database.NullStringFromStringPointer(input.BelongsToRecipe),
-			BelongsToRecipeStep: database.NullStringFromStringPointer(input.BelongsToRecipeStep),
+			BelongsToRecipe:     nullable.NullStringFromStringPointer(input.BelongsToRecipe),
+			BelongsToRecipeStep: nullable.NullStringFromStringPointer(input.BelongsToRecipeStep),
 			Index:               int32(input.Index),
 		})
 	}); err != nil {
@@ -167,8 +168,8 @@ func (q *repository) UpdateRecipeMedia(ctx context.Context, updated *types.Recip
 	}, func(tx database.Tx) error {
 		_, writeErr := q.generatedQuerier.UpdateRecipeMedia(ctx, tx, &generated.UpdateRecipeMediaParams{
 			ID:                  updated.ID,
-			BelongsToRecipe:     database.NullStringFromStringPointer(updated.BelongsToRecipe),
-			BelongsToRecipeStep: database.NullStringFromStringPointer(updated.BelongsToRecipeStep),
+			BelongsToRecipe:     nullable.NullStringFromStringPointer(updated.BelongsToRecipe),
+			BelongsToRecipeStep: nullable.NullStringFromStringPointer(updated.BelongsToRecipeStep),
 			MimeType:            updated.MimeType,
 			InternalPath:        updated.InternalPath,
 			ExternalPath:        updated.ExternalPath,
@@ -217,11 +218,11 @@ func (q *repository) ArchiveRecipeMedia(ctx context.Context, recipeMediaID strin
 func recipeMediaFromRow(result *generated.GetRecipeMediaRow) *types.RecipeMedia {
 	return &types.RecipeMedia{
 		CreatedAt:           result.CreatedAt,
-		ArchivedAt:          database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:       database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:          nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:       nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		ID:                  result.ID,
-		BelongsToRecipe:     database.StringPointerFromNullString(result.BelongsToRecipe),
-		BelongsToRecipeStep: database.StringPointerFromNullString(result.BelongsToRecipeStep),
+		BelongsToRecipe:     nullable.StringPointerFromNullString(result.BelongsToRecipe),
+		BelongsToRecipeStep: nullable.StringPointerFromNullString(result.BelongsToRecipeStep),
 		MimeType:            result.MimeType,
 		InternalPath:        result.InternalPath,
 		ExternalPath:        result.ExternalPath,

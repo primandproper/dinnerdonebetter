@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/querygen"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/querygen"
 )
 
 // pgGen is the Postgres query generator. platform-go moved the fragment and

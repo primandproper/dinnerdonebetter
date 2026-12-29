@@ -5,10 +5,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/primitives-go/v2/email"
-	emailmock "github.com/primandproper/primitives-go/v2/email/mock"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/email"
+	emailmock "github.com/primandproper/primitives-go/v3/email/mock"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -74,7 +74,9 @@ func TestJob_Do(T *testing.T) {
 		ctx := t.Context()
 
 		emailer := &emailmock.EmailerMock{
-			SendEmailFunc: func(_ context.Context, _ *email.OutboundEmailMessage) error { return nil },
+			SendEmailFunc: func(_ context.Context, _ *email.OutboundEmailMessage) (*email.Receipt, error) {
+				return &email.Receipt{}, nil
+			},
 		}
 
 		job, err := NewJob(
@@ -100,7 +102,9 @@ func TestJob_Do(T *testing.T) {
 		expectedErr := errors.New("email send failure")
 
 		emailer := &emailmock.EmailerMock{
-			SendEmailFunc: func(_ context.Context, _ *email.OutboundEmailMessage) error { return expectedErr },
+			SendEmailFunc: func(_ context.Context, _ *email.OutboundEmailMessage) (*email.Receipt, error) {
+				return nil, expectedErr
+			},
 		}
 
 		job, err := NewJob(

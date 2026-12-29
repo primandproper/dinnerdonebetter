@@ -11,45 +11,45 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	auditmigrations "github.com/primandproper/platform-go/v15/audit/migrations"
-	oauth2clientsmigrations "github.com/primandproper/platform-go/v15/authentication/oauth2clients/migrations"
-	oauth2migrations "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/migrations"
-	passkeysmigrations "github.com/primandproper/platform-go/v15/authentication/passkeys/migrations"
-	passwordresetmigrations "github.com/primandproper/platform-go/v15/authentication/passwordreset/migrations"
-	signindevicesmigrations "github.com/primandproper/platform-go/v15/authentication/signin/devices/migrations"
-	refreshtokensmigrations "github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens/migrations"
-	webauthndatabase "github.com/primandproper/platform-go/v15/authentication/webauthnsessions"
-	webauthnmigrations "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/migrations"
-	billingmigrations "github.com/primandproper/platform-go/v15/billing/migrations"
-	commentsmigrations "github.com/primandproper/platform-go/v15/comments/migrations"
-	dataprivacymigrations "github.com/primandproper/platform-go/v15/dataprivacy/migrations"
-	identitymigrations "github.com/primandproper/platform-go/v15/identity/migrations"
-	issuereportsmigrations "github.com/primandproper/platform-go/v15/issuereports/migrations"
-	linksmigrations "github.com/primandproper/platform-go/v15/links/database/migrations"
-	uploadsregistrymigrations "github.com/primandproper/platform-go/v15/mediaregistry/migrations"
-	"github.com/primandproper/platform-go/v15/metering"
-	meteringmigrations "github.com/primandproper/platform-go/v15/metering/migrations"
-	notificationsmigrations "github.com/primandproper/platform-go/v15/notifications/migrations"
-	"github.com/primandproper/platform-go/v15/operations"
-	operationsmigrations "github.com/primandproper/platform-go/v15/operations/migrations"
-	"github.com/primandproper/platform-go/v15/outbox"
-	outboxmigrations "github.com/primandproper/platform-go/v15/outbox/migrations"
-	authzdatabase "github.com/primandproper/platform-go/v15/rbac"
-	authzmigrations "github.com/primandproper/platform-go/v15/rbac/migrations"
-	"github.com/primandproper/platform-go/v15/saga"
-	sagamigrations "github.com/primandproper/platform-go/v15/saga/migrations"
-	settingsmigrations "github.com/primandproper/platform-go/v15/settings/migrations"
-	waitlistsmigrations "github.com/primandproper/platform-go/v15/waitlists/migrations"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	webhooksmigrations "github.com/primandproper/platform-go/v15/webhooks/migrations"
-	"github.com/primandproper/platform-go/v15/workqueue"
-	workqueuemigrations "github.com/primandproper/platform-go/v15/workqueue/migrations"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/ddl"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/database/migrate"
-	"github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
+	auditmigrations "github.com/primandproper/platform-go/v16/audit/migrations"
+	oauth2clientsmigrations "github.com/primandproper/platform-go/v16/authentication/oauth2clients/migrations"
+	oauth2migrations "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/migrations"
+	passkeysmigrations "github.com/primandproper/platform-go/v16/authentication/passkeys/migrations"
+	passwordresetmigrations "github.com/primandproper/platform-go/v16/authentication/passwordreset/migrations"
+	signindevicesmigrations "github.com/primandproper/platform-go/v16/authentication/signin/devices/migrations"
+	refreshtokensmigrations "github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens/migrations"
+	webauthndatabase "github.com/primandproper/platform-go/v16/authentication/webauthnsessions"
+	webauthnmigrations "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/migrations"
+	billingmigrations "github.com/primandproper/platform-go/v16/billing/migrations"
+	commentsmigrations "github.com/primandproper/platform-go/v16/comments/migrations"
+	dataprivacymigrations "github.com/primandproper/platform-go/v16/dataprivacy/migrations"
+	identitymigrations "github.com/primandproper/platform-go/v16/identity/migrations"
+	issuereportsmigrations "github.com/primandproper/platform-go/v16/issuereports/migrations"
+	linksmigrations "github.com/primandproper/platform-go/v16/links/database/migrations"
+	uploadsregistrymigrations "github.com/primandproper/platform-go/v16/mediaregistry/migrations"
+	"github.com/primandproper/platform-go/v16/metering"
+	meteringmigrations "github.com/primandproper/platform-go/v16/metering/migrations"
+	notificationsmigrations "github.com/primandproper/platform-go/v16/notifications/migrations"
+	"github.com/primandproper/platform-go/v16/operations"
+	operationsmigrations "github.com/primandproper/platform-go/v16/operations/migrations"
+	"github.com/primandproper/platform-go/v16/outbox"
+	outboxmigrations "github.com/primandproper/platform-go/v16/outbox/migrations"
+	authzdatabase "github.com/primandproper/platform-go/v16/rbac"
+	authzmigrations "github.com/primandproper/platform-go/v16/rbac/migrations"
+	"github.com/primandproper/platform-go/v16/saga"
+	sagamigrations "github.com/primandproper/platform-go/v16/saga/migrations"
+	settingsmigrations "github.com/primandproper/platform-go/v16/settings/migrations"
+	waitlistsmigrations "github.com/primandproper/platform-go/v16/waitlists/migrations"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	webhooksmigrations "github.com/primandproper/platform-go/v16/webhooks/migrations"
+	"github.com/primandproper/platform-go/v16/workqueue"
+	workqueuemigrations "github.com/primandproper/platform-go/v16/workqueue/migrations"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/ddl"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/database/migrate"
+	"github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
 )
 
 var (
@@ -188,16 +188,16 @@ func NewMigrator(logger logging.Logger) (*Migrator, error) {
 		return nil, err
 	}
 
-	// And the authorization server's four tables — registered clients, authorization codes,
-	// access tokens, and refresh tokens. They are created together because the store that
-	// reads them is one interface, and a deployment holding three of the four has a server
-	// that fails at whichever step the missing one serves.
+	// And the authorization server's five tables — registered clients, authorization codes,
+	// access tokens, refresh tokens, and revoked token families. They are created together
+	// because the store that reads them is one interface, and a deployment missing one has a
+	// server that fails at whichever step that one serves.
 	oauth2DDL, err := oauth2migrations.SQL(dialect.Postgres, branding.TablePrefix)
 	if err != nil {
 		return nil, errors.Wrap(err, "rendering oauth2 server migration")
 	}
 
-	// The registry, under the same namespace as the four protocol tables above, so one
+	// The registry, under the same namespace as the five protocol tables above, so one
 	// application's oauth2 tables sort together in a database that may hold another's.
 	oauth2ClientsDDL, err := renderOAuth2ClientsDDL()
 	if err != nil {

@@ -3,12 +3,12 @@ package oauth2clientsstore
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformoauth2clients "github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformoauth2clients "github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"github.com/samber/do/v2"
 )

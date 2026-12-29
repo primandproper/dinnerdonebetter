@@ -9,10 +9,10 @@ import (
 	mealplanningmock "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/mocks"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/searchindex"
 
-	"github.com/primandproper/primitives-go/v2/fake"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	textsearch "github.com/primandproper/primitives-go/v2/search/text"
-	mocksearch "github.com/primandproper/primitives-go/v2/search/text/mock"
+	"github.com/primandproper/primitives-go/v3/fake"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	textsearch "github.com/primandproper/primitives-go/v3/search/text"
+	mocksearch "github.com/primandproper/primitives-go/v3/search/text/mock"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

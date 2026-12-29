@@ -1,9 +1,9 @@
 package oauth2clientsstore
 
 import (
-	platformoauth2clients "github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
+	platformoauth2clients "github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )
 
 // ProvideHooks builds what the registry Service records each write with: platform's own

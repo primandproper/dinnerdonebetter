@@ -5,20 +5,20 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	platformdevices "github.com/primandproper/platform-go/v15/authentication/signin/devices"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/notifications/mail"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens"
-	"github.com/primandproper/primitives-go/v2/authentication/totp"
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	platformdevices "github.com/primandproper/platform-go/v16/authentication/signin/devices"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/notifications/mail"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/authentication/totp"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"github.com/samber/do/v2"
 )
@@ -29,7 +29,7 @@ func RegisterAuth(i do.Injector) {
 		return NewArgon2Authenticator(
 			argon2.WithLogger(do.MustInvoke[logging.Logger](i)),
 			argon2.WithTracerProvider(do.MustInvoke[tracing.Provider](i)),
-		), nil
+		)
 	})
 
 	do.Provide[Hasher](i, func(i do.Injector) (Hasher, error) {
@@ -83,7 +83,7 @@ func RegisterAuth(i do.Injector) {
 			do.MustInvoke[database.Client](i),
 			do.MustInvoke[platformidentity.Store](i),
 			do.MustInvoke[Authenticator](i),
-			do.MustInvoke[tokens.Issuer](i),
+			do.MustInvoke[tokens.IssuerVerifier](i),
 			// The role a registrant owns their account with. RegistrationPolicy names it too;
 			// the service requires a default of its own whatever a policy does.
 			[]string{authorization.AccountAdminRoleName},

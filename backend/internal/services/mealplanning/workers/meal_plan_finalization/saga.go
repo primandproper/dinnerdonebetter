@@ -9,11 +9,11 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/recipeanalysis"
 
-	"github.com/primandproper/platform-go/v15/saga"
-	"github.com/primandproper/primitives-go/v2/clock"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/retry"
+	"github.com/primandproper/platform-go/v16/saga"
+	"github.com/primandproper/primitives-go/v3/clock"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/retry"
 )
 
 // errNotFinalizable indicates a plan the finalize step could not finalize.

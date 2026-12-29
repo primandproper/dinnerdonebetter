@@ -30,12 +30,12 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/dataprivacy"
 
-	"github.com/primandproper/platform-go/v15/billing"
-	billingprivacy "github.com/primandproper/platform-go/v15/billing/privacy"
-	platformdataprivacy "github.com/primandproper/platform-go/v15/dataprivacy"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/platform-go/v16/billing"
+	billingprivacy "github.com/primandproper/platform-go/v16/billing/privacy"
+	platformdataprivacy "github.com/primandproper/platform-go/v16/dataprivacy"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // NewCollector builds the payments collector: every subscription, purchase and

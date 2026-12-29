@@ -11,34 +11,34 @@ import (
 	appentitlements "github.com/primandproper/dinnerdonebetter/backend/internal/entitlements"
 	dataprivacycfg "github.com/primandproper/dinnerdonebetter/backend/internal/services/dataprivacy/config"
 
-	"github.com/primandproper/platform-go/v15/audit"
-	auditcfg "github.com/primandproper/platform-go/v15/audit/config"
-	oauth2database "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore"
-	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	"github.com/primandproper/platform-go/v15/entitlements"
-	entitlementscfg "github.com/primandproper/platform-go/v15/entitlements/config"
-	"github.com/primandproper/platform-go/v15/links"
-	linkscfg "github.com/primandproper/platform-go/v15/links/config"
-	"github.com/primandproper/platform-go/v15/metering"
-	meteringcfg "github.com/primandproper/platform-go/v15/metering/config"
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/retention"
-	retentioncfg "github.com/primandproper/platform-go/v15/retention/config"
-	"github.com/primandproper/platform-go/v15/saga"
-	sagacfg "github.com/primandproper/platform-go/v15/saga/config"
-	"github.com/primandproper/platform-go/v15/service"
-	waitlistsgrpc "github.com/primandproper/platform-go/v15/waitlists/grpc"
-	platformconfig "github.com/primandproper/primitives-go/v2/config"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	distributedlockcfg "github.com/primandproper/primitives-go/v2/distributedlock/config"
-	pglock "github.com/primandproper/primitives-go/v2/distributedlock/postgres"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	jobscfg "github.com/primandproper/primitives-go/v2/jobs/config"
-	"github.com/primandproper/primitives-go/v2/observability"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
+	"github.com/primandproper/platform-go/v16/audit"
+	auditcfg "github.com/primandproper/platform-go/v16/audit/config"
+	oauth2database "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore"
+	oauth2servercfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	"github.com/primandproper/platform-go/v16/entitlements"
+	entitlementscfg "github.com/primandproper/platform-go/v16/entitlements/config"
+	"github.com/primandproper/platform-go/v16/links"
+	linkscfg "github.com/primandproper/platform-go/v16/links/config"
+	"github.com/primandproper/platform-go/v16/metering"
+	meteringcfg "github.com/primandproper/platform-go/v16/metering/config"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/retention"
+	retentioncfg "github.com/primandproper/platform-go/v16/retention/config"
+	"github.com/primandproper/platform-go/v16/saga"
+	sagacfg "github.com/primandproper/platform-go/v16/saga/config"
+	"github.com/primandproper/platform-go/v16/service"
+	waitlistsgrpc "github.com/primandproper/platform-go/v16/waitlists/grpc"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	distributedlockcfg "github.com/primandproper/primitives-go/v3/distributedlock/config"
+	pglock "github.com/primandproper/primitives-go/v3/distributedlock/postgres"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
+	"github.com/primandproper/primitives-go/v3/observability"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
 
 	"github.com/hashicorp/go-multierror"
 )
@@ -67,8 +67,8 @@ func defaultJobsSchedulerConfig() jobscfg.SchedulerConfig {
 			// expression, and a zone that arrives by omission is a zone nobody chose.
 			// A job that wants a calendar says so with its own CRON_TZ= prefix.
 			Timezone:        "UTC",
-			DefaultLeaseTTL: 2 * time.Minute,
-			DefaultTimeout:  time.Minute,
+			DefaultLeaseTTL: platformconfig.Duration(2 * time.Minute),
+			DefaultTimeout:  platformconfig.Duration(time.Minute),
 		},
 		Lock: defaultSchedulerLockConfig(),
 	}
@@ -83,7 +83,7 @@ func defaultSchedulerLockConfig() distributedlockcfg.Config {
 	return distributedlockcfg.Config{
 		Provider: distributedlockcfg.PostgresProvider,
 		Postgres: &pglock.Config{
-			ConnWaitTimeout: 5 * time.Second,
+			ConnWaitTimeout: platformconfig.Duration(5 * time.Second),
 		},
 	}
 }
@@ -117,22 +117,22 @@ func defaultScheduledJobsConfig() ScheduledJobsConfig {
 			// this job do anything. A sweep publishes index requests for rows that need
 			// indexing, so an extra one is redundant rather than harmful.
 			RunOnStart: true,
-			Timeout:    5 * time.Minute,
-			LeaseTTL:   10 * time.Minute,
+			Timeout:    platformconfig.Duration(5 * time.Minute),
+			LeaseTTL:   platformconfig.Duration(10 * time.Minute),
 		},
 		QueueTest: jobscfg.JobConfig{
-			Interval: 15 * time.Minute,
-			Timeout:  time.Minute,
-			LeaseTTL: 2 * time.Minute,
+			Interval: platformconfig.Duration(15 * time.Minute),
+			Timeout:  platformconfig.Duration(time.Minute),
+			LeaseTTL: platformconfig.Duration(15 * time.Minute),
 		},
 		DataPrivacySweep: jobscfg.JobConfig{
 			// Hourly is far finer than the seven-day artifact TTL needs, and a sweep with
 			// nothing to do costs three indexed queries against partial indexes. It is also
 			// the cadence the overdue gauge is sampled at, which is the reason not to make it
 			// coarser: a deadline nobody is looking at is the same as no deadline.
-			Interval:   time.Hour,
-			Timeout:    5 * time.Minute,
-			LeaseTTL:   10 * time.Minute,
+			Interval:   platformconfig.Duration(time.Hour),
+			Timeout:    platformconfig.Duration(5 * time.Minute),
+			LeaseTTL:   platformconfig.Duration(time.Hour),
 			RunOnStart: true,
 		},
 		AuditRetentionSweeper: jobscfg.JobConfig{
@@ -144,8 +144,8 @@ func defaultScheduledJobsConfig() ScheduledJobsConfig {
 			// be a deletion, and a deletion from the audit log is not a thing to do a few
 			// seconds into a deploy on the strength of a config file nobody has read yet.
 			Schedule: "17 7 * * *",
-			Timeout:  10 * time.Minute,
-			LeaseTTL: 20 * time.Minute,
+			Timeout:  platformconfig.Duration(10 * time.Minute),
+			LeaseTTL: platformconfig.Duration(20 * time.Minute),
 		},
 		// Every five minutes, which is the cadence the metering package recommends and the
 		// one its lease and timeout defaults are sized for. A pass claims a bounded batch,
@@ -158,9 +158,9 @@ func defaultScheduledJobsConfig() ScheduledJobsConfig {
 		// concurrently is the one duplicate charge an idempotency key cannot undo, because
 		// the two posts carry different sequence numbers.
 		MeteringFlusher: jobscfg.JobConfig{
-			Interval: 5 * time.Minute,
-			Timeout:  2 * time.Minute,
-			LeaseTTL: 10 * time.Minute,
+			Interval: platformconfig.Duration(5 * time.Minute),
+			Timeout:  platformconfig.Duration(2 * time.Minute),
+			LeaseTTL: platformconfig.Duration(10 * time.Minute),
 		},
 		// Domain: mealplanning
 		MealPlanning: defaultMealPlanningScheduledJobsConfig(),
@@ -187,7 +187,7 @@ func defaultAuditSweeperConfig() auditcfg.Config {
 		Dialect:     dialect.Postgres,
 		TablePrefix: branding.TablePrefix,
 		Retention: audit.RetentionConfig{
-			Retention:     2 * 365 * 24 * time.Hour,
+			Retention:     platformconfig.Duration(2 * 365 * 24 * time.Hour),
 			BatchSize:     audit.DefaultRetentionBatchSize,
 			ScopePageSize: audit.DefaultScopePageSize,
 		},
@@ -258,7 +258,7 @@ func DefaultMeteringConfig() meteringcfg.Config {
 		},
 		Enforcer: metering.EnforcerConfig{
 			CachePrefix: metering.DefaultCachePrefix,
-			Staleness:   metering.DefaultStaleness,
+			Staleness:   platformconfig.Duration(metering.DefaultStaleness),
 			// Nothing is enforced yet, so this decides nothing today. Fail closed is
 			// the value to have inherited when that changes: a quota that guards spend
 			// and fails open during an outage bills us rather than the customer.
@@ -267,18 +267,17 @@ func DefaultMeteringConfig() meteringcfg.Config {
 		Flusher: metering.FlusherConfig{
 			Backoff: retrycfg.Config{
 				MaxAttempts:  metering.DefaultMaxFlushAttempts,
-				InitialDelay: time.Second,
-				MaxDelay:     5 * time.Minute,
+				InitialDelay: platformconfig.Duration(time.Second),
+				MaxDelay:     platformconfig.Duration(5 * time.Minute),
 				Multiplier:   2,
-				UseJitter:    true,
 			},
-			LeaseDuration: metering.DefaultFlushLeaseDuration,
-			FlushTimeout:  metering.DefaultFlushTimeout,
+			LeaseDuration: platformconfig.Duration(metering.DefaultFlushLeaseDuration),
+			FlushTimeout:  platformconfig.Duration(metering.DefaultFlushTimeout),
 			// Ninety days of the event ledger, which is what makes ingest idempotent
 			// for as long as anything could plausibly re-present a key: a dead-letter
 			// redelivery, a batch replayed by hand after a bad deploy. It is also the
 			// only record of what a total is made of when somebody disputes it.
-			EventRetention: metering.DefaultEventRetention,
+			EventRetention: platformconfig.Duration(metering.DefaultEventRetention),
 			BatchSize:      metering.DefaultFlushBatchSize,
 			Concurrency:    metering.DefaultFlushConcurrency,
 			MaxAttempts:    metering.DefaultMaxFlushAttempts,
@@ -314,7 +313,7 @@ func DefaultEntitlementsConfig() entitlementscfg.Config {
 	cfg := entitlementscfg.Config{
 		Checker: entitlements.CheckerConfig{
 			CachePrefix:  entitlements.DefaultCachePrefix,
-			CacheTTL:     entitlements.DefaultCacheTTL,
+			CacheTTL:     platformconfig.Duration(entitlements.DefaultCacheTTL),
 			FallbackPlan: appentitlements.FreePlan,
 		},
 		Plans: appentitlements.DefaultPlans(),
@@ -336,24 +335,23 @@ func defaultOutboxRelayConfig() outbox.RelayConfig {
 		ClaimMode:   outbox.ClaimSkipLocked,
 		Backoff: retrycfg.Config{
 			MaxAttempts:  8,
-			InitialDelay: time.Second,
-			MaxDelay:     time.Minute,
+			InitialDelay: platformconfig.Duration(time.Second),
+			MaxDelay:     platformconfig.Duration(time.Minute),
 			Multiplier:   2,
-			UseJitter:    true,
 		},
 		BatchSize:     100,
-		PollInterval:  time.Second,
-		LeaseDuration: 30 * time.Second,
+		PollInterval:  platformconfig.Duration(time.Second),
+		LeaseDuration: platformconfig.Duration(30 * time.Second),
 		// Published rows are marked rather than deleted, so a duplicate or a gap can be
 		// investigated after the fact. A week is long enough to answer "did that event
 		// actually go out" during an incident review.
-		Retention:     7 * 24 * time.Hour,
-		ReapInterval:  time.Hour,
+		Retention:     platformconfig.Duration(7 * 24 * time.Hour),
+		ReapInterval:  platformconfig.Duration(time.Hour),
 		ReapBatchSize: 1000,
 		// New in v10, and required: the floor between two wake-driven cycles. Without it a
 		// busy table can wake the relay faster than it can drain one, which spends the
 		// cycle budget on wakeups rather than on publishing.
-		MinWakeInterval: outbox.DefaultMinWakeInterval,
+		MinWakeInterval: platformconfig.Duration(outbox.DefaultMinWakeInterval),
 		// New in v14: how long a quarantined row is kept before it is reaped. A
 		// quarantined row is one the relay gave up on, so it is the one thing in this
 		// table nobody has seen — the platform's thirty days is long enough that an
@@ -364,7 +362,7 @@ func defaultOutboxRelayConfig() outbox.RelayConfig {
 		// fill it, so a process that omitted it would still run — but this struct is
 		// validated as written, before any constructor sees it, so a blank one fails the
 		// render rather than quietly becoming thirty days.
-		QuarantineRetention: outbox.DefaultQuarantineRetention,
+		QuarantineRetention: platformconfig.Duration(outbox.DefaultQuarantineRetention),
 	}
 }
 
@@ -397,29 +395,27 @@ func defaultSagaWorkerConfig() saga.WorkerConfig {
 		IdempotencyKeyPrefix: saga.DefaultIdempotencyKeyPrefix,
 		Backoff: retrycfg.Config{
 			MaxAttempts:  3,
-			InitialDelay: time.Second,
-			MaxDelay:     time.Minute,
+			InitialDelay: platformconfig.Duration(time.Second),
+			MaxDelay:     platformconfig.Duration(time.Minute),
 			Multiplier:   2,
-			UseJitter:    true,
 		},
 		// Deliberately more attempts than the forward budget. Giving up going forward costs a
 		// compensation; giving up on a compensation costs somebody's evening.
 		CompensationBackoff: retrycfg.Config{
 			MaxAttempts:  saga.DefaultCompensationAttempts,
-			InitialDelay: time.Second,
-			MaxDelay:     time.Minute,
+			InitialDelay: platformconfig.Duration(time.Second),
+			MaxDelay:     platformconfig.Duration(time.Minute),
 			Multiplier:   2,
-			UseJitter:    true,
 		},
-		PollInterval: time.Second,
+		PollInterval: platformconfig.Duration(time.Second),
 		// New in v14: how often the worker samples the stuck level onto its gauge. Its own
 		// knob rather than a multiple of PollInterval because the two reads cost different
 		// things — a poll claims, and this one counts.
-		StatsInterval:  saga.DefaultStatsInterval,
-		StepTimeout:    2 * time.Minute,
-		AdvanceTimeout: 5 * time.Minute,
-		LeaseDuration:  10 * time.Minute,
-		LockTTL:        10 * time.Minute,
+		StatsInterval:  platformconfig.Duration(saga.DefaultStatsInterval),
+		StepTimeout:    platformconfig.Duration(2 * time.Minute),
+		AdvanceTimeout: platformconfig.Duration(5 * time.Minute),
+		LeaseDuration:  platformconfig.Duration(10 * time.Minute),
+		LockTTL:        platformconfig.Duration(10 * time.Minute),
 		BatchSize:      saga.DefaultBatchSize,
 		Concurrency:    saga.DefaultConcurrency,
 	}
@@ -440,13 +436,12 @@ func defaultWorkerPoolsConfig() WorkerPoolsConfig {
 	standard := func() jobs.PoolConfig {
 		return jobs.PoolConfig{
 			Concurrency:    8,
-			HandlerTimeout: 30 * time.Second,
+			HandlerTimeout: platformconfig.Duration(30 * time.Second),
 			Retry: retrycfg.Config{
 				MaxAttempts:  3,
-				InitialDelay: 100 * time.Millisecond,
-				MaxDelay:     5 * time.Second,
+				InitialDelay: platformconfig.Duration(100 * time.Millisecond),
+				MaxDelay:     platformconfig.Duration(5 * time.Second),
 				Multiplier:   2,
-				UseJitter:    true,
 			},
 		}
 	}
@@ -460,13 +455,13 @@ func defaultWorkerPoolsConfig() WorkerPoolsConfig {
 	// only touches our own infrastructure.
 	outboundEmails := standard()
 	outboundEmails.Retry.MaxAttempts = 4
-	outboundEmails.Retry.MaxDelay = 30 * time.Second
+	outboundEmails.Retry.MaxDelay = platformconfig.Duration(30 * time.Second)
 
 	// The mail platform's doors queue is the same third-party delivery, and is retried the same
 	// way.
 	queuedMail := standard()
 	queuedMail.Retry.MaxAttempts = 4
-	queuedMail.Retry.MaxDelay = 30 * time.Second
+	queuedMail.Retry.MaxDelay = platformconfig.Duration(30 * time.Second)
 
 	// There is no webhook pool here any more. Outbound delivery is not a queue topic: a
 	// dispatch row is claimed by the delivery worker, whose own concurrency, retry schedule,
@@ -576,7 +571,7 @@ func (s *EnvironmentConfigSet) Derive() *DerivedConfigs {
 	// releases its clients, and a request still in flight past that is one the load balancer
 	// stopped sending traffic to long before.
 	if s.RootConfig.Service.ShutdownTimeout == 0 {
-		s.RootConfig.Service.ShutdownTimeout = apiShutdownTimeout
+		s.RootConfig.Service.ShutdownTimeout = platformconfig.Duration(apiShutdownTimeout)
 	}
 	s.RootConfig.Service.Observability = observabilityFor(&s.RootConfig.Service.Observability, apiConfigObservabilityServiceName)
 	if s.RootConfig.Routing.Chi != nil {
@@ -638,7 +633,7 @@ func (s *EnvironmentConfigSet) Derive() *DerivedConfigs {
 			// Generous, because a job killed partway through has already done some of its
 			// work and will redo it on the next tick, and the budget is shared by every
 			// loop this process drains.
-			ShutdownTimeout: schedulerShutdownTimeout,
+			ShutdownTimeout: platformconfig.Duration(schedulerShutdownTimeout),
 			Observability:   observabilityFor(&root.Observability, schedulerConfigObservabilityServiceName),
 			Database:        databaseConfigForService(root.Database, s.ServiceDatabaseUsers, schedulerConfigObservabilityServiceName),
 			MessageQueue:    clone(root.MessageQueue),
@@ -811,7 +806,7 @@ func (s *EnvironmentConfigSet) Render(ctx context.Context, outputDir string) err
 	// The rendered files are checked in and read by everyone; platform's owner-only default
 	// is the wrong mode for them. It applies on creation only, so this is what a fresh
 	// checkout's first render gets.
-	renderOpts := []platformconfig.RenderOption{platformconfig.WithFileMode(0o644)}
+	renderOpts := []platformconfig.RenderOption{platformconfig.WithFileMode(0o644), platformconfig.WithSecretsRevealed()}
 
 	renderErr := multierror.Append(
 		nil,

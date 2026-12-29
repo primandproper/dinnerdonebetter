@@ -7,10 +7,10 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 
-	identity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	webhookspb "github.com/primandproper/platform-go/v15/webhooks/webhookspb"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	identity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
+	webhookspb "github.com/primandproper/platform-go/v16/webhooks/webhookspb"
+	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

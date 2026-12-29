@@ -14,18 +14,19 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/localdev"
 
-	platformoauth2clients "github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/authentication/argon2"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/secrets/kubernetes"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformoauth2clients "github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/primitives-go/v3/authentication/argon2"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/secrets/kubernetes"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/spf13/cobra"
 	"k8s.io/client-go/tools/clientcmd"
@@ -171,13 +172,18 @@ func runInit(db *dbFlags, adminUsername, adminPassword, adminEmail, apiServerURL
 	logger := loggingnoop.NewLogger()
 	tracerProvider := tracingnoop.NewTracerProvider()
 
+	sslMode := databasecfg.SSLModePrefer
+	if db.sslDisable {
+		sslMode = databasecfg.SSLModeDisable
+	}
+
 	connDetails := databasecfg.ConnectionDetails{
-		Host:       db.host,
-		Port:       db.port,
-		Username:   db.user,
-		Password:   db.password,
-		Database:   db.name,
-		DisableSSL: db.sslDisable,
+		Host:     db.host,
+		Port:     db.port,
+		Username: db.user,
+		Password: platformconfig.Secret(db.password),
+		Database: db.name,
+		SSLMode:  sslMode,
 	}
 
 	clientConfig := &bootstrapClientConfig{connDetails: connDetails}
@@ -220,7 +226,10 @@ func runInit(db *dbFlags, adminUsername, adminPassword, adminEmail, apiServerURL
 	// --- Admin user (idempotent) ---
 	user, err := identityStore.GetUserByUsername(ctx, client.Reader(), tenancy.Global(), adminUsername)
 	if err != nil {
-		hasher := authentication.NewArgon2Authenticator(argon2.WithLogger(logger), argon2.WithTracerProvider(tracerProvider))
+		hasher, hasherErr := authentication.NewArgon2Authenticator(argon2.WithLogger(logger), argon2.WithTracerProvider(tracerProvider))
+		if hasherErr != nil {
+			return hasherErr
+		}
 		hashedPassword, hashErr := hasher.HashPassword(ctx, adminPassword)
 		if hashErr != nil {
 			return fmt.Errorf("hashing password: %w", hashErr)
@@ -347,11 +356,7 @@ type bootstrapClientConfig struct {
 var _ database.ClientConfig = (*bootstrapClientConfig)(nil)
 
 func (b *bootstrapClientConfig) GetReadConnectionString() string {
-	s := b.connDetails.String()
-	if b.connDetails.DisableSSL {
-		s += " sslmode=disable"
-	}
-	return s
+	return b.connDetails.PostgresDSN()
 }
 
 func (b *bootstrapClientConfig) GetWriteConnectionString() string {
@@ -415,3 +420,5 @@ func fetchProdSecrets(ctx context.Context, kubeconfigPath string) (*prodSecrets,
 
 	return &s, nil
 }
+
+func (b *bootstrapClientConfig) GetLogQueries() bool { return false }

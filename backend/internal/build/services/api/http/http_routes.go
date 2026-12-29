@@ -7,16 +7,16 @@ import (
 	paymentsbuild "github.com/primandproper/dinnerdonebetter/backend/internal/build/payments"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/auth"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	capitalismcfg "github.com/primandproper/primitives-go/v2/capitalism/config"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	"github.com/primandproper/primitives-go/v2/healthcheck"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/routing"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	"github.com/primandproper/primitives-go/v2/version"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	"github.com/primandproper/primitives-go/v3/healthcheck"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/routing"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	"github.com/primandproper/primitives-go/v3/version"
 )
 
 // maxRequestBodyBytes bounds the request body of every route this router serves, the raw ones
@@ -32,7 +32,7 @@ const maxRequestBodyBytes = 1 << 20 // 1 MiB
 
 func ProvideAPIRouter(
 	ctx context.Context,
-	routingConfig routingcfg.Config,
+	routingConfig *routingcfg.Config,
 	logger logging.Logger,
 	tracerProvider tracing.Provider,
 	metricsProvider metrics.Provider,
@@ -44,7 +44,7 @@ func ProvideAPIRouter(
 ) (*routing.Router, error) {
 	encoder := encoding.NewServerEncoderDecoder(encoding.ContentTypeJSON, encoding.WithLogger(logger), encoding.WithTracerProvider(tracerProvider))
 
-	router, err := routingcfg.NewRouter(ctx, &routingConfig, encoder,
+	router, err := routingcfg.NewRouter(ctx, routingConfig, encoder,
 		routingcfg.WithLogger(logger),
 		routingcfg.WithTracerProvider(tracerProvider),
 		routingcfg.WithMetricsProvider(metricsProvider),

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
 
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"

@@ -6,10 +6,10 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication/sessions"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // SessionBuilder turns a resolved principal into the session context every authenticated

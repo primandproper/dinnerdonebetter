@@ -1,12 +1,12 @@
 package push
 
 import (
-	platformnotifications "github.com/primandproper/platform-go/v15/notifications"
-	"github.com/primandproper/platform-go/v15/notifications/push"
-	mobile "github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformnotifications "github.com/primandproper/platform-go/v16/notifications"
+	"github.com/primandproper/platform-go/v16/notifications/push"
+	mobile "github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"github.com/samber/do/v2"
 )

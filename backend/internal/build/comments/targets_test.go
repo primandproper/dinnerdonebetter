@@ -9,7 +9,7 @@ import (
 	mealplanningmgr "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/managers"
 	mockmanagers "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/managers/mock"
 
-	platformcomments "github.com/primandproper/platform-go/v15/comments"
+	platformcomments "github.com/primandproper/platform-go/v16/comments"
 
 	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/assert"

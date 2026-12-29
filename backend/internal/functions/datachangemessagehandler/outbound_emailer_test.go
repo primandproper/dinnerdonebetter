@@ -8,7 +8,7 @@ import (
 
 	queuemessages "github.com/primandproper/dinnerdonebetter/backend/internal/queues/messages"
 
-	"github.com/primandproper/primitives-go/v2/email"
+	"github.com/primandproper/primitives-go/v3/email"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -37,7 +37,9 @@ func TestAsyncDataChangeMessageHandler_OutboundEmailsEventHandler(t *testing.T) 
 		rawMsg, err := json.Marshal(emailMessage)
 		require.NoError(t, err)
 
-		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) error { return nil }
+		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) (*email.Receipt, error) {
+			return &email.Receipt{}, nil
+		}
 		analyticsEventReporter.EventOccurredFunc = func(_ context.Context, _ string, _ string, _ map[string]any) error { return nil }
 
 		err = handler.OutboundEmailsEventHandler("outbound_emails")(ctx, rawMsg)
@@ -78,7 +80,9 @@ func TestAsyncDataChangeMessageHandler_OutboundEmailsEventHandler(t *testing.T) 
 		require.NoError(t, err)
 
 		expectedError := errors.New("email sending error")
-		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) error { return expectedError }
+		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) (*email.Receipt, error) {
+			return nil, expectedError
+		}
 
 		err = handler.OutboundEmailsEventHandler("outbound_emails")(ctx, rawMsg)
 		require.Error(t, err)
@@ -105,7 +109,9 @@ func TestAsyncDataChangeMessageHandler_OutboundEmailsEventHandler(t *testing.T) 
 		rawMsg, err := json.Marshal(emailMessage)
 		require.NoError(t, err)
 
-		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) error { return nil }
+		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) (*email.Receipt, error) {
+			return &email.Receipt{}, nil
+		}
 		expectedError := errors.New("analytics error")
 		analyticsEventReporter.EventOccurredFunc = func(_ context.Context, _ string, _ string, _ map[string]any) error { return expectedError }
 
@@ -146,7 +152,9 @@ func TestAsyncDataChangeMessageHandler_handleEmailRequest(t *testing.T) {
 			UserID:      "test-user-id",
 		}
 
-		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) error { return nil }
+		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) (*email.Receipt, error) {
+			return &email.Receipt{}, nil
+		}
 		analyticsEventReporter.EventOccurredFunc = func(_ context.Context, _ string, _ string, _ map[string]any) error { return nil }
 
 		err := handler.handleEmailRequest(ctx, emailMessage)
@@ -171,7 +179,9 @@ func TestAsyncDataChangeMessageHandler_handleEmailRequest(t *testing.T) {
 		}
 
 		expectedError := errors.New("email sending error")
-		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) error { return expectedError }
+		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) (*email.Receipt, error) {
+			return nil, expectedError
+		}
 
 		err := handler.handleEmailRequest(ctx, emailMessage)
 		require.Error(t, err)
@@ -195,7 +205,9 @@ func TestAsyncDataChangeMessageHandler_handleEmailRequest(t *testing.T) {
 			UserID:      "test-user-id",
 		}
 
-		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) error { return nil }
+		emailer.SendEmailFunc = func(_ context.Context, _ *email.OutboundEmailMessage) (*email.Receipt, error) {
+			return &email.Receipt{}, nil
+		}
 		expectedError := errors.New("analytics error")
 		analyticsEventReporter.EventOccurredFunc = func(_ context.Context, _ string, _ string, _ map[string]any) error { return expectedError }
 

@@ -6,9 +6,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
-	auditcfg "github.com/primandproper/platform-go/v15/audit/config"
-	"github.com/primandproper/platform-go/v15/retention"
-	"github.com/primandproper/primitives-go/v2/database"
+	auditcfg "github.com/primandproper/platform-go/v16/audit/config"
+	"github.com/primandproper/platform-go/v16/retention"
+	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/samber/do/v2"
 )

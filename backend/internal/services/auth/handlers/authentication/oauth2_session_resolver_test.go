@@ -11,16 +11,17 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 	identityfakes "github.com/primandproper/dinnerdonebetter/backend/internal/domain/identity/fakes"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/authserver"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/authentication/tokens/jwt"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/random"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/authserver"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens/jwt"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/random"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -63,7 +64,7 @@ func (f *fakeSignIns) CheckSignIn(_ context.Context, _ tenancy.Scope, familyID, 
 }
 
 type resolverHarness struct {
-	signer    *jwt.Signer
+	signer    *jwt.Issuer
 	directory *fakeDirectory
 	signIns   *fakeSignIns
 	resolver  authserver.ScopedSubjectResolver
@@ -75,7 +76,7 @@ func newResolverHarness(t *testing.T) *resolverHarness {
 	key, err := random.GenerateRawBytes(t.Context(), 32)
 	require.NoError(t, err)
 
-	signer, err := jwt.NewSigner(identifiers.New(), identifiers.New(), key)
+	signer, err := jwt.NewIssuer(identifiers.New(), identifiers.New(), "k1", tokens.Keyset{"k1": key})
 	require.NoError(t, err)
 
 	h := &resolverHarness{

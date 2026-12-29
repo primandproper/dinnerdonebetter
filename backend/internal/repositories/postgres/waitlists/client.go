@@ -15,13 +15,13 @@ package waitlists
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	platformwaitlists "github.com/primandproper/platform-go/v15/waitlists"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	platformwaitlists "github.com/primandproper/platform-go/v16/waitlists"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // ProvideWaitlistsRepository provides platform's waitlist store, with platform's recording

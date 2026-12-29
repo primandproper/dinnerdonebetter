@@ -7,10 +7,10 @@ import (
 	mealplanningsvc "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/services/mealplanning"
 	"github.com/primandproper/dinnerdonebetter/backend/pkg/client"
 
-	platformpasskeys "github.com/primandproper/platform-go/v15/authentication/passkeys"
-	"github.com/primandproper/platform-go/v15/authentication/passkeys/passkeyspb"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	identity "github.com/primandproper/platform-go/v15/identity"
+	platformpasskeys "github.com/primandproper/platform-go/v16/authentication/passkeys"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys/passkeyspb"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	identity "github.com/primandproper/platform-go/v16/identity"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

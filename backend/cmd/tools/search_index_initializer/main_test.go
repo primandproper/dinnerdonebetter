@@ -3,8 +3,8 @@ package main
 import (
 	"testing"
 
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
 
 	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/assert"

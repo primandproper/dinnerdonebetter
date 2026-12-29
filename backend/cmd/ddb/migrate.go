@@ -9,11 +9,12 @@ import (
 
 	postgresmigrations "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/migrations"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/spf13/cobra"
 )
@@ -62,13 +63,18 @@ func runMigrate(ctx context.Context, dbHost string, dbPort uint16, dbUser, dbPas
 	logger := loggingnoop.NewLogger()
 	tracerProvider := tracingnoop.NewTracerProvider()
 
+	sslMode := databasecfg.SSLModePrefer
+	if dbSSLDisable {
+		sslMode = databasecfg.SSLModeDisable
+	}
+
 	connDetails := databasecfg.ConnectionDetails{
-		Host:       dbHost,
-		Port:       dbPort,
-		Username:   dbUser,
-		Password:   dbPassword,
-		Database:   dbName,
-		DisableSSL: dbSSLDisable,
+		Host:     dbHost,
+		Port:     dbPort,
+		Username: dbUser,
+		Password: platformconfig.Secret(dbPassword),
+		Database: dbName,
+		SSLMode:  sslMode,
 	}
 
 	clientConfig := &migrateClientConfig{
@@ -112,10 +118,7 @@ type migrateClientConfig struct {
 var _ database.ClientConfig = (*migrateClientConfig)(nil)
 
 func (m *migrateClientConfig) GetReadConnectionString() string {
-	if m.connDetails.DisableSSL {
-		return m.connDetails.URI()
-	}
-	return m.connDetails.String()
+	return m.connDetails.PostgresDSN()
 }
 
 func (m *migrateClientConfig) GetWriteConnectionString() string {
@@ -141,3 +144,5 @@ func (m *migrateClientConfig) GetMaxOpenConns() int {
 func (m *migrateClientConfig) GetConnMaxLifetime() time.Duration {
 	return 30 * time.Minute
 }
+
+func (m *migrateClientConfig) GetLogQueries() bool { return false }

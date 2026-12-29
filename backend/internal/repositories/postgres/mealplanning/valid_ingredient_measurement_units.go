@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -52,7 +53,14 @@ func (q *repository) GetValidIngredientMeasurementUnit(ctx context.Context, vali
 		return nil, observability.PrepareAndLogError(err, logger, span, "scanning validIngredientMeasurementUnit")
 	}
 
-	return validIngredientMeasurementUnitFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := validIngredientMeasurementUnitFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetValidIngredientMeasurementUnitsForIngredient fetches a list of valid measurement units from the database that belong to a given ingredient ID.
@@ -86,10 +94,12 @@ func (q *repository) GetValidIngredientMeasurementUnitsForIngredient(ctx context
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid ingredient measurement units list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetValidIngredientMeasurementUnitsForIngredientRow) *mealplanning.ValidIngredientMeasurementUnit {
-			return validIngredientMeasurementUnitFromListRow((*generated.GetValidIngredientMeasurementUnitsRow)(result))
+			return validIngredientMeasurementUnitFromListRow(&conversions, (*generated.GetValidIngredientMeasurementUnitsRow)(result))
 		},
 		func(result *generated.GetValidIngredientMeasurementUnitsForIngredientRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -97,6 +107,10 @@ func (q *repository) GetValidIngredientMeasurementUnitsForIngredient(ctx context
 		func(vimu *mealplanning.ValidIngredientMeasurementUnit) string { return vimu.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -132,10 +146,12 @@ func (q *repository) GetValidIngredientMeasurementUnitsForMeasurementUnit(ctx co
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid ingredient measurement units list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetValidIngredientMeasurementUnitsForMeasurementUnitRow) *mealplanning.ValidIngredientMeasurementUnit {
-			return validIngredientMeasurementUnitFromListRow((*generated.GetValidIngredientMeasurementUnitsRow)(result))
+			return validIngredientMeasurementUnitFromListRow(&conversions, (*generated.GetValidIngredientMeasurementUnitsRow)(result))
 		},
 		func(result *generated.GetValidIngredientMeasurementUnitsForMeasurementUnitRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -143,6 +159,10 @@ func (q *repository) GetValidIngredientMeasurementUnitsForMeasurementUnit(ctx co
 		func(vimu *mealplanning.ValidIngredientMeasurementUnit) string { return vimu.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -171,15 +191,21 @@ func (q *repository) GetValidIngredientMeasurementUnits(ctx context.Context, fil
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid ingredient measurement units list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x := filtering.Drain(
 		results,
-		validIngredientMeasurementUnitFromListRow,
+		collecting(&conversions, validIngredientMeasurementUnitFromListRow),
 		func(result *generated.GetValidIngredientMeasurementUnitsRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(vimu *mealplanning.ValidIngredientMeasurementUnit) string { return vimu.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -201,8 +227,14 @@ func (q *repository) GetValidIngredientMeasurementUnitsByIDs(ctx context.Context
 	}
 
 	resultMap := make(map[string]*mealplanning.ValidIngredientMeasurementUnit, len(results))
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		resultMap[result.ValidIngredientMeasurementUnitID] = validIngredientMeasurementUnitFromRow((*generated.GetValidIngredientMeasurementUnitRow)(result))
+		resultMap[result.ValidIngredientMeasurementUnitID] = validIngredientMeasurementUnitFromRow(&conversions, (*generated.GetValidIngredientMeasurementUnitRow)(result))
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return resultMap, nil
@@ -228,8 +260,8 @@ func (q *repository) CreateValidIngredientMeasurementUnit(ctx context.Context, i
 			Notes:                    input.Notes,
 			ValidMeasurementUnitID:   input.ValidMeasurementUnitID,
 			ValidIngredientID:        input.ValidIngredientID,
-			MinimumAllowableQuantity: database.StringFromFloat32(input.MinAllowableQuantity),
-			MaximumAllowableQuantity: database.NullStringFromFloat32Pointer(input.MaxAllowableQuantity),
+			MinimumAllowableQuantity: nullable.StringFromFloat32(input.MinAllowableQuantity),
+			MaximumAllowableQuantity: nullable.NullStringFromFloat32Pointer(input.MaxAllowableQuantity),
 		})
 	}); err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing valid ingredient measurement unit creation query")
@@ -286,8 +318,8 @@ func (q *repository) UpdateValidIngredientMeasurementUnit(ctx context.Context, u
 			Notes:                    updated.Notes,
 			ValidMeasurementUnitID:   updated.MeasurementUnit.ID,
 			ValidIngredientID:        updated.Ingredient.ID,
-			MinimumAllowableQuantity: database.StringFromFloat32(updated.MinAllowableQuantity),
-			MaximumAllowableQuantity: database.NullStringFromFloat32Pointer(updated.MaxAllowableQuantity),
+			MinimumAllowableQuantity: nullable.StringFromFloat32(updated.MinAllowableQuantity),
+			MaximumAllowableQuantity: nullable.NullStringFromFloat32Pointer(updated.MaxAllowableQuantity),
 			ID:                       updated.ID,
 		})
 
@@ -331,36 +363,36 @@ func (q *repository) ArchiveValidIngredientMeasurementUnit(ctx context.Context, 
 // measurement unit and ingredient, to its domain type. The single read and the by-IDs read select
 // the same columns, so the latter converts to generated.GetValidIngredientMeasurementUnitRow and
 // comes through here too.
-func validIngredientMeasurementUnitFromRow(result *generated.GetValidIngredientMeasurementUnitRow) *mealplanning.ValidIngredientMeasurementUnit {
+func validIngredientMeasurementUnitFromRow(conversions *nullable.Conversions, result *generated.GetValidIngredientMeasurementUnitRow) *mealplanning.ValidIngredientMeasurementUnit {
 	return &mealplanning.ValidIngredientMeasurementUnit{
 		CreatedAt:            result.ValidIngredientMeasurementUnitCreatedAt,
-		LastUpdatedAt:        database.TimePointerFromNullTime(result.ValidIngredientMeasurementUnitLastUpdatedAt),
-		ArchivedAt:           database.TimePointerFromNullTime(result.ValidIngredientMeasurementUnitArchivedAt),
-		MinAllowableQuantity: database.Float32FromString(result.ValidIngredientMeasurementUnitMinimumAllowableQuantity),
-		MaxAllowableQuantity: database.Float32PointerFromNullString(result.ValidIngredientMeasurementUnitMaximumAllowableQuantity),
+		LastUpdatedAt:        nullable.TimePointerFromNullTime(result.ValidIngredientMeasurementUnitLastUpdatedAt),
+		ArchivedAt:           nullable.TimePointerFromNullTime(result.ValidIngredientMeasurementUnitArchivedAt),
+		MinAllowableQuantity: conversions.Value(nullable.Float32FromString(result.ValidIngredientMeasurementUnitMinimumAllowableQuantity)),
+		MaxAllowableQuantity: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMeasurementUnitMaximumAllowableQuantity)),
 		Notes:                result.ValidIngredientMeasurementUnitNotes,
 		ID:                   result.ValidIngredientMeasurementUnitID,
 		MeasurementUnit: mealplanning.ValidMeasurementUnit{
 			CreatedAt:     result.ValidMeasurementUnitCreatedAt,
-			LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
-			ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
 			Name:          result.ValidMeasurementUnitName,
 			IconPath:      result.ValidMeasurementUnitIconPath,
 			ID:            result.ValidMeasurementUnitID,
 			Description:   result.ValidMeasurementUnitDescription,
 			PluralName:    result.ValidMeasurementUnitPluralName,
 			Slug:          result.ValidMeasurementUnitSlug,
-			Volumetric:    database.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
+			Volumetric:    nullable.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
 			Universal:     result.ValidMeasurementUnitUniversal,
 			Metric:        result.ValidMeasurementUnitMetric,
 			Imperial:      result.ValidMeasurementUnitImperial,
 		},
 		Ingredient: mealplanning.ValidIngredient{
 			CreatedAt:                      result.ValidIngredientCreatedAt,
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-			MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
+			MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+			MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 			IconPath:                       result.ValidIngredientIconPath,
 			Warning:                        result.ValidIngredientWarning,
 			PluralName:                     result.ValidIngredientPluralName,
@@ -371,7 +403,7 @@ func validIngredientMeasurementUnitFromRow(result *generated.GetValidIngredientM
 			Slug:                           result.ValidIngredientSlug,
 			ShoppingSuggestions:            result.ValidIngredientShoppingSuggestions,
 			ContainsShellfish:              result.ValidIngredientContainsShellfish,
-			IsLiquid:                       database.BoolFromNullBool(result.ValidIngredientIsLiquid),
+			IsLiquid:                       nullable.BoolFromNullBool(result.ValidIngredientIsLiquid),
 			ContainsPeanut:                 result.ValidIngredientContainsPeanut,
 			ContainsTreeNut:                result.ValidIngredientContainsTreeNut,
 			ContainsEgg:                    result.ValidIngredientContainsEgg,
@@ -402,36 +434,36 @@ func validIngredientMeasurementUnitFromRow(result *generated.GetValidIngredientM
 // reads, whose rows also carry the filtered and total counts. The list, by-ingredient and
 // by-measurement-unit rows carry the same columns, so all three convert to
 // generated.GetValidIngredientMeasurementUnitsRow.
-func validIngredientMeasurementUnitFromListRow(result *generated.GetValidIngredientMeasurementUnitsRow) *mealplanning.ValidIngredientMeasurementUnit {
+func validIngredientMeasurementUnitFromListRow(conversions *nullable.Conversions, result *generated.GetValidIngredientMeasurementUnitsRow) *mealplanning.ValidIngredientMeasurementUnit {
 	return &mealplanning.ValidIngredientMeasurementUnit{
 		CreatedAt:            result.ValidIngredientMeasurementUnitCreatedAt,
-		LastUpdatedAt:        database.TimePointerFromNullTime(result.ValidIngredientMeasurementUnitLastUpdatedAt),
-		ArchivedAt:           database.TimePointerFromNullTime(result.ValidIngredientMeasurementUnitArchivedAt),
-		MinAllowableQuantity: database.Float32FromString(result.ValidIngredientMeasurementUnitMinimumAllowableQuantity),
-		MaxAllowableQuantity: database.Float32PointerFromNullString(result.ValidIngredientMeasurementUnitMaximumAllowableQuantity),
+		LastUpdatedAt:        nullable.TimePointerFromNullTime(result.ValidIngredientMeasurementUnitLastUpdatedAt),
+		ArchivedAt:           nullable.TimePointerFromNullTime(result.ValidIngredientMeasurementUnitArchivedAt),
+		MinAllowableQuantity: conversions.Value(nullable.Float32FromString(result.ValidIngredientMeasurementUnitMinimumAllowableQuantity)),
+		MaxAllowableQuantity: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMeasurementUnitMaximumAllowableQuantity)),
 		Notes:                result.ValidIngredientMeasurementUnitNotes,
 		ID:                   result.ValidIngredientMeasurementUnitID,
 		MeasurementUnit: mealplanning.ValidMeasurementUnit{
 			CreatedAt:     result.ValidMeasurementUnitCreatedAt,
-			LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
-			ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
 			Name:          result.ValidMeasurementUnitName,
 			IconPath:      result.ValidMeasurementUnitIconPath,
 			ID:            result.ValidMeasurementUnitID,
 			Description:   result.ValidMeasurementUnitDescription,
 			PluralName:    result.ValidMeasurementUnitPluralName,
 			Slug:          result.ValidMeasurementUnitSlug,
-			Volumetric:    database.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
+			Volumetric:    nullable.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
 			Universal:     result.ValidMeasurementUnitUniversal,
 			Metric:        result.ValidMeasurementUnitMetric,
 			Imperial:      result.ValidMeasurementUnitImperial,
 		},
 		Ingredient: mealplanning.ValidIngredient{
 			CreatedAt:                      result.ValidIngredientCreatedAt,
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-			MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
+			MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+			MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 			IconPath:                       result.ValidIngredientIconPath,
 			Warning:                        result.ValidIngredientWarning,
 			PluralName:                     result.ValidIngredientPluralName,
@@ -442,7 +474,7 @@ func validIngredientMeasurementUnitFromListRow(result *generated.GetValidIngredi
 			Slug:                           result.ValidIngredientSlug,
 			ShoppingSuggestions:            result.ValidIngredientShoppingSuggestions,
 			ContainsShellfish:              result.ValidIngredientContainsShellfish,
-			IsLiquid:                       database.BoolFromNullBool(result.ValidIngredientIsLiquid),
+			IsLiquid:                       nullable.BoolFromNullBool(result.ValidIngredientIsLiquid),
 			ContainsPeanut:                 result.ValidIngredientContainsPeanut,
 			ContainsTreeNut:                result.ValidIngredientContainsTreeNut,
 			ContainsEgg:                    result.ValidIngredientContainsEgg,

@@ -8,12 +8,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -376,8 +377,8 @@ func (q *repository) ArchiveValidInstrument(ctx context.Context, validInstrument
 func validInstrumentFromRow(result *generated.GetValidInstrumentRow) *types.ValidInstrument {
 	return &types.ValidInstrument{
 		CreatedAt:                      result.CreatedAt,
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
 		IconPath:                       result.IconPath,
 		ID:                             result.ID,
 		Name:                           result.Name,
@@ -395,8 +396,8 @@ func validInstrumentFromRow(result *generated.GetValidInstrumentRow) *types.Vali
 func validInstrumentFromListRow(result *generated.GetValidInstrumentsRow) *types.ValidInstrument {
 	return &types.ValidInstrument{
 		CreatedAt:                      result.CreatedAt,
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
 		IconPath:                       result.IconPath,
 		ID:                             result.ID,
 		Name:                           result.Name,

@@ -3,13 +3,13 @@ package authorization
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	authzdatabase "github.com/primandproper/platform-go/v15/rbac"
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/database/dialect"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	authzdatabase "github.com/primandproper/platform-go/v16/rbac"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/dialect"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // NewDatabaseResolver builds the resolver that answers what a role grants, over the

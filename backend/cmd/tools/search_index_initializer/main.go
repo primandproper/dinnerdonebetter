@@ -34,16 +34,17 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/searchindexes"
 	identityindexing "github.com/primandproper/dinnerdonebetter/backend/internal/services/identity/indexing"
 
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
-	"github.com/primandproper/primitives-go/v2/search/text/algolia"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
+	"github.com/primandproper/primitives-go/v3/search/text/algolia"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
 
 	"github.com/samber/do/v2"
 	"github.com/spf13/cobra"
@@ -116,7 +117,7 @@ func runInit(ctx context.Context, databaseURL, searchProvider, algoliaAppID, alg
 	dbConfig := &databasecfg.Config{
 		Provider:        databasecfg.ProviderPostgres,
 		MaxPingAttempts: 10,
-		PingWaitPeriod:  time.Second,
+		PingWaitPeriod:  primitivesconfig.Duration(time.Second),
 	}
 	if err := dbConfig.LoadConnectionDetailsFromURL(databaseURL); err != nil {
 		return fmt.Errorf("loading database config: %w", err)
@@ -127,7 +128,7 @@ func runInit(ctx context.Context, databaseURL, searchProvider, algoliaAppID, alg
 		Provider: searchProvider,
 		Algolia: &algolia.Config{
 			AppID:  algoliaAppID,
-			APIKey: algoliaAPIKey,
+			APIKey: primitivesconfig.Secret(algoliaAPIKey),
 		},
 	}
 

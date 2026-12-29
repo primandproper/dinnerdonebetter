@@ -1,8 +1,8 @@
 package metering
 
 import (
-	platformmetering "github.com/primandproper/platform-go/v15/metering"
-	"github.com/primandproper/primitives-go/v2/errors"
+	platformmetering "github.com/primandproper/platform-go/v16/metering"
+	"github.com/primandproper/primitives-go/v3/errors"
 )
 
 const (

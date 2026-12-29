@@ -10,13 +10,14 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/types"
 	converters "github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/grpc/converters"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	errorsgrpc "github.com/primandproper/primitives-go/v2/errors/grpc"
-	filteringgrpc "github.com/primandproper/primitives-go/v2/filtering/grpc"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	errorsgrpc "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	filteringgrpc "github.com/primandproper/primitives-go/v3/filtering/grpc"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"google.golang.org/grpc/codes"
 )
@@ -745,7 +746,7 @@ func (s *serviceImpl) GetRecipePrepTasks(ctx context.Context, request *mealplann
 		mealplanningkeys.RecipeIDKey: request.RecipeId,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -805,7 +806,7 @@ func (s *serviceImpl) GetRecipeRatingsForRecipe(ctx context.Context, request *me
 		mealplanningkeys.RecipeIDKey: request.RecipeId,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -890,7 +891,7 @@ func (s *serviceImpl) GetRecipeStepCompletionConditions(ctx context.Context, req
 		mealplanningkeys.RecipeStepIDKey: request.RecipeStepId,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -951,7 +952,7 @@ func (s *serviceImpl) GetRecipeStepIngredients(ctx context.Context, request *mea
 		mealplanningkeys.RecipeStepIDKey: request.RecipeStepId,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1012,7 +1013,7 @@ func (s *serviceImpl) GetRecipeStepInstruments(ctx context.Context, request *mea
 		mealplanningkeys.RecipeStepIDKey: request.RecipeStepId,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1073,7 +1074,7 @@ func (s *serviceImpl) GetRecipeStepProducts(ctx context.Context, request *mealpl
 		mealplanningkeys.RecipeStepIDKey: request.RecipeStepId,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1134,7 +1135,7 @@ func (s *serviceImpl) GetRecipeStepVessels(ctx context.Context, request *mealpla
 		mealplanningkeys.RecipeStepIDKey: request.RecipeStepId,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1169,7 +1170,7 @@ func (s *serviceImpl) GetRecipeSteps(ctx context.Context, request *mealplanning.
 		mealplanningkeys.RecipeIDKey: request.RecipeId,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1207,7 +1208,7 @@ func (s *serviceImpl) GetRecipeLists(ctx context.Context, request *mealplanning.
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.Unauthenticated, "fetching session context data")
 	}
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1337,7 +1338,7 @@ func (s *serviceImpl) GetRecipeListItems(ctx context.Context, request *mealplann
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.Unauthenticated, "fetching session context data")
 	}
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1465,7 +1466,7 @@ func (s *serviceImpl) GetRecipes(ctx context.Context, request *mealplanning.GetR
 
 	logger := s.logger.WithSpan(span)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1500,7 +1501,7 @@ func (s *serviceImpl) SearchForRecipes(ctx context.Context, request *mealplannin
 		platformkeys.SearchQueryKey: request.Query,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1536,7 +1537,7 @@ func (s *serviceImpl) SearchForMealEligibleRecipes(ctx context.Context, request 
 		platformkeys.SearchQueryKey: request.Query,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1577,7 +1578,7 @@ func (s *serviceImpl) SearchForRecipesWithInstrumentOwnership(ctx context.Contex
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.Unauthenticated, "fetching session context data")
 	}
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}

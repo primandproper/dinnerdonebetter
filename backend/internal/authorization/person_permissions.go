@@ -1,9 +1,9 @@
 package authorization
 
 import (
-	dataprivacyhttp "github.com/primandproper/platform-go/v15/dataprivacy/http"
-	mediaregistrygrpc "github.com/primandproper/platform-go/v15/mediaregistry/grpc"
-	operationshttp "github.com/primandproper/platform-go/v15/operations/http"
+	dataprivacyhttp "github.com/primandproper/platform-go/v16/dataprivacy/http"
+	mediaregistrygrpc "github.com/primandproper/platform-go/v16/mediaregistry/grpc"
+	operationshttp "github.com/primandproper/platform-go/v16/operations/http"
 )
 
 // The permissions of platform's surfaces that are about a person rather than an account: a

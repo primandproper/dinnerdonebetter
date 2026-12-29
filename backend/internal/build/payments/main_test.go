@@ -9,7 +9,7 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/migrations"
 	pgtesting "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/testing"
 
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
 )
 
 // TestMain starts the one postgres container this package's webhook tests share and

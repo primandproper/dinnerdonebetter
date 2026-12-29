@@ -8,12 +8,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 const (
@@ -148,8 +149,8 @@ func (q *repository) GetMealPlanEvents(ctx context.Context, mealPlanID string, f
 				CreatedAt:         result.CreatedAt,
 				StartsAt:          result.StartsAt,
 				EndsAt:            result.EndsAt,
-				ArchivedAt:        database.TimePointerFromNullTime(result.ArchivedAt),
-				LastUpdatedAt:     database.TimePointerFromNullTime(result.LastUpdatedAt),
+				ArchivedAt:        nullable.TimePointerFromNullTime(result.ArchivedAt),
+				LastUpdatedAt:     nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 				MealName:          string(result.MealName),
 				Notes:             result.Notes,
 				BelongsToMealPlan: result.BelongsToMealPlan,
@@ -421,8 +422,8 @@ func mealPlanEventFromRow(result *generated.MealPlanEvents) *types.MealPlanEvent
 		CreatedAt:         result.CreatedAt,
 		StartsAt:          result.StartsAt,
 		EndsAt:            result.EndsAt,
-		ArchivedAt:        database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:     database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:        nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:     nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		MealName:          string(result.MealName),
 		Notes:             result.Notes,
 		BelongsToMealPlan: result.BelongsToMealPlan,

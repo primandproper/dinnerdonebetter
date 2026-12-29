@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/errors"
 )
 
 // stringType is Go's string, as a field's type is written.

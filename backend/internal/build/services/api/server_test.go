@@ -11,16 +11,17 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config/environments"
 
-	"github.com/primandproper/platform-go/v15/metering"
-	"github.com/primandproper/platform-go/v15/operations"
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/saga"
-	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	"github.com/primandproper/primitives-go/v2/jobs"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/server/grpc"
-	"github.com/primandproper/primitives-go/v2/server/http"
+	"github.com/primandproper/platform-go/v16/metering"
+	"github.com/primandproper/platform-go/v16/operations"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/saga"
+	"github.com/primandproper/platform-go/v16/service"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/jobs"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/server/grpc"
+	"github.com/primandproper/primitives-go/v3/server/http"
 
 	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/assert"
@@ -116,7 +117,7 @@ func TestAPIInjector_NamesTheServiceAndBoundsItsShutdown(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, "api_server", cfg.Name)
-	assert.Equal(t, 10*time.Second, cfg.ShutdownTimeout)
+	assert.Equal(t, 10*time.Second, cfg.ShutdownTimeout.Duration())
 }
 
 // TestServer_Run_ReleasesWhatTheServiceDoesNotOwn covers the half of Run that is still
@@ -130,7 +131,6 @@ func TestServer_Run_ReleasesWhatTheServiceDoesNotOwn(t *testing.T) {
 
 	var order []string
 
-	profiler.onStart = func() { order = append(order, "profiler start") }
 	profiler.onShutdown = func() { order = append(order, "profiler shutdown") }
 
 	srv := &Server{
@@ -149,16 +149,16 @@ func TestServer_Run_ReleasesWhatTheServiceDoesNotOwn(t *testing.T) {
 
 	require.NoError(t, srv.Run(ctx))
 
-	assert.Equal(t, []string{"profiler start", "profiler shutdown", "container shutdown"}, order)
+	assert.Equal(t, []string{"profiler shutdown", "container shutdown"}, order)
 }
 
-// TestServer_Run_SurvivesAProfilerThatWillNotStart keeps a profiling agent that cannot
-// reach its collector from being the reason the API does not serve. It was logged and
-// ignored before the port and it still is.
-func TestServer_Run_SurvivesAProfilerThatWillNotStart(t *testing.T) {
+// TestServer_Run_SurvivesAProfilerThatWillNotStop keeps a profiling agent that cannot
+// shut down from stranding what is released after it. One that cannot start fails its
+// constructor, before there is a Server to run.
+func TestServer_Run_SurvivesAProfilerThatWillNotStop(t *testing.T) {
 	t.Parallel()
 
-	profiler := &recordingProfiler{startErr: errors.New("no collector"), shutdownErr: errors.New("nothing to stop")}
+	profiler := &recordingProfiler{shutdownErr: errors.New("nothing to stop")}
 
 	var containerShutDown bool
 
@@ -240,7 +240,7 @@ func emptyService(t *testing.T) *service.Service {
 	t.Helper()
 
 	injector := do.New()
-	do.ProvideValue(injector, &service.Config{Name: "api_server", ShutdownTimeout: time.Second})
+	do.ProvideValue(injector, &service.Config{Name: "api_server", ShutdownTimeout: primitivesconfig.Duration(time.Second)})
 
 	svc, err := service.New(injector)
 	require.NoError(t, err)
@@ -249,19 +249,9 @@ func emptyService(t *testing.T) *service.Service {
 }
 
 type recordingProfiler struct {
-	onStart       func()
 	onShutdown    func()
 	onShutdownCtx func(context.Context)
-	startErr      error
 	shutdownErr   error
-}
-
-func (p *recordingProfiler) Start(context.Context) error {
-	if p.onStart != nil {
-		p.onStart()
-	}
-
-	return p.startErr
 }
 
 func (p *recordingProfiler) Shutdown(ctx context.Context) error {

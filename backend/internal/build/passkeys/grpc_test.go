@@ -8,8 +8,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
-	webauthncfg "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/config"
-	platformwebauthn "github.com/primandproper/primitives-go/v2/authentication/webauthn"
+	webauthncfg "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/config"
+	platformwebauthn "github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -27,7 +28,7 @@ func TestProvidePasskeyConfig(T *testing.T) {
 				RPID:            "dinnerdonebetter.com",
 				RPDisplayName:   "Somewhere Else",
 				RPOrigins:       []string{"https://dinnerdonebetter.com"},
-				CeremonyTimeout: 2 * time.Minute,
+				CeremonyTimeout: primitivesconfig.Duration(2 * time.Minute),
 			},
 		}
 

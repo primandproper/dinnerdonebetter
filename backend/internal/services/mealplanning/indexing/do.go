@@ -7,9 +7,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/searchindex"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/searchindexes"
 
-	searchsync "github.com/primandproper/platform-go/v15/searchsync"
-	syncsource "github.com/primandproper/platform-go/v15/searchsync/source"
-	textsearch "github.com/primandproper/primitives-go/v2/search/text"
+	searchsync "github.com/primandproper/platform-go/v16/searchsync"
+	syncsource "github.com/primandproper/platform-go/v16/searchsync/source"
+	textsearch "github.com/primandproper/primitives-go/v3/search/text"
 
 	"github.com/samber/do/v2"
 )

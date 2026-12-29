@@ -13,11 +13,11 @@ import (
 
 	ddbdataprivacy "github.com/primandproper/dinnerdonebetter/backend/internal/domain/dataprivacy"
 
-	platformdataprivacy "github.com/primandproper/platform-go/v15/dataprivacy"
-	dataprivacyhttp "github.com/primandproper/platform-go/v15/dataprivacy/http"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformdataprivacy "github.com/primandproper/platform-go/v16/dataprivacy"
+	dataprivacyhttp "github.com/primandproper/platform-go/v16/dataprivacy/http"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

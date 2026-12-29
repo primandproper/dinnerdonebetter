@@ -16,13 +16,13 @@ package issuereports
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformissuereports "github.com/primandproper/platform-go/v15/issuereports"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformissuereports "github.com/primandproper/platform-go/v16/issuereports"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // ProvideIssueReportsRepository provides platform's issue report store, with platform's recording

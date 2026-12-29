@@ -7,9 +7,9 @@ import (
 	converters "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/converters"
 	mealplanningsvc "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/services/mealplanning"
 
-	mediaregistrygrpc "github.com/primandproper/platform-go/v15/mediaregistry/grpc"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	mediaregistrygrpc "github.com/primandproper/platform-go/v16/mediaregistry/grpc"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
+	"github.com/primandproper/primitives-go/v3/pointer"
 )
 
 // ConvertAccountInstrumentOwnershipToGRPCAccountInstrumentOwnership builds the AccountInstrumentOwnership message from a domain AccountInstrumentOwnership.

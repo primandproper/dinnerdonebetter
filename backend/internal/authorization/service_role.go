@@ -5,7 +5,7 @@ import (
 	"encoding/gob"
 	"slices"
 
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
 )
 
 func init() {
