@@ -6,8 +6,8 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config/environments"
 
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	sagacfg "github.com/primandproper/platform-go/v15/saga/config"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	sagacfg "github.com/primandproper/platform-go/v16/saga/config"
 
 	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/assert"
@@ -98,11 +98,11 @@ func TestBuildInjector_RegistersTheNotificationChain(t *testing.T) {
 	for _, name := range []string{
 		"*github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/workers/meal_plan_task_notifications.Worker",
 		"*github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/workers/meal_plan_task_notifications.TaskQueue",
-		"*github.com/primandproper/platform-go/v15/notifications/push.Fanout",
-		"github.com/primandproper/platform-go/v15/notifications.Inbox",
-		"github.com/primandproper/platform-go/v15/notifications.Registry",
+		"*github.com/primandproper/platform-go/v16/notifications/push.Fanout",
+		"github.com/primandproper/platform-go/v16/notifications.Inbox",
+		"github.com/primandproper/platform-go/v16/notifications.Registry",
 		"github.com/primandproper/primitives-go/v3/notifications/mobile.PushNotificationSender",
-		"*github.com/primandproper/platform-go/v15/workqueue.Config",
+		"*github.com/primandproper/platform-go/v16/workqueue.Config",
 	} {
 		assert.True(t, declared[name], "the scheduler must provide %s", name)
 	}
@@ -172,9 +172,9 @@ func TestBuildInjector_RegistersEveryPrivacyCollectorStore(t *testing.T) {
 	}
 
 	for _, name := range []string{
-		"github.com/primandproper/platform-go/v15/authentication/passkeys.Store",
-		"github.com/primandproper/platform-go/v15/authentication/passwordreset.Store",
-		"github.com/primandproper/platform-go/v15/authentication/oauth2clients.Store",
+		"github.com/primandproper/platform-go/v16/authentication/passkeys.Store",
+		"github.com/primandproper/platform-go/v16/authentication/passwordreset.Store",
+		"github.com/primandproper/platform-go/v16/authentication/oauth2clients.Store",
 	} {
 		assert.True(t, declared[name], "the data privacy registry resolves %s and this container does not declare it", name)
 	}

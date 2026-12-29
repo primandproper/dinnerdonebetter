@@ -16,7 +16,7 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/auditlogentries"
 	mealplanningrepo "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
 	platformconfig "github.com/primandproper/primitives-go/v3/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"

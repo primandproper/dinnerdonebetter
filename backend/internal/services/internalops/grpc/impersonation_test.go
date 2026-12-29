@@ -9,9 +9,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication/sessions"
 	internalopssvc "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/services/internalops"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/errormappers"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/errormappers"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/identifiers"
 	msgconfig "github.com/primandproper/primitives-go/v3/messagequeue/config"

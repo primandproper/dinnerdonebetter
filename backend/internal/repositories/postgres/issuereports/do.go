@@ -1,8 +1,8 @@
 package issuereports
 
 import (
-	platformissuereports "github.com/primandproper/platform-go/v15/issuereports"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
+	platformissuereports "github.com/primandproper/platform-go/v16/issuereports"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

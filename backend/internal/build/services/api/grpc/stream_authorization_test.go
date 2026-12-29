@@ -11,9 +11,9 @@ import (
 	identityfakes "github.com/primandproper/dinnerdonebetter/backend/internal/domain/identity/fakes"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/services/auth/grpc/interceptors"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
 	"github.com/primandproper/primitives-go/v3/authentication/tokens"
 	"github.com/primandproper/primitives-go/v3/authentication/tokens/jwt"
 	"github.com/primandproper/primitives-go/v3/authorization/static"

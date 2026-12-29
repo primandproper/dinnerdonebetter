@@ -1,8 +1,8 @@
 package indexing
 
 import (
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/searchsync"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/searchsync"
 )
 
 // userIDKey is the field of platform's identity.UserEvent that names the user. It is a JSON

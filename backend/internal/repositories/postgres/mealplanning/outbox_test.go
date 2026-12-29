@@ -14,9 +14,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/searchindex"
 	pgtesting "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/testing"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	searchsync "github.com/primandproper/platform-go/v15/searchsync"
-	"github.com/primandproper/platform-go/v15/webhooks"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	searchsync "github.com/primandproper/platform-go/v16/searchsync"
+	"github.com/primandproper/platform-go/v16/webhooks"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/identifiers"
 	"github.com/primandproper/primitives-go/v3/tenancy"

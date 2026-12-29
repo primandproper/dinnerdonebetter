@@ -7,8 +7,8 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication/sessions"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/recordingspine"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
 	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/stretchr/testify/require"

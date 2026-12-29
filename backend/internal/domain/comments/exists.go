@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
-	platformcomments "github.com/primandproper/platform-go/v15/comments"
+	platformcomments "github.com/primandproper/platform-go/v16/comments"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 

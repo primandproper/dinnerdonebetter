@@ -14,7 +14,7 @@
 package catalog
 
 import (
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/webhooks"
 )
 
 // definitions is this application's own fragment of the catalog.

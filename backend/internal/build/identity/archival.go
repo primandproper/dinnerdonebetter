@@ -5,8 +5,8 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/identity/succession"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
 	"github.com/primandproper/primitives-go/v3/database"
 	grpcerrors "github.com/primandproper/primitives-go/v3/errors/grpc"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

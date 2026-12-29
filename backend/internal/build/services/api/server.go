@@ -9,7 +9,7 @@ import (
 	httpapi "github.com/primandproper/dinnerdonebetter/backend/internal/build/services/api/http"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
-	"github.com/primandproper/platform-go/v15/service"
+	"github.com/primandproper/platform-go/v16/service"
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/profiling"

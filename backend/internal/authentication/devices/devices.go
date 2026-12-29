@@ -38,7 +38,7 @@ import (
 	"slices"
 	"strings"
 
-	platformdevices "github.com/primandproper/platform-go/v15/authentication/signin/devices"
+	platformdevices "github.com/primandproper/platform-go/v16/authentication/signin/devices"
 
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"

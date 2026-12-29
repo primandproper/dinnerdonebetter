@@ -8,10 +8,10 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformoauth2clients "github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/authserver"
-	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
+	platformoauth2clients "github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/authserver"
+	oauth2servercfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

@@ -1,12 +1,12 @@
 package catalog
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	"github.com/primandproper/platform-go/v15/authentication/passkeys"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/webhooks"
 )
 
 // excluded are events the application publishes but that a webhook may never subscribe to.

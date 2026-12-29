@@ -5,8 +5,8 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/pkg/client"
 
-	platformwebhooks "github.com/primandproper/platform-go/v15/webhooks"
-	webhookspb "github.com/primandproper/platform-go/v15/webhooks/webhookspb"
+	platformwebhooks "github.com/primandproper/platform-go/v16/webhooks"
+	webhookspb "github.com/primandproper/platform-go/v16/webhooks/webhookspb"
 	"github.com/primandproper/primitives-go/v3/identifiers"
 
 	"github.com/stretchr/testify/assert"

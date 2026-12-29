@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	identitygrpc "github.com/primandproper/platform-go/v15/identity/grpc"
+	identitygrpc "github.com/primandproper/platform-go/v16/identity/grpc"
 
 	"github.com/stretchr/testify/assert"
 )

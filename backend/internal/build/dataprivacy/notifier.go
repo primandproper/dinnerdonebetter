@@ -9,9 +9,9 @@ import (
 	queuescfg "github.com/primandproper/dinnerdonebetter/backend/internal/queues/config"
 	queuemessages "github.com/primandproper/dinnerdonebetter/backend/internal/queues/messages"
 
-	platformdataprivacy "github.com/primandproper/platform-go/v15/dataprivacy"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/outbox"
+	platformdataprivacy "github.com/primandproper/platform-go/v16/dataprivacy"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/outbox"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/email"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

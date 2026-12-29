@@ -9,8 +9,8 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/nullable"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

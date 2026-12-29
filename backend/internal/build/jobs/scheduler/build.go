@@ -31,8 +31,8 @@ import (
 	identityindexing "github.com/primandproper/dinnerdonebetter/backend/internal/services/identity/indexing"
 	queuetest "github.com/primandproper/dinnerdonebetter/backend/internal/services/internalops/workers/queue_test"
 
-	"github.com/primandproper/platform-go/v15/service"
-	platformwebhooks "github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/service"
+	platformwebhooks "github.com/primandproper/platform-go/v16/webhooks"
 	"github.com/primandproper/primitives-go/v3/clock"
 	notificationscfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
 

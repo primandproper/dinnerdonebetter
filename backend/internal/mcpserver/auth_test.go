@@ -15,8 +15,8 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 	identityfakes "github.com/primandproper/dinnerdonebetter/backend/internal/domain/identity/fakes"
 
-	identity "github.com/primandproper/platform-go/v15/identity"
-	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
+	identity "github.com/primandproper/platform-go/v16/identity"
+	identitymock "github.com/primandproper/platform-go/v16/identity/mock"
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	"github.com/primandproper/primitives-go/v3/authentication/totp"
 	totpmock "github.com/primandproper/primitives-go/v3/authentication/totp/mock"

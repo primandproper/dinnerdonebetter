@@ -3,7 +3,7 @@ package authentication
 import (
 	"testing"
 
-	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
+	oauth2servercfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
 	ratelimitingcfg "github.com/primandproper/primitives-go/v3/ratelimiting/config"
 
 	"github.com/stretchr/testify/assert"

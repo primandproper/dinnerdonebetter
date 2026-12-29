@@ -10,7 +10,7 @@ import (
 	schedulerbuild "github.com/primandproper/dinnerdonebetter/backend/internal/build/jobs/scheduler"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
-	"github.com/primandproper/platform-go/v15/service"
+	"github.com/primandproper/platform-go/v16/service"
 
 	"github.com/samber/do/v2"
 	"github.com/spf13/cobra"

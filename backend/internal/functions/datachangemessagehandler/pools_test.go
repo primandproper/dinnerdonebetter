@@ -10,7 +10,7 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 	queuescfg "github.com/primandproper/dinnerdonebetter/backend/internal/queues/config"
 
-	"github.com/primandproper/platform-go/v15/notifications/mail"
+	"github.com/primandproper/platform-go/v16/notifications/mail"
 	"github.com/primandproper/primitives-go/v3/email"
 	emailmock "github.com/primandproper/primitives-go/v3/email/mock"
 	"github.com/primandproper/primitives-go/v3/jobs"

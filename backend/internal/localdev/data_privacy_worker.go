@@ -8,10 +8,10 @@ import (
 	schedulerbuild "github.com/primandproper/dinnerdonebetter/backend/internal/build/jobs/scheduler"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
-	platformdataprivacy "github.com/primandproper/platform-go/v15/dataprivacy"
-	platformdataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
-	"github.com/primandproper/platform-go/v15/operations"
-	"github.com/primandproper/platform-go/v15/service"
+	platformdataprivacy "github.com/primandproper/platform-go/v16/dataprivacy"
+	platformdataprivacycfg "github.com/primandproper/platform-go/v16/dataprivacy/config"
+	"github.com/primandproper/platform-go/v16/operations"
+	"github.com/primandproper/platform-go/v16/service"
 	"github.com/primandproper/primitives-go/v3/clock"
 	"github.com/primandproper/primitives-go/v3/uploads"
 

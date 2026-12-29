@@ -5,7 +5,7 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
-	"github.com/primandproper/platform-go/v15/outbox"
+	"github.com/primandproper/platform-go/v16/outbox"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/messagequeue"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

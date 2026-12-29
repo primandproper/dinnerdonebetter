@@ -31,7 +31,7 @@ require (
 	github.com/matcornic/hermes/v2 v2.1.0
 	github.com/modelcontextprotocol/go-sdk v1.6.1
 	github.com/pquerna/otp v1.5.0
-	github.com/primandproper/platform-go/v15 v15.3.2
+	github.com/primandproper/platform-go/v16 v16.0.0
 	github.com/primandproper/primitives-go/v3 v3.0.0
 	github.com/samber/do/v2 v2.0.0
 	github.com/shopspring/decimal v1.6.0
@@ -426,7 +426,3 @@ require (
 	sigs.k8s.io/structured-merge-diff/v6 v6.4.0 // indirect
 	sigs.k8s.io/yaml v1.6.0 // indirect
 )
-
-replace github.com/primandproper/primitives-go/v3 => /Users/jeffrey/src/v3-test-fit/primitives-go-v3
-
-replace github.com/primandproper/platform-go/v15 => /Users/jeffrey/src/v3-test-fit/platform-go

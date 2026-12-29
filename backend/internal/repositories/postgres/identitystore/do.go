@@ -3,10 +3,10 @@ package identitystore
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	"github.com/primandproper/platform-go/v15/authentication/passkeys"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/notifications/mail"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
+	"github.com/primandproper/platform-go/v16/authentication/passkeys"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/notifications/mail"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

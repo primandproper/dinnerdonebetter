@@ -7,9 +7,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication/sessions"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	platformwaitlists "github.com/primandproper/platform-go/v15/waitlists"
-	waitlistsmock "github.com/primandproper/platform-go/v15/waitlists/mock"
+	"github.com/primandproper/platform-go/v16/callers"
+	platformwaitlists "github.com/primandproper/platform-go/v16/waitlists"
+	waitlistsmock "github.com/primandproper/platform-go/v16/waitlists/mock"
 	"github.com/primandproper/primitives-go/v3/database"
 	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
 	"github.com/primandproper/primitives-go/v3/fake"

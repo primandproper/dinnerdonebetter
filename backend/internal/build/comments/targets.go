@@ -29,7 +29,7 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/issuereports"
 	mealplanningregistration "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/registration"
 
-	platformcomments "github.com/primandproper/platform-go/v15/comments"
+	platformcomments "github.com/primandproper/platform-go/v16/comments"
 
 	"github.com/samber/do/v2"
 )

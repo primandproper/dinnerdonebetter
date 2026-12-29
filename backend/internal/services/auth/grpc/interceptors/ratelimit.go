@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset/passwordresetpb"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset/passwordresetpb"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"
 	"github.com/primandproper/primitives-go/v3/observability/tracing"

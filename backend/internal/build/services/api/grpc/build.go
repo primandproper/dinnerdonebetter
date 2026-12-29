@@ -48,8 +48,8 @@ import (
 	dataprivacycfg "github.com/primandproper/dinnerdonebetter/backend/internal/services/dataprivacy/config"
 	internalopssvc "github.com/primandproper/dinnerdonebetter/backend/internal/services/internalops/grpc"
 
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	"github.com/primandproper/platform-go/v15/service"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	"github.com/primandproper/platform-go/v16/service"
 	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
 	"github.com/primandproper/primitives-go/v3/clock"
 	"github.com/primandproper/primitives-go/v3/qrcodes"

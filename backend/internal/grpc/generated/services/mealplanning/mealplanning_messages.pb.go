@@ -11,7 +11,7 @@ import (
 	sync "sync"
 	unsafe "unsafe"
 
-	mediaregistrypb "github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
+	mediaregistrypb "github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
 
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"

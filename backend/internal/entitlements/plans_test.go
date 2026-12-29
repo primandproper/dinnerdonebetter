@@ -6,8 +6,8 @@ import (
 
 	paymentsfakes "github.com/primandproper/dinnerdonebetter/backend/internal/domain/payments/fakes"
 
-	"github.com/primandproper/platform-go/v15/billing"
-	billingmock "github.com/primandproper/platform-go/v15/billing/mock"
+	"github.com/primandproper/platform-go/v16/billing"
+	billingmock "github.com/primandproper/platform-go/v16/billing/mock"
 	"github.com/primandproper/primitives-go/v3/capitalism"
 	"github.com/primandproper/primitives-go/v3/database"
 	mockdatabase "github.com/primandproper/primitives-go/v3/database/mock"

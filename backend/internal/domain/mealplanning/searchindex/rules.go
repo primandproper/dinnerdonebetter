@@ -4,7 +4,7 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning"
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 
-	"github.com/primandproper/platform-go/v15/searchsync"
+	"github.com/primandproper/platform-go/v16/searchsync"
 )
 
 // RecipeStepCreatedIndexTrigger stands in for an event type that does not exist.

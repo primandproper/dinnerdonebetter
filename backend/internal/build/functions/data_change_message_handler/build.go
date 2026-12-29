@@ -27,7 +27,7 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/searchindexes"
 	identityindexing "github.com/primandproper/dinnerdonebetter/backend/internal/services/identity/indexing"
 
-	"github.com/primandproper/platform-go/v15/service"
+	"github.com/primandproper/platform-go/v16/service"
 	notificationscfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
 
 	"github.com/samber/do/v2"

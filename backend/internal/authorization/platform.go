@@ -4,7 +4,7 @@ import (
 	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
 )
 
-// This file bridges this package's permission model onto platform-go/v15's
+// This file bridges this package's permission model onto platform-go/v16's
 // authorization package.
 //
 // The permissions themselves stay here: what this service can be asked to do is

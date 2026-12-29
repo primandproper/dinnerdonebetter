@@ -4,8 +4,8 @@ import (
 	"context"
 	"math"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	syncsource "github.com/primandproper/platform-go/v15/searchsync/source"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	syncsource "github.com/primandproper/platform-go/v16/searchsync/source"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 )

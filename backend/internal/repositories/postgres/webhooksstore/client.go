@@ -32,10 +32,10 @@ package webhooksstore
 import (
 	"context"
 
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	platformwebhooks "github.com/primandproper/platform-go/v15/webhooks"
-	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
-	"github.com/primandproper/platform-go/v15/webhooks/recordinghooks"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	platformwebhooks "github.com/primandproper/platform-go/v16/webhooks"
+	webhookscfg "github.com/primandproper/platform-go/v16/webhooks/config"
+	"github.com/primandproper/platform-go/v16/webhooks/recordinghooks"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 )

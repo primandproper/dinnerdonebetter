@@ -15,8 +15,8 @@ payload's own field name. So this package is the constructor and nothing more.
 package identitystore
 
 import (
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
 )
 
 // Hooks is platform's identity.RecordingHooks.

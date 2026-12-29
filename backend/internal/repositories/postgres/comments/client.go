@@ -15,8 +15,8 @@ package comments
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformcomments "github.com/primandproper/platform-go/v15/comments"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
+	platformcomments "github.com/primandproper/platform-go/v16/comments"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

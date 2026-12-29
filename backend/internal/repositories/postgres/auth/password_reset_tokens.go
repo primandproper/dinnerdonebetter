@@ -3,8 +3,8 @@ package auth
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/tracing"

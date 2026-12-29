@@ -10,10 +10,10 @@ import (
 	internalopssvc "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/services/internalops"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/localdev"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
-	webhookspb "github.com/primandproper/platform-go/v15/webhooks/webhookspb"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
+	webhookspb "github.com/primandproper/platform-go/v16/webhooks/webhookspb"
 	"github.com/primandproper/primitives-go/v3/pointer"
 
 	"github.com/pquerna/otp/totp"

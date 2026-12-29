@@ -6,8 +6,8 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	"github.com/primandproper/platform-go/v15/webhooks"
-	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	webhookscfg "github.com/primandproper/platform-go/v16/webhooks/config"
 	circuitbreakingcfg "github.com/primandproper/primitives-go/v3/circuitbreaking/config"
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"

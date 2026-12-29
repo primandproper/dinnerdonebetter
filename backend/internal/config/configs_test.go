@@ -10,9 +10,9 @@ import (
 
 	queuescfg "github.com/primandproper/dinnerdonebetter/backend/internal/queues/config"
 
-	meteringcfg "github.com/primandproper/platform-go/v15/metering/config"
-	"github.com/primandproper/platform-go/v15/service"
-	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
+	meteringcfg "github.com/primandproper/platform-go/v16/metering/config"
+	"github.com/primandproper/platform-go/v16/service"
+	webhookscfg "github.com/primandproper/platform-go/v16/webhooks/config"
 	analyticscfg "github.com/primandproper/primitives-go/v3/analytics/config"
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	databasecfg "github.com/primandproper/primitives-go/v3/database/config"

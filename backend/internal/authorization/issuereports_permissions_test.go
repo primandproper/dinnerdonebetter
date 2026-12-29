@@ -3,7 +3,7 @@ package authorization
 import (
 	"testing"
 
-	issuereportsgrpc "github.com/primandproper/platform-go/v15/issuereports/grpc"
+	issuereportsgrpc "github.com/primandproper/platform-go/v16/issuereports/grpc"
 	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
 
 	"github.com/stretchr/testify/assert"

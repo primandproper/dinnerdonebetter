@@ -3,7 +3,7 @@ package localdev
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/tracing"

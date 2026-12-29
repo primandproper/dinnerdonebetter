@@ -5,9 +5,9 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/webhooks/catalog"
 
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	platformwebhooks "github.com/primandproper/platform-go/v15/webhooks"
-	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	platformwebhooks "github.com/primandproper/platform-go/v16/webhooks"
+	webhookscfg "github.com/primandproper/platform-go/v16/webhooks/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

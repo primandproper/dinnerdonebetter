@@ -17,8 +17,8 @@ package searchindexes
 import (
 	"context"
 
-	searchsync "github.com/primandproper/platform-go/v15/searchsync"
-	syncsource "github.com/primandproper/platform-go/v15/searchsync/source"
+	searchsync "github.com/primandproper/platform-go/v16/searchsync"
+	syncsource "github.com/primandproper/platform-go/v16/searchsync/source"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

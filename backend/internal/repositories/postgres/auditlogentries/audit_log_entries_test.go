@@ -10,8 +10,8 @@ import (
 	identityfakes "github.com/primandproper/dinnerdonebetter/backend/internal/domain/identity/fakes"
 	pgtesting "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/testing"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	identity "github.com/primandproper/platform-go/v15/identity"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	identity "github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/identifiers"
 	"github.com/primandproper/primitives-go/v3/tenancy"

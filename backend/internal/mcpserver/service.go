@@ -14,8 +14,8 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/mcptools"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/services/auth/grpc/interceptors"
 
-	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
+	oauth2servercfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	baseoauth2cfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"
 	"github.com/primandproper/primitives-go/v3/authentication/totp"

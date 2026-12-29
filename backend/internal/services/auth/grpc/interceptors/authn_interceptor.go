@@ -16,9 +16,9 @@ import (
 	signinbuild "github.com/primandproper/dinnerdonebetter/backend/internal/build/signin"
 	waitlistsbuild "github.com/primandproper/dinnerdonebetter/backend/internal/build/waitlists"
 
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
-	"github.com/primandproper/platform-go/v15/callers"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/callers"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 
 	"google.golang.org/grpc"

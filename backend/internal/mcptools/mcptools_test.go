@@ -9,8 +9,8 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 	identityfakes "github.com/primandproper/dinnerdonebetter/backend/internal/domain/identity/fakes"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/callers"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	oauth2mcp "github.com/primandproper/primitives-go/v3/authentication/oauth2server/mcp"
 	"github.com/primandproper/primitives-go/v3/database"

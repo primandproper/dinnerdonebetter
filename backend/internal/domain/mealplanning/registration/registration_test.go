@@ -11,7 +11,7 @@ import (
 	mockmanagers "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/managers/mock"
 	mealplanningsvc "github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/grpc"
 
-	platformcomments "github.com/primandproper/platform-go/v15/comments"
+	platformcomments "github.com/primandproper/platform-go/v16/comments"
 	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
 	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 	"github.com/primandproper/primitives-go/v3/tenancy"

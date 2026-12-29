@@ -17,9 +17,9 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	platformsettings "github.com/primandproper/platform-go/v15/settings"
-	settingscfg "github.com/primandproper/platform-go/v15/settings/config"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	platformsettings "github.com/primandproper/platform-go/v16/settings"
+	settingscfg "github.com/primandproper/platform-go/v16/settings/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

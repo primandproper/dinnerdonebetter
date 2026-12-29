@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 
-	webauthncfg "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/config"
+	webauthncfg "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/config"
 	"github.com/primandproper/primitives-go/v3/authentication/tokens"
 	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
 	platformconfig "github.com/primandproper/primitives-go/v3/config"

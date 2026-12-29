@@ -17,9 +17,9 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformnotifications "github.com/primandproper/platform-go/v15/notifications"
-	notificationscfg "github.com/primandproper/platform-go/v15/notifications/config"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
+	platformnotifications "github.com/primandproper/platform-go/v16/notifications"
+	notificationscfg "github.com/primandproper/platform-go/v16/notifications/config"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

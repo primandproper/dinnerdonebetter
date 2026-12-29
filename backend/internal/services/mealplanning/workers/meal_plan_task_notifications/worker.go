@@ -10,8 +10,8 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/workers"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/notifications/push"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/notifications/push"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformnotifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
 	"github.com/primandproper/primitives-go/v3/observability"

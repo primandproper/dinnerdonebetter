@@ -7,7 +7,7 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/waitlists"
 
-	platformwaitlists "github.com/primandproper/platform-go/v15/waitlists"
+	platformwaitlists "github.com/primandproper/platform-go/v16/waitlists"
 	"github.com/primandproper/primitives-go/v3/fake"
 	"github.com/primandproper/primitives-go/v3/filtering"
 	"github.com/primandproper/primitives-go/v3/tenancy"

@@ -1,9 +1,9 @@
 package dbcleaner
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin/devices"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin/devices"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

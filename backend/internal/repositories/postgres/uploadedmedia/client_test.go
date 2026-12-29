@@ -11,8 +11,8 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/migrations"
 	pgtesting "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/testing"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/mediaregistry"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/postgres"
 	"github.com/primandproper/primitives-go/v3/identifiers"

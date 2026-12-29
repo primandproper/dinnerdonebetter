@@ -7,9 +7,9 @@ import (
 
 	queuescfg "github.com/primandproper/dinnerdonebetter/backend/internal/queues/config"
 
-	auditcfg "github.com/primandproper/platform-go/v15/audit/config"
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/service"
+	auditcfg "github.com/primandproper/platform-go/v16/audit/config"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/service"
 	jobscfg "github.com/primandproper/primitives-go/v3/jobs/config"
 	notificationscfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
 	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"

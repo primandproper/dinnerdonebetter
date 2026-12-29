@@ -12,8 +12,8 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/mcptools"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/authentication/signin"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	"github.com/primandproper/primitives-go/v3/authentication/totp"
 	"github.com/primandproper/primitives-go/v3/database"

@@ -10,7 +10,7 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/fakes"
 	pgtesting "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/testing"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
 	"github.com/primandproper/primitives-go/v3/fake"
 	"github.com/primandproper/primitives-go/v3/filtering"
 

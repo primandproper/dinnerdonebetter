@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/authserver"
-	signingrpc "github.com/primandproper/platform-go/v15/authentication/signin/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/authserver"
+	signingrpc "github.com/primandproper/platform-go/v16/authentication/signin/grpc"
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 )

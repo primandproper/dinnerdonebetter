@@ -5,7 +5,7 @@ package fakes
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/settings"
 
-	platformsettings "github.com/primandproper/platform-go/v15/settings"
+	platformsettings "github.com/primandproper/platform-go/v16/settings"
 	"github.com/primandproper/primitives-go/v3/fake"
 	"github.com/primandproper/primitives-go/v3/filtering"
 	"github.com/primandproper/primitives-go/v3/pointer"

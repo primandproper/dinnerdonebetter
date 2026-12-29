@@ -10,9 +10,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/migrations"
 	pgtesting "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/testing"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	platformwebhooks "github.com/primandproper/platform-go/v15/webhooks"
-	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	platformwebhooks "github.com/primandproper/platform-go/v16/webhooks"
+	webhookscfg "github.com/primandproper/platform-go/v16/webhooks/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/postgres"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"

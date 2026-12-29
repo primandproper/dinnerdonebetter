@@ -1,7 +1,7 @@
 package authentication
 
 import (
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
 	platformauth "github.com/primandproper/primitives-go/v3/authentication"
 	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

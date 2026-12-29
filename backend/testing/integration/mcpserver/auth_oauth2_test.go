@@ -6,10 +6,10 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning"
 
-	platformissuereports "github.com/primandproper/platform-go/v15/issuereports"
-	issuereportsmcp "github.com/primandproper/platform-go/v15/issuereports/mcp"
-	waitlistsmcp "github.com/primandproper/platform-go/v15/waitlists/mcp"
-	webhooksmcp "github.com/primandproper/platform-go/v15/webhooks/mcp"
+	platformissuereports "github.com/primandproper/platform-go/v16/issuereports"
+	issuereportsmcp "github.com/primandproper/platform-go/v16/issuereports/mcp"
+	waitlistsmcp "github.com/primandproper/platform-go/v16/waitlists/mcp"
+	webhooksmcp "github.com/primandproper/platform-go/v16/webhooks/mcp"
 	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
 	"github.com/primandproper/primitives-go/v3/filtering"
 

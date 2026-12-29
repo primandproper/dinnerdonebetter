@@ -6,7 +6,7 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication/sessions"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
-	billingpb "github.com/primandproper/platform-go/v15/billing/billingpb"
+	billingpb "github.com/primandproper/platform-go/v16/billing/billingpb"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/idempotency"

@@ -13,7 +13,7 @@ import (
 
 	types "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/types"
 
-	mediaregistrypb "github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb"
+	mediaregistrypb "github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb"
 	filteringpb "github.com/primandproper/primitives-go/v3/filtering/filteringpb"
 
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"

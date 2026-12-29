@@ -15,8 +15,8 @@ package waitlists
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	platformwaitlists "github.com/primandproper/platform-go/v15/waitlists"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	platformwaitlists "github.com/primandproper/platform-go/v16/waitlists"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

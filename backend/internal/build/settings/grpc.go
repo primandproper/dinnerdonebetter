@@ -20,10 +20,10 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication/sessions"
 
-	"github.com/primandproper/platform-go/v15/callers"
-	platformsettings "github.com/primandproper/platform-go/v15/settings"
-	settingsgrpc "github.com/primandproper/platform-go/v15/settings/grpc"
-	"github.com/primandproper/platform-go/v15/settings/settingspb"
+	"github.com/primandproper/platform-go/v16/callers"
+	platformsettings "github.com/primandproper/platform-go/v16/settings"
+	settingsgrpc "github.com/primandproper/platform-go/v16/settings/grpc"
+	"github.com/primandproper/platform-go/v16/settings/settingspb"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

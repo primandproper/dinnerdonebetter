@@ -18,11 +18,11 @@ import (
 	queuescfg "github.com/primandproper/dinnerdonebetter/backend/internal/queues/config"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/recordingspine"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/platform-go/v15/outbox"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	"github.com/primandproper/platform-go/v15/webhooks"
-	webhooksmock "github.com/primandproper/platform-go/v15/webhooks/mock"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/platform-go/v16/outbox"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	webhooksmock "github.com/primandproper/platform-go/v16/webhooks/mock"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 

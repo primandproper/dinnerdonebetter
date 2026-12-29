@@ -14,9 +14,9 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	mealplanningmock "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/mocks"
 
-	"github.com/primandproper/platform-go/v15/identity"
-	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/identity"
+	identitymock "github.com/primandproper/platform-go/v16/identity/mock"
+	"github.com/primandproper/platform-go/v16/webhooks"
 	"github.com/primandproper/primitives-go/v3/database"
 	mockdatabase "github.com/primandproper/primitives-go/v3/database/mock"
 	"github.com/primandproper/primitives-go/v3/fake"

@@ -1,7 +1,7 @@
 package fakes
 
 import (
-	platformcomments "github.com/primandproper/platform-go/v15/comments"
+	platformcomments "github.com/primandproper/platform-go/v16/comments"
 	"github.com/primandproper/primitives-go/v3/fake"
 	"github.com/primandproper/primitives-go/v3/filtering"
 	"github.com/primandproper/primitives-go/v3/tenancy"

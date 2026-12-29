@@ -3,7 +3,7 @@ package config
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformdataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
+	platformdataprivacycfg "github.com/primandproper/platform-go/v16/dataprivacy/config"
 	"github.com/primandproper/primitives-go/v3/compression"
 	"github.com/primandproper/primitives-go/v3/cryptography/encryption"
 	"github.com/primandproper/primitives-go/v3/database/dialect"

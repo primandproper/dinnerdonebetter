@@ -25,9 +25,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/services/auth/grpc/interceptors"
 	"github.com/primandproper/dinnerdonebetter/backend/pkg/client"
 
-	"github.com/primandproper/platform-go/v15/authentication/signin/signinpb"
-	identity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/identity/identitypb"
+	"github.com/primandproper/platform-go/v16/authentication/signin/signinpb"
+	identity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/identity/identitypb"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/identifiers"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"

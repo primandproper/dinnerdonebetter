@@ -5,9 +5,9 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/datachanges"
 
-	"github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/searchsync"
+	"github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/searchsync"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

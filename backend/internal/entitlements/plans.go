@@ -1,9 +1,9 @@
 package entitlements
 
 import (
-	"github.com/primandproper/platform-go/v15/billing"
-	"github.com/primandproper/platform-go/v15/billing/plans"
-	platformentitlements "github.com/primandproper/platform-go/v15/entitlements"
+	"github.com/primandproper/platform-go/v16/billing"
+	"github.com/primandproper/platform-go/v16/billing/plans"
+	platformentitlements "github.com/primandproper/platform-go/v16/entitlements"
 	"github.com/primandproper/primitives-go/v3/capitalism"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/tenancy"

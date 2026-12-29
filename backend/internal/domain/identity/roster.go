@@ -3,7 +3,7 @@ package identity
 import (
 	"context"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/tenancy"
 )

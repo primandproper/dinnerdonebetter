@@ -25,11 +25,11 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication"
 
-	platformpasswordreset "github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	passwordresetgrpc "github.com/primandproper/platform-go/v15/authentication/passwordreset/grpc"
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset/passwordresetpb"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/notifications/mail"
+	platformpasswordreset "github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	passwordresetgrpc "github.com/primandproper/platform-go/v16/authentication/passwordreset/grpc"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset/passwordresetpb"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/notifications/mail"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

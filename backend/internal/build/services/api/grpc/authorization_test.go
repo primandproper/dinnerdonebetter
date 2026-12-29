@@ -9,8 +9,8 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/services/auth/grpc/interceptors"
 
-	billingpb "github.com/primandproper/platform-go/v15/billing/billingpb"
-	billinggrpc "github.com/primandproper/platform-go/v15/billing/grpc"
+	billingpb "github.com/primandproper/platform-go/v16/billing/billingpb"
+	billinggrpc "github.com/primandproper/platform-go/v16/billing/grpc"
 	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
 	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
 	"github.com/primandproper/primitives-go/v3/authorization/static"

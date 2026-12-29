@@ -5,10 +5,10 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/notifications/push"
-	"github.com/primandproper/platform-go/v15/workqueue"
-	workqueuecfg "github.com/primandproper/platform-go/v15/workqueue/config"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/notifications/push"
+	"github.com/primandproper/platform-go/v16/workqueue"
+	workqueuecfg "github.com/primandproper/platform-go/v16/workqueue/config"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

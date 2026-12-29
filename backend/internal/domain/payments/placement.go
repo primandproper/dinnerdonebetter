@@ -3,9 +3,9 @@ package payments
 import (
 	"context"
 
-	"github.com/primandproper/platform-go/v15/billing"
-	billingsync "github.com/primandproper/platform-go/v15/billing/sync"
-	"github.com/primandproper/platform-go/v15/identity"
+	"github.com/primandproper/platform-go/v16/billing"
+	billingsync "github.com/primandproper/platform-go/v16/billing/sync"
+	"github.com/primandproper/platform-go/v16/identity"
 	"github.com/primandproper/primitives-go/v3/capitalism"
 	"github.com/primandproper/primitives-go/v3/database"
 	platformerrors "github.com/primandproper/primitives-go/v3/errors"

@@ -6,7 +6,7 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/filtering"
 	"github.com/primandproper/primitives-go/v3/tenancy"

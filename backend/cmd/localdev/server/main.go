@@ -14,9 +14,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/oauth"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/localdev"
 
-	platformoauth2clients "github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	platformsettings "github.com/primandproper/platform-go/v15/settings"
+	platformoauth2clients "github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	platformsettings "github.com/primandproper/platform-go/v16/settings"
 	"github.com/primandproper/primitives-go/v3/authentication/argon2"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability/logging"

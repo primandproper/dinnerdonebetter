@@ -10,9 +10,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/identity/fakes"
 	queuemessages "github.com/primandproper/dinnerdonebetter/backend/internal/queues/messages"
 
-	platformdataprivacy "github.com/primandproper/platform-go/v15/dataprivacy"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	identitymock "github.com/primandproper/platform-go/v15/identity/mock"
+	platformdataprivacy "github.com/primandproper/platform-go/v16/dataprivacy"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	identitymock "github.com/primandproper/platform-go/v16/identity/mock"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/database/dialect"
 	mockdatabase "github.com/primandproper/primitives-go/v3/database/mock"

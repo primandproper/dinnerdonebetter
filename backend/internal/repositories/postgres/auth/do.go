@@ -1,10 +1,10 @@
 package auth
 
 import (
-	"github.com/primandproper/platform-go/v15/authentication/passwordreset"
-	"github.com/primandproper/platform-go/v15/authentication/signin/devices"
-	"github.com/primandproper/platform-go/v15/authentication/signin/refreshtokens"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
+	"github.com/primandproper/platform-go/v16/authentication/passwordreset"
+	"github.com/primandproper/platform-go/v16/authentication/signin/devices"
+	"github.com/primandproper/platform-go/v16/authentication/signin/refreshtokens"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	"github.com/primandproper/primitives-go/v3/observability/metrics"

@@ -19,8 +19,8 @@ var grpcImports = map[string]string{
 	grpcDomain:            fmt.Sprintf(domainImportPath, grpcDomain),
 	grpcMessagesQualifier: "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/services/mealplanning",
 	"converters":          "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/converters",
-	"mediaregistrygrpc":   "github.com/primandproper/platform-go/v15/mediaregistry/grpc",
-	"mediaregistrypb":     "github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb",
+	"mediaregistrygrpc":   "github.com/primandproper/platform-go/v16/mediaregistry/grpc",
+	"mediaregistrypb":     "github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb",
 	"pointer":             "github.com/primandproper/primitives-go/v3/pointer",
 }
 

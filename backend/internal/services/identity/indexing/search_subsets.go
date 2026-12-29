@@ -1,7 +1,7 @@
 package indexing
 
 import (
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
 	textsearch "github.com/primandproper/primitives-go/v3/search/text"
 )
 

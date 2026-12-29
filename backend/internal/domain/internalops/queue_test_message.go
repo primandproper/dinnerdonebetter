@@ -6,7 +6,7 @@ import (
 
 	queuemessages "github.com/primandproper/dinnerdonebetter/backend/internal/queues/messages"
 
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/webhooks"
 	notifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
 )
 

@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	searchsync "github.com/primandproper/platform-go/v15/searchsync"
-	syncsource "github.com/primandproper/platform-go/v15/searchsync/source"
+	searchsync "github.com/primandproper/platform-go/v16/searchsync"
+	syncsource "github.com/primandproper/platform-go/v16/searchsync/source"
 	"github.com/primandproper/primitives-go/v3/fake"
 	"github.com/primandproper/primitives-go/v3/observability/logging"
 	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"

@@ -19,7 +19,7 @@ package config
 import (
 	"context"
 
-	platformdataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
+	platformdataprivacycfg "github.com/primandproper/platform-go/v16/dataprivacy/config"
 	"github.com/primandproper/primitives-go/v3/compression"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"

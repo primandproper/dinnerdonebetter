@@ -8,9 +8,9 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/identity"
 
-	platformnotifs "github.com/primandproper/platform-go/v15/notifications"
-	platformnotificationsmock "github.com/primandproper/platform-go/v15/notifications/mock"
-	"github.com/primandproper/platform-go/v15/notifications/push"
+	platformnotifs "github.com/primandproper/platform-go/v16/notifications"
+	platformnotificationsmock "github.com/primandproper/platform-go/v16/notifications/mock"
+	"github.com/primandproper/platform-go/v16/notifications/push"
 	"github.com/primandproper/primitives-go/v3/database"
 	"github.com/primandproper/primitives-go/v3/fake"
 	notifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
