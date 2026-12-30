@@ -7,9 +7,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/webhooks/catalog"
 
-	"github.com/primandproper/platform-go/v15/outbox"
-	"github.com/primandproper/platform-go/v15/searchsync"
-	"github.com/primandproper/platform-go/v15/webhooks"
+	"github.com/primandproper/platform-go/v16/outbox"
+	"github.com/primandproper/platform-go/v16/searchsync"
+	"github.com/primandproper/platform-go/v16/webhooks"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

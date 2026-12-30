@@ -8,9 +8,9 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 	queuemessages "github.com/primandproper/dinnerdonebetter/backend/internal/queues/messages"
 
-	"github.com/primandproper/primitives-go/v2/email"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/email"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 const (
@@ -66,7 +66,7 @@ func (j *Job) Do(ctx context.Context) error {
 		HTMLContent: fmt.Sprintf("<p>Test sent at %s</p>", sentAt),
 	}
 
-	if err := j.emailer.SendEmail(ctx, &msg.OutboundEmailMessage); err != nil {
+	if _, err := j.emailer.SendEmail(ctx, &msg.OutboundEmailMessage); err != nil {
 		j.logger.Error("sending deliverability test email", err)
 		return fmt.Errorf("sending email: %w", err)
 	}

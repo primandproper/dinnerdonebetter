@@ -16,14 +16,14 @@ import (
 	notificationsstore "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/notificationsstore"
 	paymentsrepo "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/payments"
 
-	platformoauth2clients "github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	"github.com/primandproper/platform-go/v15/billing"
-	platformnotifications "github.com/primandproper/platform-go/v15/notifications"
-	"github.com/primandproper/platform-go/v15/service"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	msgconfig "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
+	platformoauth2clients "github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	"github.com/primandproper/platform-go/v16/billing"
+	platformnotifications "github.com/primandproper/platform-go/v16/notifications"
+	"github.com/primandproper/platform-go/v16/service"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	msgconfig "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
 )
 
 const (

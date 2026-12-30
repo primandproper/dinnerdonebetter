@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	platformcomments "github.com/primandproper/platform-go/v15/comments"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformcomments "github.com/primandproper/platform-go/v16/comments"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

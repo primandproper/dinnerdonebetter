@@ -2,18 +2,19 @@ package authentication
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"testing"
 
-	platformoauth2clients "github.com/primandproper/platform-go/v15/authentication/oauth2clients"
-	"github.com/primandproper/platform-go/v15/authentication/oauth2clients/authserver"
-	oauth2clientsmock "github.com/primandproper/platform-go/v15/authentication/oauth2clients/mock"
-	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	databasemock "github.com/primandproper/primitives-go/v2/database/mock"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	platformoauth2clients "github.com/primandproper/platform-go/v16/authentication/oauth2clients"
+	"github.com/primandproper/platform-go/v16/authentication/oauth2clients/authserver"
+	oauth2clientsmock "github.com/primandproper/platform-go/v16/authentication/oauth2clients/mock"
+	oauth2servercfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	databasemock "github.com/primandproper/primitives-go/v3/database/mock"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -36,7 +37,9 @@ func buildTestOAuth2Server(t *testing.T, clients platformoauth2clients.Store) *o
 
 	store, err := oauth2servercfg.NewStore(t.Context(), cfg, nil)
 	require.NoError(t, err)
-	t.Cleanup(func() { assert.NoError(t, store.Close()) })
+	if closer, ok := store.(io.Closer); ok {
+		t.Cleanup(func() { assert.NoError(t, closer.Close()) })
+	}
 
 	registry, err := authserver.NewStore(store, clients, &databasemock.ClientMock{})
 	require.NoError(t, err)

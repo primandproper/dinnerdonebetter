@@ -8,9 +8,9 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/pkg/client"
 
-	auditgrpc "github.com/primandproper/platform-go/v15/audit/auditpb"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
+	auditgrpc "github.com/primandproper/platform-go/v16/audit/auditpb"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

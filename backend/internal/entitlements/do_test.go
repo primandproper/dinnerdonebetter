@@ -6,9 +6,9 @@ import (
 
 	appmetering "github.com/primandproper/dinnerdonebetter/backend/internal/metering"
 
-	platformentitlements "github.com/primandproper/platform-go/v15/entitlements"
-	entitlementscfg "github.com/primandproper/platform-go/v15/entitlements/config"
-	platformmetering "github.com/primandproper/platform-go/v15/metering"
+	platformentitlements "github.com/primandproper/platform-go/v16/entitlements"
+	entitlementscfg "github.com/primandproper/platform-go/v16/entitlements/config"
+	platformmetering "github.com/primandproper/platform-go/v16/metering"
 
 	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/assert"

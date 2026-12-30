@@ -8,12 +8,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -59,7 +60,14 @@ func (q *repository) GetRecipeRating(ctx context.Context, recipeID, recipeRating
 		return nil, observability.PrepareAndLogError(err, logger, span, "fetching recipe rating")
 	}
 
-	return recipeRatingFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := recipeRatingFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetRecipeRatingsForRecipe fetches a list of recipe ratings from the database that meet a particular filter.
@@ -92,15 +100,21 @@ func (q *repository) GetRecipeRatingsForRecipe(ctx context.Context, recipeID str
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe ratings list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
-		recipeRatingFromListRow,
+		collecting(&conversions, recipeRatingFromListRow),
 		func(result *generated.GetRecipeRatingsForRecipeRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(rr *types.RecipeRating) string { return rr.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -135,10 +149,12 @@ func (q *repository) GetRecipeRatingsForUser(ctx context.Context, userID string,
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe ratings list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetRecipeRatingsForUserRow) *types.RecipeRating {
-			return recipeRatingFromListRow((*generated.GetRecipeRatingsForRecipeRow)(result))
+			return recipeRatingFromListRow(&conversions, (*generated.GetRecipeRatingsForRecipeRow)(result))
 		},
 		func(result *generated.GetRecipeRatingsForUserRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -146,6 +162,10 @@ func (q *repository) GetRecipeRatingsForUser(ctx context.Context, userID string,
 		func(rr *types.RecipeRating) string { return rr.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -171,11 +191,11 @@ func (q *repository) CreateRecipeRating(ctx context.Context, input *types.Recipe
 			BelongsToRecipe: input.BelongsToRecipe,
 			Notes:           input.Notes,
 			CreatedByUser:   input.CreatedByUser,
-			Taste:           database.NullStringFromFloat32(input.Taste),
-			Difficulty:      database.NullStringFromFloat32(input.Difficulty),
-			Cleanup:         database.NullStringFromFloat32(input.Cleanup),
-			Instructions:    database.NullStringFromFloat32(input.Instructions),
-			Overall:         database.NullStringFromFloat32(input.Overall),
+			Taste:           nullable.NullStringFromFloat32(input.Taste),
+			Difficulty:      nullable.NullStringFromFloat32(input.Difficulty),
+			Cleanup:         nullable.NullStringFromFloat32(input.Cleanup),
+			Instructions:    nullable.NullStringFromFloat32(input.Instructions),
+			Overall:         nullable.NullStringFromFloat32(input.Overall),
 		})
 	}); err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing recipe rating creation query")
@@ -217,11 +237,11 @@ func (q *repository) UpdateRecipeRating(ctx context.Context, updated *types.Reci
 	}, func(tx database.Tx) error {
 		_, updateErr := q.generatedQuerier.UpdateRecipeRating(ctx, tx, &generated.UpdateRecipeRatingParams{
 			BelongsToRecipe: updated.BelongsToRecipe,
-			Taste:           database.NullStringFromFloat32(updated.Taste),
-			Difficulty:      database.NullStringFromFloat32(updated.Difficulty),
-			Cleanup:         database.NullStringFromFloat32(updated.Cleanup),
-			Instructions:    database.NullStringFromFloat32(updated.Instructions),
-			Overall:         database.NullStringFromFloat32(updated.Overall),
+			Taste:           nullable.NullStringFromFloat32(updated.Taste),
+			Difficulty:      nullable.NullStringFromFloat32(updated.Difficulty),
+			Cleanup:         nullable.NullStringFromFloat32(updated.Cleanup),
+			Instructions:    nullable.NullStringFromFloat32(updated.Instructions),
+			Overall:         nullable.NullStringFromFloat32(updated.Overall),
 			Notes:           updated.Notes,
 			ID:              updated.ID,
 		})
@@ -272,39 +292,39 @@ func (q *repository) ArchiveRecipeRating(ctx context.Context, recipeID, recipeRa
 
 // recipeRatingFromRow maps a recipe rating row to its domain type. The single-rating read returns
 // the table model, generated.RecipeRatings; the paginated reads go through recipeRatingFromListRow.
-func recipeRatingFromRow(result *generated.RecipeRatings) *types.RecipeRating {
+func recipeRatingFromRow(conversions *nullable.Conversions, result *generated.RecipeRatings) *types.RecipeRating {
 	return &types.RecipeRating{
 		CreatedAt:       result.CreatedAt,
-		LastUpdatedAt:   database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:      database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:   nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:      nullable.TimePointerFromNullTime(result.ArchivedAt),
 		Notes:           result.Notes,
 		ID:              result.ID,
 		BelongsToRecipe: result.BelongsToRecipe,
 		CreatedByUser:   result.CreatedByUser,
-		Taste:           database.Float32FromNullString(result.Taste),
-		Instructions:    database.Float32FromNullString(result.Instructions),
-		Overall:         database.Float32FromNullString(result.Overall),
-		Cleanup:         database.Float32FromNullString(result.Cleanup),
-		Difficulty:      database.Float32FromNullString(result.Difficulty),
+		Taste:           conversions.Value(nullable.Float32FromNullString(result.Taste)),
+		Instructions:    conversions.Value(nullable.Float32FromNullString(result.Instructions)),
+		Overall:         conversions.Value(nullable.Float32FromNullString(result.Overall)),
+		Cleanup:         conversions.Value(nullable.Float32FromNullString(result.Cleanup)),
+		Difficulty:      conversions.Value(nullable.Float32FromNullString(result.Difficulty)),
 	}
 }
 
 // recipeRatingFromListRow is recipeRatingFromRow for the paginated reads, whose rows also carry the
 // filtered and total counts. The by-recipe and by-user reads select the same columns, so the
 // by-user row converts to generated.GetRecipeRatingsForRecipeRow.
-func recipeRatingFromListRow(result *generated.GetRecipeRatingsForRecipeRow) *types.RecipeRating {
+func recipeRatingFromListRow(conversions *nullable.Conversions, result *generated.GetRecipeRatingsForRecipeRow) *types.RecipeRating {
 	return &types.RecipeRating{
 		CreatedAt:       result.CreatedAt,
-		LastUpdatedAt:   database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:      database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:   nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:      nullable.TimePointerFromNullTime(result.ArchivedAt),
 		Notes:           result.Notes,
 		ID:              result.ID,
 		BelongsToRecipe: result.BelongsToRecipe,
 		CreatedByUser:   result.CreatedByUser,
-		Taste:           database.Float32FromNullString(result.Taste),
-		Instructions:    database.Float32FromNullString(result.Instructions),
-		Overall:         database.Float32FromNullString(result.Overall),
-		Cleanup:         database.Float32FromNullString(result.Cleanup),
-		Difficulty:      database.Float32FromNullString(result.Difficulty),
+		Taste:           conversions.Value(nullable.Float32FromNullString(result.Taste)),
+		Instructions:    conversions.Value(nullable.Float32FromNullString(result.Instructions)),
+		Overall:         conversions.Value(nullable.Float32FromNullString(result.Overall)),
+		Cleanup:         conversions.Value(nullable.Float32FromNullString(result.Cleanup)),
+		Difficulty:      conversions.Value(nullable.Float32FromNullString(result.Difficulty)),
 	}
 }

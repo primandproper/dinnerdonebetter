@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -52,7 +53,14 @@ func (q *repository) GetValidPreparationInstrument(ctx context.Context, validPre
 		return nil, observability.PrepareError(err, span, "getting valid preparation instrument")
 	}
 
-	return validPreparationInstrumentFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := validPreparationInstrumentFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareError(conversionErr, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetValidPreparationInstruments fetches a list of valid preparation instruments from the database that meet a particular filter.
@@ -79,15 +87,21 @@ func (q *repository) GetValidPreparationInstruments(ctx context.Context, filter 
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid preparation instruments list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
-		validPreparationInstrumentFromListRow,
+		collecting(&conversions, validPreparationInstrumentFromListRow),
 		func(result *generated.GetValidPreparationInstrumentsRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(vpi *mealplanning.ValidPreparationInstrument) string { return vpi.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -122,10 +136,12 @@ func (q *repository) GetValidPreparationInstrumentsForPreparation(ctx context.Co
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid preparation instruments list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetValidPreparationInstrumentsForPreparationRow) *mealplanning.ValidPreparationInstrument {
-			return validPreparationInstrumentFromListRow((*generated.GetValidPreparationInstrumentsRow)(result))
+			return validPreparationInstrumentFromListRow(&conversions, (*generated.GetValidPreparationInstrumentsRow)(result))
 		},
 		func(result *generated.GetValidPreparationInstrumentsForPreparationRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -133,6 +149,10 @@ func (q *repository) GetValidPreparationInstrumentsForPreparation(ctx context.Co
 		func(vpi *mealplanning.ValidPreparationInstrument) string { return vpi.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -167,10 +187,12 @@ func (q *repository) GetValidPreparationInstrumentsForInstrument(ctx context.Con
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid preparation instruments list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetValidPreparationInstrumentsForInstrumentRow) *mealplanning.ValidPreparationInstrument {
-			return validPreparationInstrumentFromListRow((*generated.GetValidPreparationInstrumentsRow)(result))
+			return validPreparationInstrumentFromListRow(&conversions, (*generated.GetValidPreparationInstrumentsRow)(result))
 		},
 		func(result *generated.GetValidPreparationInstrumentsForInstrumentRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
@@ -178,6 +200,10 @@ func (q *repository) GetValidPreparationInstrumentsForInstrument(ctx context.Con
 		func(vpi *mealplanning.ValidPreparationInstrument) string { return vpi.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -199,8 +225,14 @@ func (q *repository) GetValidPreparationInstrumentsByIDs(ctx context.Context, id
 	}
 
 	resultMap := make(map[string]*mealplanning.ValidPreparationInstrument, len(results))
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		resultMap[result.ValidPreparationInstrumentID] = validPreparationInstrumentFromRow((*generated.GetValidPreparationInstrumentRow)(result))
+		resultMap[result.ValidPreparationInstrumentID] = validPreparationInstrumentFromRow(&conversions, (*generated.GetValidPreparationInstrumentRow)(result))
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return resultMap, nil
@@ -325,17 +357,17 @@ func (q *repository) ArchiveValidPreparationInstrument(ctx context.Context, vali
 // instrument and preparation, to its domain type. Every read that returns valid preparation
 // instruments by ID selects the same columns, so each of those queries' row types converts to
 // generated.GetValidPreparationInstrumentRow and comes through here.
-func validPreparationInstrumentFromRow(result *generated.GetValidPreparationInstrumentRow) *mealplanning.ValidPreparationInstrument {
+func validPreparationInstrumentFromRow(conversions *nullable.Conversions, result *generated.GetValidPreparationInstrumentRow) *mealplanning.ValidPreparationInstrument {
 	return &mealplanning.ValidPreparationInstrument{
 		CreatedAt:     result.ValidPreparationInstrumentCreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(result.ValidPreparationInstrumentLastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(result.ValidPreparationInstrumentArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidPreparationInstrumentLastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidPreparationInstrumentArchivedAt),
 		ID:            result.ValidPreparationInstrumentID,
 		Notes:         result.ValidPreparationInstrumentNotes,
 		Instrument: mealplanning.ValidInstrument{
 			CreatedAt:                      result.ValidInstrumentCreatedAt,
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
 			IconPath:                       result.ValidInstrumentIconPath,
 			ID:                             result.ValidInstrumentID,
 			Name:                           result.ValidInstrumentName,
@@ -349,13 +381,13 @@ func validPreparationInstrumentFromRow(result *generated.GetValidPreparationInst
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount)),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxIngredientCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount)),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
-			ArchivedAt:                  database.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
-			LastUpdatedAt:               database.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
+			MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount)),
+			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
+			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,
 			PastTense:                   result.ValidPreparationPastTense,
 			ID:                          result.ValidPreparationID,
@@ -376,17 +408,17 @@ func validPreparationInstrumentFromRow(result *generated.GetValidPreparationInst
 // validPreparationInstrumentFromListRow is validPreparationInstrumentFromRow for the paginated
 // reads, whose rows also carry the filtered and total counts and so convert to
 // generated.GetValidPreparationInstrumentsRow instead.
-func validPreparationInstrumentFromListRow(result *generated.GetValidPreparationInstrumentsRow) *mealplanning.ValidPreparationInstrument {
+func validPreparationInstrumentFromListRow(conversions *nullable.Conversions, result *generated.GetValidPreparationInstrumentsRow) *mealplanning.ValidPreparationInstrument {
 	return &mealplanning.ValidPreparationInstrument{
 		CreatedAt:     result.ValidPreparationInstrumentCreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(result.ValidPreparationInstrumentLastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(result.ValidPreparationInstrumentArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidPreparationInstrumentLastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidPreparationInstrumentArchivedAt),
 		ID:            result.ValidPreparationInstrumentID,
 		Notes:         result.ValidPreparationInstrumentNotes,
 		Instrument: mealplanning.ValidInstrument{
 			CreatedAt:                      result.ValidInstrumentCreatedAt,
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
 			IconPath:                       result.ValidInstrumentIconPath,
 			ID:                             result.ValidInstrumentID,
 			Name:                           result.ValidInstrumentName,
@@ -400,13 +432,13 @@ func validPreparationInstrumentFromListRow(result *generated.GetValidPreparation
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount)),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxIngredientCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount)),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
-			ArchivedAt:                  database.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
-			LastUpdatedAt:               database.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
+			MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount)),
+			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
+			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,
 			PastTense:                   result.ValidPreparationPastTense,
 			ID:                          result.ValidPreparationID,

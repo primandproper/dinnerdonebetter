@@ -1,8 +1,8 @@
 package fakes
 
 import (
-	"github.com/primandproper/primitives-go/v2/fake"
-	"github.com/primandproper/primitives-go/v2/pointer"
+	"github.com/primandproper/primitives-go/v3/fake"
+	"github.com/primandproper/primitives-go/v3/pointer"
 )
 
 const exampleQuantity = fake.DefaultPageSize

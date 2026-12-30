@@ -6,11 +6,11 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/recordingspine"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/auditlogentries"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // Spine builds the recording spine a process assembled by hand records and publishes through:

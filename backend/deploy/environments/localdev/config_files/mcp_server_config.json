@@ -7,12 +7,14 @@
 		"provider": "chi"
 	},
 	"observability": {
-		"profiling": {
-			"pprof": {
-				"port": 6060
+		"tracing": {
+			"otelgrpc": {
+				"collector_endpoint": "otel_collector:4317",
+				"insecure": true
 			},
-			"serviceName": "dinner_done_better_mcp_server",
-			"provider": "pprof"
+			"spanCollectionProbability": 1,
+			"service_name": "dinner_done_better_mcp_server",
+			"provider": "otelgrpc"
 		},
 		"logging": {
 			"serviceName": "dinner_done_better_mcp_server",
@@ -20,28 +22,26 @@
 			"otelslog": {
 				"endpointURL": "otel_collector:4317",
 				"insecure": true,
-				"timeout": 3000000000
+				"timeout": "3s"
 			},
 			"provider": "otelslog"
+		},
+		"profiling": {
+			"pprof": {
+				"port": 6060
+			},
+			"serviceName": "dinner_done_better_mcp_server",
+			"provider": "pprof"
 		},
 		"metrics": {
 			"otelgrpc": {
 				"metricsCollectorEndpoint": "otel_collector:4317",
-				"collectionInterval": 1000000000,
+				"collectionInterval": "1s",
 				"insecure": true
 			},
 			"serviceName": "dinner_done_better_mcp_server",
 			"provider": "otelgrpc",
 			"enabled": true
-		},
-		"tracing": {
-			"otelgrpc": {
-				"collector_endpoint": "otel_collector:4317",
-				"insecure": true
-			},
-			"service_name": "dinner_done_better_mcp_server",
-			"provider": "otelgrpc",
-			"spanCollectionProbability": 1
 		}
 	},
 	"meta": {
@@ -57,6 +57,7 @@
 		}
 	},
 	"rateLimiting": {
+		"name": "auth",
 		"provider": "memory",
 		"requestsPerSecond": 10,
 		"burstSize": 50
@@ -68,34 +69,33 @@
 		}
 	},
 	"database": {
+		"connMaxLifetime": "30m0s",
+		"maxIdleConns": 5,
+		"maxOpenConns": 7,
 		"provider": "postgres",
 		"readConnection": {
 			"username": "dbuser",
 			"password": "hunter2",
 			"database": "dinner-done-better",
 			"hostname": "pgdatabase",
-			"port": 5432,
-			"disableSSL": true
+			"sslMode": "disable",
+			"port": 5432
 		},
 		"writeConnection": {
 			"username": "dbuser",
 			"password": "hunter2",
 			"database": "dinner-done-better",
 			"hostname": "pgdatabase",
-			"port": 5432,
-			"disableSSL": true
+			"sslMode": "disable",
+			"port": 5432
 		},
-		"pingWaitPeriod": 1000000000,
+		"pingWaitPeriod": "1s",
 		"maxPingAttempts": 50,
-		"connMaxLifetime": 1800000000000,
-		"maxIdleConns": 5,
-		"maxOpenConns": 7,
-		"debug": true,
 		"logQueries": true,
 		"runMigrations": true
 	},
 	"http": {
-		"startupDeadline": 60000000000,
+		"startupDeadline": "1m0s",
 		"port": 8000
 	}
 }

@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/primandproper/primitives-go/v2/database/querygen"
+	"github.com/primandproper/primitives-go/v3/database/querygen"
 
 	"github.com/cristalhq/builq"
 	"github.com/stretchr/testify/assert"

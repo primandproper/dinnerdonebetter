@@ -10,10 +10,9 @@ import (
 	mockmanagers "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/managers/mock"
 	mealplanninggrpc "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/services/mealplanning"
 
-	"github.com/primandproper/primitives-go/v2/fake"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/filtering/filteringpb"
-	filteringgrpc "github.com/primandproper/primitives-go/v2/filtering/grpc"
+	"github.com/primandproper/primitives-go/v3/fake"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/filtering/filteringpb"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -362,7 +361,7 @@ func TestDecodeQueryFilter(T *testing.T) {
 		_, span := buildServiceImplForMealPlanningTest(t).tracer.StartSpan(t.Context())
 		defer span.End()
 
-		filter, err := decodeQueryFilter(span, &filteringpb.QueryFilter{IncludeArchived: new(true)}, filteringgrpc.ArchivedDenied)
+		filter, err := decodeQueryFilter(span, &filteringpb.QueryFilter{IncludeArchived: new(true)}, filtering.ArchivedDenied)
 		require.NoError(t, err)
 		assert.Nil(t, filter.IncludeArchived)
 	})
@@ -373,7 +372,7 @@ func TestDecodeQueryFilter(T *testing.T) {
 		_, span := buildServiceImplForMealPlanningTest(t).tracer.StartSpan(t.Context())
 		defer span.End()
 
-		filter, err := decodeQueryFilter(span, &filteringpb.QueryFilter{IncludeArchived: new(true)}, filteringgrpc.ArchivedAllowed)
+		filter, err := decodeQueryFilter(span, &filteringpb.QueryFilter{IncludeArchived: new(true)}, filtering.ArchivedAllowed)
 		require.NoError(t, err)
 		require.NotNil(t, filter.IncludeArchived)
 		assert.True(t, *filter.IncludeArchived)

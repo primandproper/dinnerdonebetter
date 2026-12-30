@@ -10,14 +10,14 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/workers"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/platform-go/v15/notifications/push"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformnotifications "github.com/primandproper/primitives-go/v2/notifications/mobile"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/platform-go/v16/notifications/push"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformnotifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	"github.com/hashicorp/go-multierror"
 )
@@ -330,7 +330,7 @@ func (w *Worker) notify(ctx context.Context, logger logging.Logger, mealPlanTask
 	tracing.AttachToSpan(span, "notification.request_type", RequestType)
 
 	result, err := w.fanout.Push(ctx, w.db.Reader(), tenancy.Global(), recipients,
-		platformnotifications.PushMessage{Title: title, Body: body})
+		&platformnotifications.Message{Title: title, Body: body})
 
 	// A nil result is the read that resolves recipients to handsets having failed, which is
 	// the only case where nothing was attempted. Everything else comes back with counts,

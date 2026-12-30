@@ -9,7 +9,7 @@ import (
 	mealplanningcfg "github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/config"
 	paymentscfg "github.com/primandproper/dinnerdonebetter/backend/internal/services/payments/config"
 
-	uploadscfg "github.com/primandproper/primitives-go/v2/uploads/config"
+	uploadscfg "github.com/primandproper/primitives-go/v3/uploads/config"
 
 	"github.com/hashicorp/go-multierror"
 )

@@ -3,12 +3,12 @@ package auditlogentries
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/primitives-go/v3/database"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 // Log is this application's audit log: platform's Recorder and Reader, built together over this

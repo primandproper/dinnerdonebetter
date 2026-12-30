@@ -9,12 +9,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 const (
@@ -72,16 +73,16 @@ func (q *repository) GetAccountInstrumentOwnership(ctx context.Context, accountI
 
 	accountInstrumentOwnership := &types.AccountInstrumentOwnership{
 		CreatedAt:        result.CreatedAt,
-		ArchivedAt:       database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:    database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:       nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:    nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		ID:               result.ID,
 		Notes:            result.Notes,
 		BelongsToAccount: result.BelongsToAccount,
 		Quantity:         uint16(result.Quantity),
 		Instrument: types.ValidInstrument{
 			CreatedAt:                      result.ValidInstrumentCreatedAt,
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
 			IconPath:                       result.ValidInstrumentIconPath,
 			ID:                             result.ValidInstrumentID,
 			Name:                           result.ValidInstrumentName,
@@ -127,16 +128,16 @@ func (q *repository) GetAccountInstrumentOwnerships(ctx context.Context, account
 		func(result *generated.GetAccountInstrumentOwnershipsRow) *types.AccountInstrumentOwnership {
 			return &types.AccountInstrumentOwnership{
 				CreatedAt:        result.CreatedAt,
-				ArchivedAt:       database.TimePointerFromNullTime(result.ArchivedAt),
-				LastUpdatedAt:    database.TimePointerFromNullTime(result.LastUpdatedAt),
+				ArchivedAt:       nullable.TimePointerFromNullTime(result.ArchivedAt),
+				LastUpdatedAt:    nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 				ID:               result.ID,
 				Notes:            result.Notes,
 				BelongsToAccount: result.BelongsToAccount,
 				Quantity:         uint16(result.Quantity),
 				Instrument: types.ValidInstrument{
 					CreatedAt:                      result.ValidInstrumentCreatedAt,
-					LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
-					ArchivedAt:                     database.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
+					LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidInstrumentLastUpdatedAt),
+					ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidInstrumentArchivedAt),
 					IconPath:                       result.ValidInstrumentIconPath,
 					ID:                             result.ValidInstrumentID,
 					Name:                           result.ValidInstrumentName,

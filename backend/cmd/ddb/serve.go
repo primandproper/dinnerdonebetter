@@ -41,7 +41,7 @@ func runServe(cmd *cobra.Command, _ []string) error {
 		return fmt.Errorf("invalid config: %w", err)
 	}
 
-	buildCtx, cancel := context.WithTimeout(ctx, cfg.Service.HTTPServer.StartupDeadline)
+	buildCtx, cancel := context.WithTimeout(ctx, cfg.Service.HTTPServer.StartupDeadline.Duration())
 	defer cancel()
 
 	pillars, err := cfg.Service.Observability.NewPillars(buildCtx)

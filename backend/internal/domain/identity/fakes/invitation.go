@@ -3,10 +3,10 @@ package fakes
 import (
 	"time"
 
-	identity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/fake"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	identity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/primitives-go/v3/fake"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 
 	gofakeit "github.com/brianvoe/gofakeit/v7"
 )

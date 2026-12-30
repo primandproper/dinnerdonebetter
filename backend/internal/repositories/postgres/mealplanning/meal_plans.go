@@ -9,15 +9,16 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	platformrecording "github.com/primandproper/platform-go/v15/recording"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/identifiers"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	platformrecording "github.com/primandproper/platform-go/v16/recording"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/identifiers"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 const (
@@ -81,8 +82,8 @@ func (q *repository) getMealPlan(ctx context.Context, mealPlanID, accountID stri
 	mealPlan := &types.MealPlan{
 		CreatedAt:              result.CreatedAt,
 		VotingDeadline:         result.VotingDeadline,
-		ArchivedAt:             database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:          database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:             nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:          nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		ID:                     result.ID,
 		Status:                 string(result.Status),
 		Notes:                  result.Notes,
@@ -163,8 +164,8 @@ func (q *repository) GetMealPlansForAccount(ctx context.Context, accountID strin
 		data = append(data, &types.MealPlan{
 			CreatedAt:              result.CreatedAt,
 			VotingDeadline:         result.VotingDeadline,
-			ArchivedAt:             database.TimePointerFromNullTime(result.ArchivedAt),
-			LastUpdatedAt:          database.TimePointerFromNullTime(result.LastUpdatedAt),
+			ArchivedAt:             nullable.TimePointerFromNullTime(result.ArchivedAt),
+			LastUpdatedAt:          nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 			ID:                     result.ID,
 			Status:                 string(result.Status),
 			Notes:                  result.Notes,
@@ -319,8 +320,8 @@ func (q *repository) attachEventsToMealPlans(ctx context.Context, mealPlans []*t
 			CreatedAt:         result.CreatedAt,
 			StartsAt:          result.StartsAt,
 			EndsAt:            result.EndsAt,
-			ArchivedAt:        database.TimePointerFromNullTime(result.ArchivedAt),
-			LastUpdatedAt:     database.TimePointerFromNullTime(result.LastUpdatedAt),
+			ArchivedAt:        nullable.TimePointerFromNullTime(result.ArchivedAt),
+			LastUpdatedAt:     nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 			MealName:          string(result.MealName),
 			Notes:             result.Notes,
 			BelongsToMealPlan: result.BelongsToMealPlan,
@@ -576,7 +577,7 @@ func (q *repository) RecordMealPlanTally(ctx context.Context, mealPlan *types.Me
 	return q.WithTransaction(ctx, func(tx database.Tx) error {
 		for _, decision := range tally.Decisions {
 			if err := q.generatedQuerier.FinalizeMealPlanOption(ctx, tx, &generated.FinalizeMealPlanOptionParams{
-				MealPlanEventID: database.NullStringFromString(decision.MealPlanEventID),
+				MealPlanEventID: nullable.NullStringFromString(decision.MealPlanEventID),
 				ID:              decision.MealPlanOptionID,
 				Tiebroken:       decision.Tiebroken,
 			}); err != nil {
@@ -659,7 +660,7 @@ func (q *repository) AttachMealPlanFinalizationSaga(ctx context.Context, mealPla
 		}
 
 		rowsAffected, attachErr := q.generatedQuerier.AttachMealPlanFinalizationSaga(ctx, tx, &generated.AttachMealPlanFinalizationSagaParams{
-			FinalizationSagaID: database.NullStringFromString(id),
+			FinalizationSagaID: nullable.NullStringFromString(id),
 			ID:                 mealPlanID,
 		})
 		if attachErr != nil {

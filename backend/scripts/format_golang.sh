@@ -6,7 +6,7 @@ set -euo pipefail
 
 PROJECT_ROOT="${1:-$(pwd)}"
 
-if sed --version 2>/dev/null | grep -q 'GNU'; then
+if grep -q 'GNU' <<<"$(sed --version 2>/dev/null)"; then
   SED_INPLACE=(sed -i)
 else
   SED_INPLACE=(sed -i '')

@@ -10,11 +10,12 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/types"
 	converters "github.com/primandproper/dinnerdonebetter/backend/internal/services/mealplanning/grpc/converters"
 
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	errorsgrpc "github.com/primandproper/primitives-go/v2/errors/grpc"
-	filteringgrpc "github.com/primandproper/primitives-go/v2/filtering/grpc"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	errorsgrpc "github.com/primandproper/primitives-go/v3/errors/grpc"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	filteringgrpc "github.com/primandproper/primitives-go/v3/filtering/grpc"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"google.golang.org/grpc/codes"
 )
@@ -1337,7 +1338,7 @@ func (s *serviceImpl) GetMealPlanTasks(ctx context.Context, request *mealplannin
 		mealplanningkeys.MealPlanIDKey: request.MealPlanId,
 	}, span, s.logger)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1372,7 +1373,7 @@ func (s *serviceImpl) GetMeals(ctx context.Context, request *mealplanningsvc.Get
 
 	logger := s.logger.WithSpan(span)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}
@@ -1538,7 +1539,7 @@ func (s *serviceImpl) SearchForMeals(ctx context.Context, request *mealplannings
 
 	logger := s.logger.WithSpan(span)
 
-	filter, err := decodeQueryFilter(span, request.Filter, filteringgrpc.ArchivedDenied)
+	filter, err := decodeQueryFilter(span, request.Filter, filtering.ArchivedDenied)
 	if err != nil {
 		return nil, errorsgrpc.PrepareAndLogGRPCStatus(err, logger, span, codes.InvalidArgument, "invalid query filter")
 	}

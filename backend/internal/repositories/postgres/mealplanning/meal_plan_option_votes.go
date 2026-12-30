@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -37,7 +38,7 @@ func (q *repository) MealPlanOptionVoteExists(ctx context.Context, mealPlanID, m
 	result, err := q.generatedQuerier.CheckMealPlanOptionVoteExistence(ctx, q.readDB, &generated.CheckMealPlanOptionVoteExistenceParams{
 		MealPlanOptionID:     mealPlanOptionID,
 		MealPlanOptionVoteID: mealPlanOptionVoteID,
-		MealPlanEventID:      database.NullStringFromString(mealPlanEventID),
+		MealPlanEventID:      nullable.NullStringFromString(mealPlanEventID),
 		MealPlanID:           mealPlanID,
 	})
 	if err != nil {
@@ -65,7 +66,7 @@ func (q *repository) GetMealPlanOptionVote(ctx context.Context, mealPlanID, meal
 		MealPlanOptionID:     mealPlanOptionID,
 		MealPlanOptionVoteID: mealPlanOptionVoteID,
 		MealPlanID:           mealPlanID,
-		MealPlanEventID:      database.NullStringFromString(mealPlanEventID),
+		MealPlanEventID:      nullable.NullStringFromString(mealPlanEventID),
 	})
 	if err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "getting meal plan option vote")
@@ -91,7 +92,7 @@ func (q *repository) GetMealPlanOptionVotesForMealPlanOption(ctx context.Context
 	results, err := q.generatedQuerier.GetMealPlanOptionVotesForMealPlanOption(ctx, q.readDB, &generated.GetMealPlanOptionVotesForMealPlanOptionParams{
 		MealPlanID:       mealPlanID,
 		MealPlanOptionID: mealPlanOptionID,
-		MealPlanEventID:  database.NullStringFromString(mealPlanEventID),
+		MealPlanEventID:  nullable.NullStringFromString(mealPlanEventID),
 	})
 	if err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "fetching meal plan option votes for meal plan option")
@@ -126,7 +127,7 @@ func (q *repository) GetMealPlanOptionVotes(ctx context.Context, mealPlanID, mea
 	results, err := q.generatedQuerier.GetMealPlanOptionVotes(ctx, q.readDB, &generated.GetMealPlanOptionVotesParams{
 		MealPlanID:       mealPlanID,
 		MealPlanOptionID: mealPlanOptionID,
-		MealPlanEventID:  database.NullStringFromString(mealPlanEventID),
+		MealPlanEventID:  nullable.NullStringFromString(mealPlanEventID),
 		CreatedBefore:    filterArgs.CreatedBefore,
 		CreatedAfter:     filterArgs.CreatedAfter,
 		UpdatedBefore:    filterArgs.UpdatedBefore,
@@ -144,8 +145,8 @@ func (q *repository) GetMealPlanOptionVotes(ctx context.Context, mealPlanID, mea
 		func(result *generated.GetMealPlanOptionVotesRow) *types.MealPlanOptionVote {
 			return &types.MealPlanOptionVote{
 				CreatedAt:               result.CreatedAt,
-				ArchivedAt:              database.TimePointerFromNullTime(result.ArchivedAt),
-				LastUpdatedAt:           database.TimePointerFromNullTime(result.LastUpdatedAt),
+				ArchivedAt:              nullable.TimePointerFromNullTime(result.ArchivedAt),
+				LastUpdatedAt:           nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 				ID:                      result.ID,
 				Notes:                   result.Notes,
 				BelongsToMealPlanOption: result.BelongsToMealPlanOption,
@@ -312,8 +313,8 @@ func (q *repository) ArchiveMealPlanOptionVote(ctx context.Context, mealPlanID, 
 func mealPlanOptionVoteFromRow(result *generated.MealPlanOptionVotes) *types.MealPlanOptionVote {
 	return &types.MealPlanOptionVote{
 		CreatedAt:               result.CreatedAt,
-		ArchivedAt:              database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:           database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:              nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:           nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		ID:                      result.ID,
 		Notes:                   result.Notes,
 		BelongsToMealPlanOption: result.BelongsToMealPlanOption,

@@ -3,11 +3,11 @@ package metering
 import (
 	"context"
 
-	platformmetering "github.com/primandproper/platform-go/v15/metering"
-	meteringcfg "github.com/primandproper/platform-go/v15/metering/config"
-	"github.com/primandproper/primitives-go/v2/capitalism"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/observability"
+	platformmetering "github.com/primandproper/platform-go/v16/metering"
+	meteringcfg "github.com/primandproper/platform-go/v16/metering/config"
+	"github.com/primandproper/primitives-go/v3/capitalism"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/observability"
 
 	"github.com/samber/do/v2"
 )

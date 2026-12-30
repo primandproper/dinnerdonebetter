@@ -1,8 +1,8 @@
 package identity
 
 import (
-	platformauthz "github.com/primandproper/primitives-go/v2/authorization"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	platformauthz "github.com/primandproper/primitives-go/v3/authorization"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 
 	"github.com/samber/do/v2"
 )

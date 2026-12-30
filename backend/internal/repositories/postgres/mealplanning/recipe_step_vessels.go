@@ -8,11 +8,12 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -68,7 +69,14 @@ func (q *repository) GetRecipeStepVessel(ctx context.Context, recipeID, recipeSt
 		return nil, observability.PrepareAndLogError(err, logger, span, "getting recipe step vessel")
 	}
 
-	return recipeStepVesselFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := recipeStepVesselFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetRecipeStepVessels fetches a list of recipe step vessels from the database that meet a particular filter.
@@ -103,20 +111,22 @@ func (q *repository) GetRecipeStepVessels(ctx context.Context, recipeID, recipeS
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing recipe step vessels list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
 		func(result *generated.GetRecipeStepVesselsRow) *mealplanning.RecipeStepVessel {
-			scaleFactor := database.Float32FromString(result.ScaleFactor)
+			scaleFactor := conversions.Value(nullable.Float32FromString(result.ScaleFactor))
 			if scaleFactor <= 0 {
 				scaleFactor = 1.0
 			}
 			recipeStepVessel := &mealplanning.RecipeStepVessel{
 				CreatedAt:            result.CreatedAt,
 				MinQuantity:          uint16(result.MinimumQuantity),
-				MaxQuantity:          database.Uint16PointerFromNullInt32(result.MaximumQuantity),
-				LastUpdatedAt:        database.TimePointerFromNullTime(result.LastUpdatedAt),
-				ArchivedAt:           database.TimePointerFromNullTime(result.ArchivedAt),
-				RecipeStepProductID:  database.StringPointerFromNullString(result.RecipeStepProductID),
+				MaxQuantity:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.MaximumQuantity)),
+				LastUpdatedAt:        nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+				ArchivedAt:           nullable.TimePointerFromNullTime(result.ArchivedAt),
+				RecipeStepProductID:  nullable.StringPointerFromNullString(result.RecipeStepProductID),
 				Vessel:               nil,
 				ID:                   result.ID,
 				Notes:                result.Notes,
@@ -131,8 +141,8 @@ func (q *repository) GetRecipeStepVessels(ctx context.Context, recipeID, recipeS
 			if result.ValidVesselID.Valid {
 				recipeStepVessel.Vessel = &mealplanning.ValidVessel{
 					CreatedAt:                      result.ValidVesselCreatedAt.Time,
-					ArchivedAt:                     database.TimePointerFromNullTime(result.ValidVesselArchivedAt),
-					LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidVesselLastUpdatedAt),
+					ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidVesselArchivedAt),
+					LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidVesselLastUpdatedAt),
 					CapacityUnit:                   nil,
 					IconPath:                       result.ValidVesselIconPath.String,
 					PluralName:                     result.ValidVesselPluralName.String,
@@ -141,10 +151,10 @@ func (q *repository) GetRecipeStepVessels(ctx context.Context, recipeID, recipeS
 					Slug:                           result.ValidVesselSlug.String,
 					Shape:                          string(result.ValidVesselShape.VesselShape),
 					ID:                             result.ValidVesselID.String,
-					WidthInMillimeters:             database.Float32FromNullString(result.ValidVesselWidthInMillimeters),
-					LengthInMillimeters:            database.Float32FromNullString(result.ValidVesselLengthInMillimeters),
-					HeightInMillimeters:            database.Float32FromNullString(result.ValidVesselHeightInMillimeters),
-					Capacity:                       database.Float32FromNullString(result.ValidVesselCapacity),
+					WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.ValidVesselWidthInMillimeters)),
+					LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselLengthInMillimeters)),
+					HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselHeightInMillimeters)),
+					Capacity:                       conversions.Value(nullable.Float32FromNullString(result.ValidVesselCapacity)),
 					IncludeInGeneratedInstructions: result.ValidVesselIncludeInGeneratedInstructions.Bool,
 					DisplayInSummaryLists:          result.ValidVesselDisplayInSummaryLists.Bool,
 					UsableForStorage:               result.ValidVesselUsableForStorage.Bool,
@@ -153,8 +163,8 @@ func (q *repository) GetRecipeStepVessels(ctx context.Context, recipeID, recipeS
 				if result.ValidMeasurementUnitID.Valid {
 					recipeStepVessel.Vessel.CapacityUnit = &mealplanning.ValidMeasurementUnit{
 						CreatedAt:     result.ValidMeasurementUnitCreatedAt.Time,
-						LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
-						ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
+						LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
+						ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
 						Name:          result.ValidMeasurementUnitName.String,
 						IconPath:      result.ValidMeasurementUnitIconPath.String,
 						ID:            result.ValidMeasurementUnitID.String,
@@ -177,6 +187,10 @@ func (q *repository) GetRecipeStepVessels(ctx context.Context, recipeID, recipeS
 		filter,
 	)
 
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
 	return x, nil
 }
 
@@ -196,10 +210,16 @@ func (q *repository) getRecipeStepVesselsForRecipe(ctx context.Context, recipeID
 	}
 
 	recipeStepVessels := []*mealplanning.RecipeStepVessel{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		recipeStepVessel := recipeStepVesselFromRow((*generated.GetRecipeStepVesselRow)(result))
+		recipeStepVessel := recipeStepVesselFromRow(&conversions, (*generated.GetRecipeStepVesselRow)(result))
 
 		recipeStepVessels = append(recipeStepVessels, recipeStepVessel)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return recipeStepVessels, nil
@@ -223,14 +243,14 @@ func (q *repository) createRecipeStepVessel(ctx context.Context, querier databas
 		Notes:                input.Notes,
 		BelongsToRecipeStep:  input.BelongsToRecipeStep,
 		VesselPredicate:      input.VesselPreposition,
-		RecipeStepProductID:  database.NullStringFromStringPointer(input.RecipeStepProductID),
-		ValidVesselID:        database.NullStringFromStringPointer(input.VesselID),
-		MaximumQuantity:      database.NullInt32FromUint16Pointer(input.MaxQuantity),
+		RecipeStepProductID:  nullable.NullStringFromStringPointer(input.RecipeStepProductID),
+		ValidVesselID:        nullable.NullStringFromStringPointer(input.VesselID),
+		MaximumQuantity:      nullable.NullInt32FromUint16Pointer(input.MaxQuantity),
 		MinimumQuantity:      int32(input.MinQuantity),
 		Index:                int32(input.Index),
 		OptionIndex:          int32(input.OptionIndex),
 		UnavailableAfterStep: input.UnavailableAfterStep,
-		ScaleFactor:          database.StringFromFloat32(input.ScaleFactor),
+		ScaleFactor:          nullable.StringFromFloat32(input.ScaleFactor),
 	}); err != nil {
 		return nil, observability.PrepareAndLogError(err, logger, span, "performing recipe step vessel creation query")
 	}
@@ -313,14 +333,14 @@ func (q *repository) UpdateRecipeStepVessel(ctx context.Context, recipeID string
 			BelongsToRecipeStep:  updated.BelongsToRecipeStep,
 			VesselPredicate:      updated.VesselPreposition,
 			ID:                   updated.ID,
-			RecipeStepProductID:  database.NullStringFromStringPointer(updated.RecipeStepProductID),
-			ValidVesselID:        database.NullStringFromStringPointer(vesselID),
-			MaximumQuantity:      database.NullInt32FromUint16Pointer(updated.MaxQuantity),
+			RecipeStepProductID:  nullable.NullStringFromStringPointer(updated.RecipeStepProductID),
+			ValidVesselID:        nullable.NullStringFromStringPointer(vesselID),
+			MaximumQuantity:      nullable.NullInt32FromUint16Pointer(updated.MaxQuantity),
 			MinimumQuantity:      int32(updated.MinQuantity),
 			Index:                int32(updated.Index),
 			OptionIndex:          int32(updated.OptionIndex),
 			UnavailableAfterStep: updated.UnavailableAfterStep,
-			ScaleFactor:          database.StringFromFloat32(updated.ScaleFactor),
+			ScaleFactor:          nullable.StringFromFloat32(updated.ScaleFactor),
 		})
 
 		return updateErr
@@ -376,18 +396,18 @@ func (q *repository) ArchiveRecipeStepVessel(ctx context.Context, recipeID, reci
 // GetRecipeStepVesselsForRecipe select the same columns, so the latter's row type converts to
 // generated.GetRecipeStepVesselRow. The paginated read's row also carries counts and keeps its own
 // mapping.
-func recipeStepVesselFromRow(result *generated.GetRecipeStepVesselRow) *mealplanning.RecipeStepVessel {
-	scaleFactor := database.Float32FromString(result.ScaleFactor)
+func recipeStepVesselFromRow(conversions *nullable.Conversions, result *generated.GetRecipeStepVesselRow) *mealplanning.RecipeStepVessel {
+	scaleFactor := conversions.Value(nullable.Float32FromString(result.ScaleFactor))
 	if scaleFactor <= 0 {
 		scaleFactor = 1.0
 	}
 	recipeStepVessel := &mealplanning.RecipeStepVessel{
 		CreatedAt:            result.CreatedAt,
 		MinQuantity:          uint16(result.MinimumQuantity),
-		MaxQuantity:          database.Uint16PointerFromNullInt32(result.MaximumQuantity),
-		LastUpdatedAt:        database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:           database.TimePointerFromNullTime(result.ArchivedAt),
-		RecipeStepProductID:  database.StringPointerFromNullString(result.RecipeStepProductID),
+		MaxQuantity:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.MaximumQuantity)),
+		LastUpdatedAt:        nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:           nullable.TimePointerFromNullTime(result.ArchivedAt),
+		RecipeStepProductID:  nullable.StringPointerFromNullString(result.RecipeStepProductID),
 		Vessel:               nil,
 		ID:                   result.ID,
 		Notes:                result.Notes,
@@ -403,8 +423,8 @@ func recipeStepVesselFromRow(result *generated.GetRecipeStepVesselRow) *mealplan
 	if result.ValidVesselID.Valid {
 		recipeStepVessel.Vessel = &mealplanning.ValidVessel{
 			CreatedAt:                      result.ValidVesselCreatedAt.Time,
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidVesselArchivedAt),
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidVesselLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidVesselArchivedAt),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidVesselLastUpdatedAt),
 			CapacityUnit:                   nil,
 			IconPath:                       result.ValidVesselIconPath.String,
 			PluralName:                     result.ValidVesselPluralName.String,
@@ -413,10 +433,10 @@ func recipeStepVesselFromRow(result *generated.GetRecipeStepVesselRow) *mealplan
 			Slug:                           result.ValidVesselSlug.String,
 			Shape:                          string(result.ValidVesselShape.VesselShape),
 			ID:                             result.ValidVesselID.String,
-			WidthInMillimeters:             database.Float32FromNullString(result.ValidVesselWidthInMillimeters),
-			LengthInMillimeters:            database.Float32FromNullString(result.ValidVesselLengthInMillimeters),
-			HeightInMillimeters:            database.Float32FromNullString(result.ValidVesselHeightInMillimeters),
-			Capacity:                       database.Float32FromNullString(result.ValidVesselCapacity),
+			WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.ValidVesselWidthInMillimeters)),
+			LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselLengthInMillimeters)),
+			HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.ValidVesselHeightInMillimeters)),
+			Capacity:                       conversions.Value(nullable.Float32FromNullString(result.ValidVesselCapacity)),
 			IncludeInGeneratedInstructions: result.ValidVesselIncludeInGeneratedInstructions.Bool,
 			DisplayInSummaryLists:          result.ValidVesselDisplayInSummaryLists.Bool,
 			UsableForStorage:               result.ValidVesselUsableForStorage.Bool,
@@ -425,8 +445,8 @@ func recipeStepVesselFromRow(result *generated.GetRecipeStepVesselRow) *mealplan
 		if result.ValidMeasurementUnitID.Valid {
 			recipeStepVessel.Vessel.CapacityUnit = &mealplanning.ValidMeasurementUnit{
 				CreatedAt:     result.ValidMeasurementUnitCreatedAt.Time,
-				LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
-				ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
+				LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
+				ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
 				Name:          result.ValidMeasurementUnitName.String,
 				IconPath:      result.ValidMeasurementUnitIconPath.String,
 				ID:            result.ValidMeasurementUnitID.String,

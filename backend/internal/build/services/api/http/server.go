@@ -7,13 +7,13 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/auth"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/services/auth/grpc/interceptors"
 
-	"github.com/primandproper/primitives-go/v2/healthcheck"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	"github.com/primandproper/primitives-go/v2/observability/metrics"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	"github.com/primandproper/primitives-go/v2/ratelimiting"
-	"github.com/primandproper/primitives-go/v2/routing"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
+	"github.com/primandproper/primitives-go/v3/healthcheck"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	"github.com/primandproper/primitives-go/v3/observability/metrics"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/ratelimiting"
+	"github.com/primandproper/primitives-go/v3/routing"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
 
 	"github.com/samber/do/v2"
 )
@@ -33,7 +33,7 @@ func RegisterAPIRouter(i do.Injector) {
 
 		return ProvideAPIRouter(
 			do.MustInvoke[context.Context](i),
-			*do.MustInvoke[*routingcfg.Config](i),
+			do.MustInvoke[*routingcfg.Config](i),
 			do.MustInvoke[logging.Logger](i),
 			do.MustInvoke[tracing.Provider](i),
 			do.MustInvoke[metrics.Provider](i),

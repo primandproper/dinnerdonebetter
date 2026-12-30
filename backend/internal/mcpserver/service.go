@@ -14,18 +14,18 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/mcptools"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/services/auth/grpc/interceptors"
 
-	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	baseoauth2cfg "github.com/primandproper/primitives-go/v2/authentication/oauth2server/config"
-	"github.com/primandproper/primitives-go/v2/authentication/totp"
-	"github.com/primandproper/primitives-go/v2/database"
-	"github.com/primandproper/primitives-go/v2/healthcheck"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/ratelimiting"
-	ratelimitingcfg "github.com/primandproper/primitives-go/v2/ratelimiting/config"
-	"github.com/primandproper/primitives-go/v2/routing"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
+	oauth2servercfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	baseoauth2cfg "github.com/primandproper/primitives-go/v3/authentication/oauth2server/config"
+	"github.com/primandproper/primitives-go/v3/authentication/totp"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/healthcheck"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/ratelimiting"
+	ratelimitingcfg "github.com/primandproper/primitives-go/v3/ratelimiting/config"
+	"github.com/primandproper/primitives-go/v3/routing"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/samber/do/v2"
@@ -150,7 +150,12 @@ func NewService(ctx context.Context, cfg *config.MCPServiceConfig, baseURL strin
 		return nil, fmt.Errorf("database client %T cannot report readiness", dbClient)
 	}
 
-	health.Register(healthcheck.NewDatabaseChecker("database", ready))
+	databaseChecker, err := healthcheck.NewDatabaseChecker("database", ready)
+	if err != nil {
+		return nil, fmt.Errorf("building database health check: %w", err)
+	}
+
+	health.Register(databaseChecker)
 
 	// The authorization server this process runs. Its records live in the four
 	// ddb_oauth2_* tables rather than in this process's memory, which is what makes

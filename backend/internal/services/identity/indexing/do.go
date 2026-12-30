@@ -3,9 +3,9 @@ package indexing
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/searchindexes"
 
-	platformidentity "github.com/primandproper/platform-go/v15/identity"
-	searchsync "github.com/primandproper/platform-go/v15/searchsync"
-	"github.com/primandproper/primitives-go/v2/database"
+	platformidentity "github.com/primandproper/platform-go/v16/identity"
+	searchsync "github.com/primandproper/platform-go/v16/searchsync"
+	"github.com/primandproper/primitives-go/v3/database"
 
 	"github.com/samber/do/v2"
 )

@@ -15,14 +15,14 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/mcptools"
 
-	"github.com/primandproper/primitives-go/v2/authentication/oauth2server"
-	oauth2mcp "github.com/primandproper/primitives-go/v2/authentication/oauth2server/mcp"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	"github.com/primandproper/primitives-go/v2/healthcheck"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/routing"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	"github.com/primandproper/primitives-go/v2/version"
+	"github.com/primandproper/primitives-go/v3/authentication/oauth2server"
+	oauth2mcp "github.com/primandproper/primitives-go/v3/authentication/oauth2server/mcp"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	"github.com/primandproper/primitives-go/v3/healthcheck"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/routing"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	"github.com/primandproper/primitives-go/v3/version"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )

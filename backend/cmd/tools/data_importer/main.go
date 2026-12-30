@@ -17,14 +17,15 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/auditlogentries"
 	mealplanningrepo "github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	"github.com/primandproper/primitives-go/v2/database"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/database/postgres"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
-	tracingnoop "github.com/primandproper/primitives-go/v2/observability/tracing/noop"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
+	"github.com/primandproper/primitives-go/v3/database"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/database/postgres"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
+	tracingnoop "github.com/primandproper/primitives-go/v3/observability/tracing/noop"
 
 	"github.com/spf13/cobra"
 )
@@ -397,13 +398,18 @@ func connectDB(ctx context.Context, logger logging.Logger, tracerProvider tracin
 		return nil, errors.New("database connection requires --db-host, --db-user, --db-password, --db-name")
 	}
 
+	sslMode := databasecfg.SSLModePrefer
+	if dbSSLDisable {
+		sslMode = databasecfg.SSLModeDisable
+	}
+
 	connDetails := databasecfg.ConnectionDetails{
-		Host:       dbHost,
-		Port:       dbPort,
-		Username:   dbUser,
-		Password:   dbPassword,
-		Database:   dbName,
-		DisableSSL: dbSSLDisable,
+		Host:     dbHost,
+		Port:     dbPort,
+		Username: dbUser,
+		Password: platformconfig.Secret(dbPassword),
+		Database: dbName,
+		SSLMode:  sslMode,
 	}
 
 	clientConfig := &importerClientConfig{connDetails: connDetails}
@@ -417,10 +423,7 @@ type importerClientConfig struct {
 var _ database.ClientConfig = (*importerClientConfig)(nil)
 
 func (c *importerClientConfig) GetReadConnectionString() string {
-	if c.connDetails.DisableSSL {
-		return c.connDetails.URI()
-	}
-	return c.connDetails.String()
+	return c.connDetails.PostgresDSN()
 }
 
 func (c *importerClientConfig) GetWriteConnectionString() string  { return c.GetReadConnectionString() }
@@ -429,3 +432,5 @@ func (c *importerClientConfig) GetPingWaitPeriod() time.Duration  { return time.
 func (c *importerClientConfig) GetMaxIdleConns() int              { return 5 }
 func (c *importerClientConfig) GetMaxOpenConns() int              { return 7 }
 func (c *importerClientConfig) GetConnMaxLifetime() time.Duration { return 30 * time.Minute }
+
+func (c *importerClientConfig) GetLogQueries() bool { return false }

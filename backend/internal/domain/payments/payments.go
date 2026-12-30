@@ -3,7 +3,7 @@ Package payments is this application's half of the payments domain: where a
 payment provider's subscription lands among this application's accounts and
 products, and the tenancy the billing tables are kept under.
 
-The stored half is platform-go's. github.com/primandproper/platform-go/v15/billing
+The stored half is platform-go's. github.com/primandproper/platform-go/v16/billing
 owns the catalog, the subscriptions, the one-time purchases and the ledger of
 payment attempts: the schema, the paging, the tenancy column, the uniqueness that
 turns a redelivered webhook into a collision instead of a second row, and the

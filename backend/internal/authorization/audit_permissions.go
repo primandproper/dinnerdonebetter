@@ -1,7 +1,7 @@
 package authorization
 
 import (
-	auditgrpc "github.com/primandproper/platform-go/v15/audit/grpc"
+	auditgrpc "github.com/primandproper/platform-go/v16/audit/grpc"
 )
 
 // The audit log's permissions are platform's, re-exported under this

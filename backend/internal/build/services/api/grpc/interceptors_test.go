@@ -8,12 +8,12 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/services/auth/grpc/interceptors"
 
-	authzgrpc "github.com/primandproper/primitives-go/v2/authorization/grpc"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	errorsgrpc "github.com/primandproper/primitives-go/v2/errors/grpc"
-	loggingnoop "github.com/primandproper/primitives-go/v2/observability/logging/noop"
-	metricsnoop "github.com/primandproper/primitives-go/v2/observability/metrics/noop"
-	platformgrpc "github.com/primandproper/primitives-go/v2/server/grpc"
+	authzgrpc "github.com/primandproper/primitives-go/v3/authorization/grpc"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	errorsgrpc "github.com/primandproper/primitives-go/v3/errors/grpc"
+	loggingnoop "github.com/primandproper/primitives-go/v3/observability/logging/noop"
+	metricsnoop "github.com/primandproper/primitives-go/v3/observability/metrics/noop"
+	platformgrpc "github.com/primandproper/primitives-go/v3/server/grpc"
 
 	fake "github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
@@ -121,14 +121,14 @@ func buildServerEnforcer(t *testing.T, authInterceptor *interceptors.AuthInterce
 func TestErrorEncodingInterceptor_leaksWithoutStripping(T *testing.T) {
 	T.Parallel()
 
-	// The reason the strip exists, pinned so it cannot quietly stop being true: on its own, the
-	// encoder hands whoever is calling the whole chain, and a stock decoder reads it back.
+	// The reason the strip exists, pinned so it cannot quietly stop being true: asked for peer
+	// detail, the encoder hands whoever is calling the whole chain, and a stock decoder reads it back.
 	T.Run("the encoder alone puts the chain on the wire", func(t *testing.T) {
 		t.Parallel()
 
 		f := newInternalFailure(t)
 
-		_, err := errorsgrpc.UnaryErrorEncodingInterceptor()(t.Context(), nil, &grpc.UnaryServerInfo{}, func(context.Context, any) (any, error) {
+		_, err := errorsgrpc.UnaryErrorEncodingInterceptor(errorsgrpc.WithPeerDetail())(t.Context(), nil, &grpc.UnaryServerInfo{}, func(context.Context, any) (any, error) {
 			return nil, f.err()
 		})
 		require.Error(t, err)

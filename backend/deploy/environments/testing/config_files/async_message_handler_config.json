@@ -9,45 +9,39 @@
 			}
 		},
 		"database": {
+			"connMaxLifetime": "30m0s",
+			"maxIdleConns": 5,
+			"maxOpenConns": 7,
 			"provider": "postgres",
 			"readConnection": {
 				"username": "dbuser",
 				"password": "hunter2",
 				"database": "dinner-done-better",
 				"hostname": "pgdatabase",
-				"port": 5432,
-				"disableSSL": true
+				"sslMode": "disable",
+				"port": 5432
 			},
 			"writeConnection": {
 				"username": "dbuser",
 				"password": "hunter2",
 				"database": "dinner-done-better",
 				"hostname": "pgdatabase",
-				"port": 5432,
-				"disableSSL": true
+				"sslMode": "disable",
+				"port": 5432
 			},
-			"pingWaitPeriod": 1500000000,
+			"pingWaitPeriod": "1.5s",
 			"maxPingAttempts": 50,
-			"connMaxLifetime": 1800000000000,
-			"maxIdleConns": 5,
-			"maxOpenConns": 7,
-			"debug": true,
 			"logQueries": true,
 			"runMigrations": true
 		},
 		"email": {
-			"provider": "noop",
-			"circuitBreakerConfig": {
-				"name": "UNKNOWN",
-				"circuitBreakerErrorPercentage": 100,
-				"circuitBreakerMinimumOccurrenceThreshold": 20
-			}
+			"provider": "noop"
 		},
 		"encoding": {
 			"contentType": "application/json"
 		},
 		"httpClient": {
-			"timeout": 10000000000,
+			"timeout": "10s",
 			"maxIdleConns": 100,
 			"maxIdleConnsPerHost": 100,
 			"enableTracing": true
@@ -72,22 +66,23 @@
 		},
 		"name": "async_message_handler",
 		"observability": {
-			"profiling": {
-				"serviceName": "async_message_handler"
+			"tracing": {
+				"spanCollectionProbability": 0,
+				"service_name": "async_message_handler"
 			},
 			"logging": {
 				"serviceName": "async_message_handler",
 				"level": "info",
 				"provider": "slog"
 			},
-			"metrics": {
+			"profiling": {
 				"serviceName": "async_message_handler"
 			},
-			"tracing": {
-				"service_name": "async_message_handler"
+			"metrics": {
+				"serviceName": "async_message_handler"
 			}
 		},
-		"shutdownTimeout": 30000000000
+		"shutdownTimeout": "30s"
 	},
 	"pushNotifications": {
 		"provider": "noop"
@@ -111,57 +106,52 @@
 		"dataChanges": {
 			"retry": {
 				"maxAttempts": 3,
-				"initialDelay": 100000000,
-				"maxDelay": 5000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "100ms",
+				"maxDelay": "5s",
+				"multiplier": 2
 			},
 			"concurrency": 16,
-			"handlerTimeout": 30000000000
+			"handlerTimeout": "30s"
 		},
 		"outboundEmails": {
 			"retry": {
 				"maxAttempts": 4,
-				"initialDelay": 100000000,
-				"maxDelay": 30000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "100ms",
+				"maxDelay": "30s",
+				"multiplier": 2
 			},
 			"concurrency": 8,
-			"handlerTimeout": 30000000000
+			"handlerTimeout": "30s"
 		},
 		"searchIndexRequests": {
 			"retry": {
 				"maxAttempts": 3,
-				"initialDelay": 100000000,
-				"maxDelay": 5000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "100ms",
+				"maxDelay": "5s",
+				"multiplier": 2
 			},
 			"concurrency": 8,
-			"handlerTimeout": 30000000000
+			"handlerTimeout": "30s"
 		},
 		"mobileNotifications": {
 			"retry": {
 				"maxAttempts": 3,
-				"initialDelay": 100000000,
-				"maxDelay": 5000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "100ms",
+				"maxDelay": "5s",
+				"multiplier": 2
 			},
 			"concurrency": 8,
-			"handlerTimeout": 30000000000
+			"handlerTimeout": "30s"
 		},
 		"queuedMail": {
 			"retry": {
 				"maxAttempts": 4,
-				"initialDelay": 100000000,
-				"maxDelay": 30000000000,
-				"multiplier": 2,
-				"useJitter": true
+				"initialDelay": "100ms",
+				"maxDelay": "30s",
+				"multiplier": 2
 			},
 			"concurrency": 8,
-			"handlerTimeout": 30000000000
+			"handlerTimeout": "30s"
 		}
 	}
 }

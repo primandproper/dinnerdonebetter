@@ -8,12 +8,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -317,8 +318,8 @@ func (q *repository) ArchiveValidIngredientState(ctx context.Context, validIngre
 func validIngredientStateFromRow(result *generated.GetValidIngredientStateRow) *types.ValidIngredientState {
 	return &types.ValidIngredientState{
 		CreatedAt:     result.CreatedAt,
-		ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		PastTense:     result.PastTense,
 		Description:   result.Description,
 		IconPath:      result.IconPath,
@@ -334,8 +335,8 @@ func validIngredientStateFromRow(result *generated.GetValidIngredientStateRow) *
 func validIngredientStateFromListRow(result *generated.GetValidIngredientStatesRow) *types.ValidIngredientState {
 	return &types.ValidIngredientState{
 		CreatedAt:     result.CreatedAt,
-		ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		PastTense:     result.PastTense,
 		Description:   result.Description,
 		IconPath:      result.IconPath,

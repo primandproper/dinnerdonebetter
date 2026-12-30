@@ -5,8 +5,8 @@ import (
 
 	authcfg "github.com/primandproper/dinnerdonebetter/backend/internal/authentication/config"
 
-	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	ratelimitingcfg "github.com/primandproper/primitives-go/v2/ratelimiting/config"
+	oauth2servercfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	ratelimitingcfg "github.com/primandproper/primitives-go/v3/ratelimiting/config"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )

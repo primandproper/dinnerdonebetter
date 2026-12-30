@@ -50,7 +50,7 @@ Because that notification job sends its own pushes rather than publishing them, 
 needs the APNs credentials the async message handler has: the env vars from `api-service-config`
 and the `.p8` key mounted at `/mnt/apns`. Both kustomize patches are applied to it.
 
-One long-lived process running `jobs.Scheduler` (from `primitives-go/v2/jobs`). Every registered job fires on a schedule, and each execution is held under a `distributedlock` lease, so every replica ticks and only the one that wins the lock actually runs the job. A contended lock is the mechanism working, not an error.
+One long-lived process running `jobs.Scheduler` (from `primitives-go/v3/jobs`). Every registered job fires on a schedule, and each execution is held under a `distributedlock` lease, so every replica ticks and only the one that wins the lock actually runs the job. A contended lock is the mechanism working, not an error.
 
 The process is composed by platform's `service` package from `SchedulerConfig.Service`, a `service.Config`: `service.Register` builds the scheduler and its lock from `JOBS_SCHEDULER_*`, and every platform loop the process runs from its own block — operations, sagas, webhook delivery, the retention sweep, metering, data privacy. `service.New` hands the scheduler two sets of jobs in one call:
 

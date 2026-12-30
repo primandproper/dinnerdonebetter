@@ -3,9 +3,9 @@ package fakes
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/issuereports"
 
-	platformissuereports "github.com/primandproper/platform-go/v15/issuereports"
-	"github.com/primandproper/primitives-go/v2/fake"
-	"github.com/primandproper/primitives-go/v2/filtering"
+	platformissuereports "github.com/primandproper/platform-go/v16/issuereports"
+	"github.com/primandproper/primitives-go/v3/fake"
+	"github.com/primandproper/primitives-go/v3/filtering"
 
 	gofakeit "github.com/brianvoe/gofakeit/v7"
 )

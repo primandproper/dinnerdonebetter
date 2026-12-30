@@ -6,10 +6,11 @@ import (
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 
-	"github.com/primandproper/platform-go/v15/webhooks"
-	webhookscfg "github.com/primandproper/platform-go/v15/webhooks/config"
-	circuitbreakingcfg "github.com/primandproper/primitives-go/v2/circuitbreaking/config"
-	retrycfg "github.com/primandproper/primitives-go/v2/retry/config"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	webhookscfg "github.com/primandproper/platform-go/v16/webhooks/config"
+	circuitbreakingcfg "github.com/primandproper/primitives-go/v3/circuitbreaking/config"
+	primitivesconfig "github.com/primandproper/primitives-go/v3/config"
+	retrycfg "github.com/primandproper/primitives-go/v3/retry/config"
 )
 
 // Names the environment builders below repeat: the service's own name, the feature-flag
@@ -67,12 +68,11 @@ func buildWebhooksConfig() webhookscfg.Config {
 				// during it. Ten attempts over a schedule that reaches an hour covers a
 				// long restart without keeping a permanently broken endpoint alive.
 				MaxAttempts:  10,
-				InitialDelay: 5 * time.Second,
-				MaxDelay:     time.Hour,
+				InitialDelay: primitivesconfig.Duration(5 * time.Second),
+				MaxDelay:     primitivesconfig.Duration(time.Hour),
 				Multiplier:   2,
-				// Full jitter, because several workers share this table: without it their
+				// Jittered by default, because several workers share this table: without it their
 				// retries re-collide on every round after one contended claim.
-				UseJitter: true,
 			},
 		},
 	}

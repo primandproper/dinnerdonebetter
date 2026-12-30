@@ -7,19 +7,20 @@
 		"provider": "chi"
 	},
 	"observability": {
-		"profiling": {
-			"serviceName": "dinner_done_better_mcp_server"
+		"tracing": {
+			"spanCollectionProbability": 0,
+			"service_name": "dinner_done_better_mcp_server"
 		},
 		"logging": {
 			"serviceName": "dinner_done_better_mcp_server",
 			"level": "info",
 			"provider": "slog"
 		},
-		"metrics": {
+		"profiling": {
 			"serviceName": "dinner_done_better_mcp_server"
 		},
-		"tracing": {
-			"service_name": "dinner_done_better_mcp_server"
+		"metrics": {
+			"serviceName": "dinner_done_better_mcp_server"
 		}
 	},
 	"meta": {
@@ -34,6 +35,7 @@
 		}
 	},
 	"rateLimiting": {
+		"name": "auth",
 		"provider": "memory",
 		"requestsPerSecond": 10000,
 		"burstSize": 10000
@@ -45,34 +47,33 @@
 		}
 	},
 	"database": {
+		"connMaxLifetime": "30m0s",
+		"maxIdleConns": 5,
+		"maxOpenConns": 7,
 		"provider": "postgres",
 		"readConnection": {
 			"username": "dbuser",
 			"password": "hunter2",
 			"database": "dinner-done-better",
 			"hostname": "pgdatabase",
-			"port": 5432,
-			"disableSSL": true
+			"sslMode": "disable",
+			"port": 5432
 		},
 		"writeConnection": {
 			"username": "dbuser",
 			"password": "hunter2",
 			"database": "dinner-done-better",
 			"hostname": "pgdatabase",
-			"port": 5432,
-			"disableSSL": true
+			"sslMode": "disable",
+			"port": 5432
 		},
-		"pingWaitPeriod": 1500000000,
+		"pingWaitPeriod": "1.5s",
 		"maxPingAttempts": 50,
-		"connMaxLifetime": 1800000000000,
-		"maxIdleConns": 5,
-		"maxOpenConns": 7,
-		"debug": true,
 		"logQueries": true,
 		"runMigrations": true
 	},
 	"http": {
-		"startupDeadline": 60000000000,
+		"startupDeadline": "1m0s",
 		"port": 8000
 	}
 }

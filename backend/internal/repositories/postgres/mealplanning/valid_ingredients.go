@@ -8,12 +8,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -53,7 +54,14 @@ func (q *repository) GetValidIngredient(ctx context.Context, validIngredientID s
 		return nil, observability.PrepareAndLogError(err, logger, span, "fetching valid ingredient")
 	}
 
-	return validIngredientFromRow(result), nil
+	var conversions nullable.Conversions
+
+	x := validIngredientFromRow(&conversions, result)
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // GetRandomValidIngredient fetches a valid ingredient from the database.
@@ -66,7 +74,14 @@ func (q *repository) GetRandomValidIngredient(ctx context.Context) (*mealplannin
 		return nil, observability.PrepareError(err, span, "fetching random valid ingredient")
 	}
 
-	return validIngredientFromRow((*generated.GetValidIngredientRow)(result)), nil
+	var conversions nullable.Conversions
+
+	x := validIngredientFromRow(&conversions, (*generated.GetValidIngredientRow)(result))
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareError(conversionErr, span, "converting query results")
+	}
+
+	return x, nil
 }
 
 // SearchForValidIngredients fetches a valid ingredient from the database.
@@ -101,10 +116,16 @@ func (q *repository) SearchForValidIngredients(ctx context.Context, query string
 	}
 
 	var data []*mealplanning.ValidIngredient
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		validIngredient := validIngredientFromListRow((*generated.GetValidIngredientsRow)(result))
+		validIngredient := validIngredientFromListRow(&conversions, (*generated.GetValidIngredientsRow)(result))
 
 		data = append(data, validIngredient)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return filtering.NewQueryFilteredResult(
@@ -147,10 +168,16 @@ func (q *repository) SearchForValidIngredientsForPreparation(ctx context.Context
 
 	var data []*mealplanning.ValidIngredient
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		validIngredient := validIngredientFromRow((*generated.GetValidIngredientRow)(result))
+		validIngredient := validIngredientFromRow(&conversions, (*generated.GetValidIngredientRow)(result))
 
 		data = append(data, validIngredient)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return filtering.NewQueryFilteredResult(
@@ -186,15 +213,21 @@ func (q *repository) GetValidIngredients(ctx context.Context, filter *filtering.
 		return nil, observability.PrepareAndLogError(err, logger, span, "executing valid ingredients list retrieval query")
 	}
 
+	var conversions nullable.Conversions
+
 	x = filtering.Drain(
 		results,
-		validIngredientFromListRow,
+		collecting(&conversions, validIngredientFromListRow),
 		func(result *generated.GetValidIngredientsRow) (int64, int64) {
 			return result.FilteredCount, result.TotalCount
 		},
 		func(vi *mealplanning.ValidIngredient) string { return vi.ID },
 		filter,
 	)
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
+	}
 
 	return x, nil
 }
@@ -216,10 +249,16 @@ func (q *repository) GetValidIngredientsWithIDs(ctx context.Context, ids []strin
 	}
 
 	var ingredients []*mealplanning.ValidIngredient
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		validIngredient := validIngredientFromRow((*generated.GetValidIngredientRow)(result))
+		validIngredient := validIngredientFromRow(&conversions, (*generated.GetValidIngredientRow)(result))
 
 		ingredients = append(ingredients, validIngredient)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return ingredients, nil
@@ -278,14 +317,14 @@ func (q *repository) CreateValidIngredient(ctx context.Context, input *mealplann
 			ContainsFish:                            input.ContainsFish,
 			ContainsGluten:                          input.ContainsGluten,
 			AnimalFlesh:                             input.AnimalFlesh,
-			IsLiquid:                                database.NullBoolFromBool(input.IsLiquid),
+			IsLiquid:                                nullable.NullBoolFromBool(input.IsLiquid),
 			IconPath:                                input.IconPath,
 			AnimalDerived:                           input.AnimalDerived,
 			PluralName:                              input.PluralName,
 			RestrictToPreparations:                  input.RestrictToPreparations,
 			ContaminatesEquipment:                   input.ContaminatesEquipment,
-			MaximumIdealStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
-			MinimumIdealStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
+			MaximumIdealStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(input.MaxStorageTemperatureInCelsius),
+			MinimumIdealStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(input.MinStorageTemperatureInCelsius),
 			StorageInstructions:                     input.StorageInstructions,
 			Slug:                                    input.Slug,
 			ContainsAlcohol:                         input.ContainsAlcohol,
@@ -372,9 +411,9 @@ func (q *repository) UpdateValidIngredient(ctx context.Context, updated *mealpla
 			Name:                                    updated.Name,
 			PluralName:                              updated.PluralName,
 			IconPath:                                updated.IconPath,
-			MaximumIdealStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
-			MinimumIdealStorageTemperatureInCelsius: database.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
-			IsLiquid:                                database.NullBoolFromBool(updated.IsLiquid),
+			MaximumIdealStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(updated.MaxStorageTemperatureInCelsius),
+			MinimumIdealStorageTemperatureInCelsius: nullable.NullStringFromFloat32Pointer(updated.MinStorageTemperatureInCelsius),
+			IsLiquid:                                nullable.NullBoolFromBool(updated.IsLiquid),
 			ContainsWheat:                           updated.ContainsWheat,
 			ContainsPeanut:                          updated.ContainsPeanut,
 			ContainsGluten:                          updated.ContainsGluten,
@@ -464,13 +503,13 @@ func (q *repository) ArchiveValidIngredient(ctx context.Context, validIngredient
 // validIngredientFromRow maps a valid ingredient row to its domain type. Every read of valid
 // ingredients whose rows carry no counts selects the same columns, so each of those queries' row types
 // converts to generated.GetValidIngredientRow and comes through here.
-func validIngredientFromRow(result *generated.GetValidIngredientRow) *mealplanning.ValidIngredient {
+func validIngredientFromRow(conversions *nullable.Conversions, result *generated.GetValidIngredientRow) *mealplanning.ValidIngredient {
 	return &mealplanning.ValidIngredient{
 		CreatedAt:                      result.CreatedAt,
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ArchivedAt),
-		MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
+		MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius)),
+		MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius)),
 		IconPath:                       result.IconPath,
 		Warning:                        result.Warning,
 		PluralName:                     result.PluralName,
@@ -481,7 +520,7 @@ func validIngredientFromRow(result *generated.GetValidIngredientRow) *mealplanni
 		Slug:                           result.Slug,
 		ShoppingSuggestions:            result.ShoppingSuggestions,
 		ContainsShellfish:              result.ContainsShellfish,
-		IsLiquid:                       database.BoolFromNullBool(result.IsLiquid),
+		IsLiquid:                       nullable.BoolFromNullBool(result.IsLiquid),
 		ContainsPeanut:                 result.ContainsPeanut,
 		ContainsTreeNut:                result.ContainsTreeNut,
 		ContainsEgg:                    result.ContainsEgg,
@@ -509,13 +548,13 @@ func validIngredientFromRow(result *generated.GetValidIngredientRow) *mealplanni
 
 // validIngredientFromListRow is validIngredientFromRow for the reads whose rows also carry the
 // filtered and total counts, and so convert to generated.GetValidIngredientsRow instead.
-func validIngredientFromListRow(result *generated.GetValidIngredientsRow) *mealplanning.ValidIngredient {
+func validIngredientFromListRow(conversions *nullable.Conversions, result *generated.GetValidIngredientsRow) *mealplanning.ValidIngredient {
 	return &mealplanning.ValidIngredient{
 		CreatedAt:                      result.CreatedAt,
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ArchivedAt),
-		MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius),
-		MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
+		MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MinimumIdealStorageTemperatureInCelsius)),
+		MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.MaximumIdealStorageTemperatureInCelsius)),
 		IconPath:                       result.IconPath,
 		Warning:                        result.Warning,
 		PluralName:                     result.PluralName,
@@ -526,7 +565,7 @@ func validIngredientFromListRow(result *generated.GetValidIngredientsRow) *mealp
 		Slug:                           result.Slug,
 		ShoppingSuggestions:            result.ShoppingSuggestions,
 		ContainsShellfish:              result.ContainsShellfish,
-		IsLiquid:                       database.BoolFromNullBool(result.IsLiquid),
+		IsLiquid:                       nullable.BoolFromNullBool(result.IsLiquid),
 		ContainsPeanut:                 result.ContainsPeanut,
 		ContainsTreeNut:                result.ContainsTreeNut,
 		ContainsEgg:                    result.ContainsEgg,

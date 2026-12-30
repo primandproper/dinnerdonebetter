@@ -6,8 +6,8 @@ import (
 
 	queuemessages "github.com/primandproper/dinnerdonebetter/backend/internal/queues/messages"
 
-	"github.com/primandproper/platform-go/v15/webhooks"
-	notifications "github.com/primandproper/primitives-go/v2/notifications/mobile"
+	"github.com/primandproper/platform-go/v16/webhooks"
+	notifications "github.com/primandproper/primitives-go/v3/notifications/mobile"
 )
 
 // testMessageMarker is the title, body and request type of the probe message this

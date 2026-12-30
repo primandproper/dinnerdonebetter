@@ -2,9 +2,13 @@ package authcfg
 
 import (
 	"context"
+	"encoding/base64"
 
-	webauthncfg "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/config"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
+	webauthncfg "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/config"
+	"github.com/primandproper/primitives-go/v3/authentication/tokens"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 )
@@ -17,6 +21,12 @@ type (
 	// the sign-in service's to say, not the issuer's; see internal/authentication.
 	TokensConfig struct {
 		tokenscfg.Config
+
+		// SigningKey is the 32 bytes tokens are minted and read under, base64 in the URL
+		// alphabet, filed under Config's CurrentKeyID. platform builds the issuer over a
+		// tokens.Keyset the container supplies rather than from configuration, so this is where
+		// the one key this deployment has comes from.
+		SigningKey platformconfig.Secret `env:"SIGNING_KEY" json:"base64EncodedSigningKey,omitzero"`
 	}
 
 	// Config is our configuration.
@@ -49,4 +59,18 @@ func (cfg *Config) ValidateWithContext(ctx context.Context) error {
 			return cfg.Passkey.ValidateWithContext(ctx)
 		})),
 	)
+}
+
+// Keyset is the signing key under the ID new tokens are minted with.
+func (cfg *TokensConfig) Keyset() (tokens.Keyset, error) {
+	if cfg.SigningKey.Reveal() == "" {
+		return nil, platformerrors.New("no token signing key provided")
+	}
+
+	key, err := base64.URLEncoding.DecodeString(cfg.SigningKey.Reveal())
+	if err != nil {
+		return nil, platformerrors.Wrap(err, "decoding the token signing key")
+	}
+
+	return tokens.Keyset{tokens.KeyID(cfg.CurrentKeyID): key}, nil
 }

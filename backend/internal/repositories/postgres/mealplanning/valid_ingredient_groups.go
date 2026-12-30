@@ -8,12 +8,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -55,8 +56,8 @@ func (q *repository) GetValidIngredientGroup(ctx context.Context, validIngredien
 
 	validIngredientGroup := &mealplanning.ValidIngredientGroup{
 		CreatedAt:     result.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
 		ID:            result.ID,
 		Name:          result.Name,
 		Slug:          result.Slug,
@@ -69,8 +70,14 @@ func (q *repository) GetValidIngredientGroup(ctx context.Context, validIngredien
 		return nil, observability.PrepareAndLogError(err, logger, span, "fetching valid ingredients group members from database")
 	}
 
+	var conversions nullable.Conversions
+
 	for _, memberResult := range membersResults {
-		validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(memberResult))
+		validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(&conversions, memberResult))
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return validIngredientGroup, nil
@@ -112,6 +119,8 @@ func (q *repository) SearchForValidIngredientGroups(ctx context.Context, query s
 		filteredCount, totalCount uint64
 	)
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		filteredCount = uint64(result.FilteredCount)
 		totalCount = uint64(result.TotalCount)
@@ -125,10 +134,14 @@ func (q *repository) SearchForValidIngredientGroups(ctx context.Context, query s
 		}
 
 		for _, memberResult := range membersResults {
-			validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(memberResult))
+			validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(&conversions, memberResult))
 		}
 
 		validIngredientGroups = append(validIngredientGroups, validIngredientGroup)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	x := filtering.NewQueryFilteredResult(validIngredientGroups, filteredCount, totalCount, func(vig *mealplanning.ValidIngredientGroup) string { return vig.ID }, filter)
@@ -166,6 +179,8 @@ func (q *repository) GetValidIngredientGroups(ctx context.Context, filter *filte
 		totalCount    uint64
 	)
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		if totalCount == 0 {
 			filteredCount = uint64(result.FilteredCount)
@@ -180,10 +195,14 @@ func (q *repository) GetValidIngredientGroups(ctx context.Context, filter *filte
 		}
 
 		for _, memberResult := range membersResults {
-			validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(memberResult))
+			validIngredientGroup.Members = append(validIngredientGroup.Members, validIngredientGroupMemberFromRow(&conversions, memberResult))
 		}
 
 		data = append(data, validIngredientGroup)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	x = filtering.NewQueryFilteredResult(
@@ -347,8 +366,8 @@ func (q *repository) ArchiveValidIngredientGroup(ctx context.Context, validIngre
 func validIngredientGroupFromListRow(result *generated.GetValidIngredientGroupsRow) *mealplanning.ValidIngredientGroup {
 	return &mealplanning.ValidIngredientGroup{
 		CreatedAt:     result.CreatedAt,
-		LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
-		ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
 		ID:            result.ID,
 		Name:          result.Name,
 		Slug:          result.Slug,
@@ -360,18 +379,18 @@ func validIngredientGroupFromListRow(result *generated.GetValidIngredientGroupsR
 // validIngredientGroupMemberFromRow maps a valid ingredient group member row, with its joined valid
 // ingredient, to its domain type. Every group read loads its members through
 // GetValidIngredientGroupMembers, so this takes that query's row type.
-func validIngredientGroupMemberFromRow(result *generated.GetValidIngredientGroupMembersRow) *mealplanning.ValidIngredientGroupMember {
+func validIngredientGroupMemberFromRow(conversions *nullable.Conversions, result *generated.GetValidIngredientGroupMembersRow) *mealplanning.ValidIngredientGroupMember {
 	return &mealplanning.ValidIngredientGroupMember{
 		CreatedAt:      result.CreatedAt,
-		ArchivedAt:     database.TimePointerFromNullTime(result.ArchivedAt),
+		ArchivedAt:     nullable.TimePointerFromNullTime(result.ArchivedAt),
 		ID:             result.ID,
 		BelongsToGroup: result.BelongsToGroup,
 		ValidIngredient: mealplanning.ValidIngredient{
 			CreatedAt:                      result.ValidIngredientCreatedAt,
-			LastUpdatedAt:                  database.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
-			ArchivedAt:                     database.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
-			MinStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius),
-			MaxStorageTemperatureInCelsius: database.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius),
+			LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.ValidIngredientLastUpdatedAt),
+			ArchivedAt:                     nullable.TimePointerFromNullTime(result.ValidIngredientArchivedAt),
+			MinStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMinimumIdealStorageTemperatureInCelsius)),
+			MaxStorageTemperatureInCelsius: conversions.Value(nullable.Float32PointerFromNullString(result.ValidIngredientMaximumIdealStorageTemperatureInCelsius)),
 			IconPath:                       result.ValidIngredientIconPath,
 			Warning:                        result.ValidIngredientWarning,
 			PluralName:                     result.ValidIngredientPluralName,
@@ -382,7 +401,7 @@ func validIngredientGroupMemberFromRow(result *generated.GetValidIngredientGroup
 			Slug:                           result.ValidIngredientSlug,
 			ShoppingSuggestions:            result.ValidIngredientShoppingSuggestions,
 			ContainsShellfish:              result.ValidIngredientContainsShellfish,
-			IsLiquid:                       database.BoolFromNullBool(result.ValidIngredientIsLiquid),
+			IsLiquid:                       nullable.BoolFromNullBool(result.ValidIngredientIsLiquid),
 			ContainsPeanut:                 result.ValidIngredientContainsPeanut,
 			ContainsTreeNut:                result.ValidIngredientContainsTreeNut,
 			ContainsEgg:                    result.ValidIngredientContainsEgg,

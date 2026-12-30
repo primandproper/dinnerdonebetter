@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/primandproper/primitives-go/v2/errors"
+	"github.com/primandproper/primitives-go/v3/errors"
 )
 
 // grpcImports are the packages a generated gRPC converter can name, by the qualifier it names them
@@ -19,9 +19,9 @@ var grpcImports = map[string]string{
 	grpcDomain:            fmt.Sprintf(domainImportPath, grpcDomain),
 	grpcMessagesQualifier: "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/generated/services/mealplanning",
 	"converters":          "github.com/primandproper/dinnerdonebetter/backend/internal/grpc/converters",
-	"mediaregistrygrpc":   "github.com/primandproper/platform-go/v15/mediaregistry/grpc",
-	"mediaregistrypb":     "github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb",
-	"pointer":             "github.com/primandproper/primitives-go/v2/pointer",
+	"mediaregistrygrpc":   "github.com/primandproper/platform-go/v16/mediaregistry/grpc",
+	"mediaregistrypb":     "github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb",
+	"pointer":             "github.com/primandproper/primitives-go/v3/pointer",
 }
 
 // grpcImportAliases are the qualifiers that are not their package's declared name, and so have to

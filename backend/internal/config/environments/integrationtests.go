@@ -13,37 +13,38 @@ import (
 	paymentscfg "github.com/primandproper/dinnerdonebetter/backend/internal/services/payments/config"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/testutils"
 
-	oauth2database "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore"
-	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
-	webauthncfg "github.com/primandproper/platform-go/v15/authentication/webauthnsessions/config"
-	platformdataprivacycfg "github.com/primandproper/platform-go/v15/dataprivacy/config"
-	"github.com/primandproper/platform-go/v15/service"
-	analyticscfg "github.com/primandproper/primitives-go/v2/analytics/config"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	platformwebauthn "github.com/primandproper/primitives-go/v2/authentication/webauthn"
-	capitalismcfg "github.com/primandproper/primitives-go/v2/capitalism/config"
-	circuitbreakingcfg "github.com/primandproper/primitives-go/v2/circuitbreaking/config"
-	encryptioncfg "github.com/primandproper/primitives-go/v2/cryptography/encryption/config"
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	emailcfg "github.com/primandproper/primitives-go/v2/email/config"
-	"github.com/primandproper/primitives-go/v2/encoding"
-	featureflagscfg "github.com/primandproper/primitives-go/v2/featureflags/config"
-	msgconfig "github.com/primandproper/primitives-go/v2/messagequeue/config"
-	"github.com/primandproper/primitives-go/v2/messagequeue/redis"
-	notificationscfg "github.com/primandproper/primitives-go/v2/notifications/mobile/config"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/logging"
-	loggingcfg "github.com/primandproper/primitives-go/v2/observability/logging/config"
-	tracingcfg "github.com/primandproper/primitives-go/v2/observability/tracing/config"
-	"github.com/primandproper/primitives-go/v2/pointer"
-	ratelimitingcfg "github.com/primandproper/primitives-go/v2/ratelimiting/config"
-	"github.com/primandproper/primitives-go/v2/routing/backends/chi"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
-	"github.com/primandproper/primitives-go/v2/server/grpc"
-	"github.com/primandproper/primitives-go/v2/server/http"
-	uploadscfg "github.com/primandproper/primitives-go/v2/uploads/config"
-	"github.com/primandproper/primitives-go/v2/uploads/objectstorage"
+	oauth2database "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore"
+	oauth2servercfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
+	webauthncfg "github.com/primandproper/platform-go/v16/authentication/webauthnsessions/config"
+	platformdataprivacycfg "github.com/primandproper/platform-go/v16/dataprivacy/config"
+	"github.com/primandproper/platform-go/v16/service"
+	analyticscfg "github.com/primandproper/primitives-go/v3/analytics/config"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	platformwebauthn "github.com/primandproper/primitives-go/v3/authentication/webauthn"
+	capitalismcfg "github.com/primandproper/primitives-go/v3/capitalism/config"
+	circuitbreakingcfg "github.com/primandproper/primitives-go/v3/circuitbreaking/config"
+	platformconfig "github.com/primandproper/primitives-go/v3/config"
+	encryptioncfg "github.com/primandproper/primitives-go/v3/cryptography/encryption/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	emailcfg "github.com/primandproper/primitives-go/v3/email/config"
+	"github.com/primandproper/primitives-go/v3/encoding"
+	featureflagscfg "github.com/primandproper/primitives-go/v3/featureflags/config"
+	msgconfig "github.com/primandproper/primitives-go/v3/messagequeue/config"
+	"github.com/primandproper/primitives-go/v3/messagequeue/redis"
+	notificationscfg "github.com/primandproper/primitives-go/v3/notifications/mobile/config"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/logging"
+	loggingcfg "github.com/primandproper/primitives-go/v3/observability/logging/config"
+	tracingcfg "github.com/primandproper/primitives-go/v3/observability/tracing/config"
+	"github.com/primandproper/primitives-go/v3/pointer"
+	ratelimitingcfg "github.com/primandproper/primitives-go/v3/ratelimiting/config"
+	"github.com/primandproper/primitives-go/v3/routing/backends/chi"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
+	"github.com/primandproper/primitives-go/v3/server/grpc"
+	"github.com/primandproper/primitives-go/v3/server/http"
+	uploadscfg "github.com/primandproper/primitives-go/v3/uploads/config"
+	"github.com/primandproper/primitives-go/v3/uploads/objectstorage"
 )
 
 // BuildIntegrationTestsConfig returns the configuration the integration test environment runs with.
@@ -85,7 +86,7 @@ func BuildIntegrationTestsConfig() *config.APIServiceConfig {
 				},
 				Tracing: tracingcfg.Config{
 					Provider:                  "", // noop tracer for integration tests (no tracing-server required)
-					SpanCollectionProbability: 0.0,
+					SpanCollectionProbability: pointer.To(float64(0.0)),
 					ServiceName:               otelServiceName,
 				},
 			},
@@ -103,20 +104,19 @@ func BuildIntegrationTestsConfig() *config.APIServiceConfig {
 			},
 			Database: &databasecfg.Config{
 				Provider:        databasecfg.ProviderPostgres,
-				Debug:           true,
 				RunMigrations:   true,
 				LogQueries:      true,
 				MaxPingAttempts: maxAttempts,
-				PingWaitPeriod:  1500 * time.Millisecond,
-				MaxIdleConns:    5,
-				MaxOpenConns:    7,
-				ConnMaxLifetime: 30 * time.Minute,
+				PingWaitPeriod:  platformconfig.Duration(1500 * time.Millisecond),
+				MaxIdleConns:    pointer.To[uint16](5),
+				MaxOpenConns:    pointer.To[uint16](7),
+				ConnMaxLifetime: pointer.To(platformconfig.Duration(30 * time.Minute)),
 				ReadConnection:  localdevPostgresDBConnectionDetails,
 				WriteConnection: localdevPostgresDBConnectionDetails,
 			},
 			HTTPServer: &http.Config{
 				Port:            defaultHTTPPort,
-				StartupDeadline: time.Minute,
+				StartupDeadline: platformconfig.Duration(time.Minute),
 			},
 		},
 		Webhooks:     buildWebhooksConfig(),
@@ -178,7 +178,7 @@ func BuildIntegrationTestsConfig() *config.APIServiceConfig {
 					RPID:            branding.LocalDevRPID,
 					RPDisplayName:   branding.CompanyName,
 					RPOrigins:       branding.LocalDevWebAppOrigins(),
-					CeremonyTimeout: passkeyCeremonyTimeout,
+					CeremonyTimeout: platformconfig.Duration(passkeyCeremonyTimeout),
 				},
 			},
 		},
@@ -214,11 +214,12 @@ func BuildIntegrationTestsConfig() *config.APIServiceConfig {
 					// Explicitly none, because the db-cleaner job sweeps for the fleet. v14
 					// made this a *time.Duration, so an explicit zero now means "no sweeper"
 					// instead of being rewritten to the ten-minute default — platform-go#456.
-					SweepInterval: pointer.To(time.Duration(0)),
+					SweepInterval: pointer.To(platformconfig.Duration(time.Duration(0))),
 				},
 				// Generous, because the suite signs in hundreds of users from one address as
 				// fast as it can. The throttle itself is covered by its unit tests.
 				RateLimiting: ratelimitingcfg.Config{
+					Name:           authRateLimiterName,
 					Provider:       ratelimitingcfg.ProviderMemory,
 					RequestsPerSec: 10000,
 					BurstSize:      10000,
@@ -226,11 +227,12 @@ func BuildIntegrationTestsConfig() *config.APIServiceConfig {
 				Debug: false,
 				Tokens: authcfg.TokensConfig{
 					Config: tokenscfg.Config{
-						Provider:                tokenscfg.ProviderPASETO,
-						Issuer:                  serviceName,
-						Audience:                "https://api.dinnerdonebetter.dev",
-						Base64EncodedSigningKey: base64.URLEncoding.EncodeToString([]byte(testutils.Example32ByteKey)),
+						Provider:     tokenscfg.ProviderPASETO,
+						Issuer:       serviceName,
+						Audience:     "https://api.dinnerdonebetter.dev",
+						CurrentKeyID: tokenKeyID,
 					},
+					SigningKey: platformconfig.Secret(base64.URLEncoding.EncodeToString([]byte(testutils.Example32ByteKey))),
 				},
 			},
 			DataPrivacy: dataprivacycfg.Config{

@@ -3,10 +3,10 @@ package mcpbuild
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
-	databasecfg "github.com/primandproper/primitives-go/v2/database/config"
-	"github.com/primandproper/primitives-go/v2/observability"
-	routingcfg "github.com/primandproper/primitives-go/v2/routing/config"
-	textsearchcfg "github.com/primandproper/primitives-go/v2/search/text/config"
+	databasecfg "github.com/primandproper/primitives-go/v3/database/config"
+	"github.com/primandproper/primitives-go/v3/observability"
+	routingcfg "github.com/primandproper/primitives-go/v3/routing/config"
+	textsearchcfg "github.com/primandproper/primitives-go/v3/search/text/config"
 
 	"github.com/samber/do/v2"
 )

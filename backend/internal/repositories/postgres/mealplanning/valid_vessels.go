@@ -9,12 +9,13 @@ import (
 	mealplanningkeys "github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/keys"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	platformkeys "github.com/primandproper/primitives-go/v2/observability/keys"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	platformkeys "github.com/primandproper/primitives-go/v3/observability/keys"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -54,21 +55,23 @@ func (q *repository) GetValidVessel(ctx context.Context, validVesselID string) (
 		return nil, observability.PrepareAndLogError(err, logger, span, "getting valid vessels")
 	}
 
+	var conversions nullable.Conversions
+
 	validVessel := &types.ValidVessel{
 		CreatedAt:     result.CreatedAt,
-		ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		CapacityUnit: &types.ValidMeasurementUnit{
 			CreatedAt:     result.ValidMeasurementUnitCreatedAt.Time,
-			LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
-			ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
 			Name:          result.ValidMeasurementUnitName.String,
 			IconPath:      result.ValidMeasurementUnitIconPath.String,
 			ID:            result.ValidMeasurementUnitID.String,
 			Description:   result.ValidMeasurementUnitDescription.String,
 			PluralName:    result.ValidMeasurementUnitPluralName.String,
 			Slug:          result.ValidMeasurementUnitSlug.String,
-			Volumetric:    database.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
+			Volumetric:    nullable.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
 			Universal:     result.ValidMeasurementUnitUniversal.Bool,
 			Metric:        result.ValidMeasurementUnitMetric.Bool,
 			Imperial:      result.ValidMeasurementUnitImperial.Bool,
@@ -80,13 +83,17 @@ func (q *repository) GetValidVessel(ctx context.Context, validVesselID string) (
 		Slug:                           result.Slug,
 		Shape:                          string(result.Shape),
 		ID:                             result.ID,
-		WidthInMillimeters:             database.Float32FromNullString(result.WidthInMillimeters),
-		LengthInMillimeters:            database.Float32FromNullString(result.LengthInMillimeters),
-		HeightInMillimeters:            database.Float32FromNullString(result.HeightInMillimeters),
-		Capacity:                       database.Float32FromString(result.Capacity),
+		WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.WidthInMillimeters)),
+		LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.LengthInMillimeters)),
+		HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.HeightInMillimeters)),
+		Capacity:                       conversions.Value(nullable.Float32FromString(result.Capacity)),
 		IncludeInGeneratedInstructions: result.IncludeInGeneratedInstructions,
 		DisplayInSummaryLists:          result.DisplayInSummaryLists,
 		UsableForStorage:               result.UsableForStorage,
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return validVessel, nil
@@ -102,21 +109,23 @@ func (q *repository) GetRandomValidVessel(ctx context.Context) (*types.ValidVess
 		return nil, observability.PrepareError(err, span, "querying for random valid vessel")
 	}
 
+	var conversions nullable.Conversions
+
 	validVessel := &types.ValidVessel{
 		CreatedAt:     result.CreatedAt,
-		ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		CapacityUnit: &types.ValidMeasurementUnit{
 			CreatedAt:     result.CreatedAt,
-			LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
-			ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
 			Name:          result.ValidMeasurementUnitName,
 			IconPath:      result.ValidMeasurementUnitIconPath,
 			ID:            result.ValidMeasurementUnitID,
 			Description:   result.ValidMeasurementUnitDescription,
 			PluralName:    result.ValidMeasurementUnitPluralName,
 			Slug:          result.ValidMeasurementUnitSlug,
-			Volumetric:    database.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
+			Volumetric:    nullable.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
 			Universal:     result.ValidMeasurementUnitUniversal,
 			Metric:        result.ValidMeasurementUnitMetric,
 			Imperial:      result.ValidMeasurementUnitImperial,
@@ -128,13 +137,17 @@ func (q *repository) GetRandomValidVessel(ctx context.Context) (*types.ValidVess
 		Slug:                           result.Slug,
 		Shape:                          string(result.Shape),
 		ID:                             result.ID,
-		WidthInMillimeters:             database.Float32FromNullString(result.WidthInMillimeters),
-		LengthInMillimeters:            database.Float32FromNullString(result.LengthInMillimeters),
-		HeightInMillimeters:            database.Float32FromNullString(result.HeightInMillimeters),
-		Capacity:                       database.Float32FromString(result.Capacity),
+		WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.WidthInMillimeters)),
+		LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.LengthInMillimeters)),
+		HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.HeightInMillimeters)),
+		Capacity:                       conversions.Value(nullable.Float32FromString(result.Capacity)),
 		IncludeInGeneratedInstructions: result.IncludeInGeneratedInstructions,
 		DisplayInSummaryLists:          result.DisplayInSummaryLists,
 		UsableForStorage:               result.UsableForStorage,
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareError(conversionErr, span, "converting query results")
 	}
 
 	return validVessel, nil
@@ -176,8 +189,10 @@ func (q *repository) SearchForValidVessels(ctx context.Context, query string, fi
 		filteredCount, totalCount uint64
 	)
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
-		validVessel := validVesselFromListRow((*generated.GetValidVesselsRow)(result))
+		validVessel := validVesselFromListRow(&conversions, (*generated.GetValidVesselsRow)(result))
 
 		if result.CapacityUnit.Valid && result.CapacityUnit.String != "" {
 			validVessel.CapacityUnit, err = q.GetValidMeasurementUnit(ctx, result.CapacityUnit.String)
@@ -189,6 +204,10 @@ func (q *repository) SearchForValidVessels(ctx context.Context, query string, fi
 		data = append(data, validVessel)
 		filteredCount = uint64(result.FilteredCount)
 		totalCount = uint64(result.TotalCount)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	if len(data) == 0 {
@@ -230,12 +249,14 @@ func (q *repository) GetValidVessels(ctx context.Context, filter *filtering.Quer
 		totalCount    uint64
 	)
 
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		if totalCount == 0 {
 			filteredCount = uint64(result.FilteredCount)
 			totalCount = uint64(result.TotalCount)
 		}
-		validVessel := validVesselFromListRow(result)
+		validVessel := validVesselFromListRow(&conversions, result)
 
 		if result.CapacityUnit.Valid && result.CapacityUnit.String != "" {
 			validVessel.CapacityUnit, err = q.GetValidMeasurementUnit(ctx, result.CapacityUnit.String)
@@ -245,6 +266,10 @@ func (q *repository) GetValidVessels(ctx context.Context, filter *filtering.Quer
 		}
 
 		data = append(data, validVessel)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	x = filtering.NewQueryFilteredResult(
@@ -275,22 +300,24 @@ func (q *repository) GetValidVesselsWithIDs(ctx context.Context, ids []string) (
 	}
 
 	validVessels := []*types.ValidVessel{}
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		validVessels = append(validVessels, &types.ValidVessel{
 			CreatedAt:     result.CreatedAt,
-			ArchivedAt:    database.TimePointerFromNullTime(result.ArchivedAt),
-			LastUpdatedAt: database.TimePointerFromNullTime(result.LastUpdatedAt),
+			ArchivedAt:    nullable.TimePointerFromNullTime(result.ArchivedAt),
+			LastUpdatedAt: nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 			CapacityUnit: &types.ValidMeasurementUnit{
 				CreatedAt:     result.ValidMeasurementUnitCreatedAt,
-				LastUpdatedAt: database.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
-				ArchivedAt:    database.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
+				LastUpdatedAt: nullable.TimePointerFromNullTime(result.ValidMeasurementUnitLastUpdatedAt),
+				ArchivedAt:    nullable.TimePointerFromNullTime(result.ValidMeasurementUnitArchivedAt),
 				Name:          result.ValidMeasurementUnitName,
 				IconPath:      result.ValidMeasurementUnitIconPath,
 				ID:            result.ValidMeasurementUnitID,
 				Description:   result.ValidMeasurementUnitDescription,
 				PluralName:    result.ValidMeasurementUnitPluralName,
 				Slug:          result.ValidMeasurementUnitSlug,
-				Volumetric:    database.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
+				Volumetric:    nullable.BoolFromNullBool(result.ValidMeasurementUnitVolumetric),
 				Universal:     result.ValidMeasurementUnitUniversal,
 				Metric:        result.ValidMeasurementUnitMetric,
 				Imperial:      result.ValidMeasurementUnitImperial,
@@ -302,14 +329,18 @@ func (q *repository) GetValidVesselsWithIDs(ctx context.Context, ids []string) (
 			Slug:                           result.Slug,
 			Shape:                          string(result.Shape),
 			ID:                             result.ID,
-			WidthInMillimeters:             database.Float32FromNullString(result.WidthInMillimeters),
-			LengthInMillimeters:            database.Float32FromNullString(result.LengthInMillimeters),
-			HeightInMillimeters:            database.Float32FromNullString(result.HeightInMillimeters),
-			Capacity:                       database.Float32FromString(result.Capacity),
+			WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.WidthInMillimeters)),
+			LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.LengthInMillimeters)),
+			HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.HeightInMillimeters)),
+			Capacity:                       conversions.Value(nullable.Float32FromString(result.Capacity)),
 			IncludeInGeneratedInstructions: result.IncludeInGeneratedInstructions,
 			DisplayInSummaryLists:          result.DisplayInSummaryLists,
 			UsableForStorage:               result.UsableForStorage,
 		})
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	return validVessels, nil
@@ -359,11 +390,11 @@ func (q *repository) CreateValidVessel(ctx context.Context, input *types.ValidVe
 			IconPath:                       input.IconPath,
 			Shape:                          generated.VesselShape(input.Shape),
 			Name:                           input.Name,
-			Capacity:                       database.StringFromFloat32(input.Capacity),
-			CapacityUnit:                   database.NullStringFromStringPointer(input.CapacityUnitID),
-			WidthInMillimeters:             database.NullStringFromFloat32(input.WidthInMillimeters),
-			LengthInMillimeters:            database.NullStringFromFloat32(input.LengthInMillimeters),
-			HeightInMillimeters:            database.NullStringFromFloat32(input.HeightInMillimeters),
+			Capacity:                       nullable.StringFromFloat32(input.Capacity),
+			CapacityUnit:                   nullable.NullStringFromStringPointer(input.CapacityUnitID),
+			WidthInMillimeters:             nullable.NullStringFromFloat32(input.WidthInMillimeters),
+			LengthInMillimeters:            nullable.NullStringFromFloat32(input.LengthInMillimeters),
+			HeightInMillimeters:            nullable.NullStringFromFloat32(input.HeightInMillimeters),
 			IncludeInGeneratedInstructions: input.IncludeInGeneratedInstructions,
 			DisplayInSummaryLists:          input.DisplayInSummaryLists,
 			UsableForStorage:               input.UsableForStorage,
@@ -427,11 +458,11 @@ func (q *repository) UpdateValidVessel(ctx context.Context, updated *types.Valid
 			Slug:                           updated.Slug,
 			DisplayInSummaryLists:          updated.DisplayInSummaryLists,
 			IncludeInGeneratedInstructions: updated.IncludeInGeneratedInstructions,
-			Capacity:                       database.StringFromFloat32(updated.Capacity),
-			CapacityUnit:                   database.NullStringFromString(updated.CapacityUnit.ID),
-			WidthInMillimeters:             database.NullStringFromFloat32(updated.WidthInMillimeters),
-			LengthInMillimeters:            database.NullStringFromFloat32(updated.LengthInMillimeters),
-			HeightInMillimeters:            database.NullStringFromFloat32(updated.HeightInMillimeters),
+			Capacity:                       nullable.StringFromFloat32(updated.Capacity),
+			CapacityUnit:                   nullable.NullStringFromString(updated.CapacityUnit.ID),
+			WidthInMillimeters:             nullable.NullStringFromFloat32(updated.WidthInMillimeters),
+			LengthInMillimeters:            nullable.NullStringFromFloat32(updated.LengthInMillimeters),
+			HeightInMillimeters:            nullable.NullStringFromFloat32(updated.HeightInMillimeters),
 			Shape:                          generated.VesselShape(updated.Shape),
 			ID:                             updated.ID,
 		})
@@ -503,11 +534,11 @@ func (q *repository) ArchiveValidVessel(ctx context.Context, validVesselID strin
 //
 // The by-ID, random and with-IDs reads each map the joined capacity unit differently, so they keep
 // their own literals.
-func validVesselFromListRow(result *generated.GetValidVesselsRow) *types.ValidVessel {
+func validVesselFromListRow(conversions *nullable.Conversions, result *generated.GetValidVesselsRow) *types.ValidVessel {
 	return &types.ValidVessel{
 		CreatedAt:                      result.CreatedAt,
-		ArchivedAt:                     database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:                  database.TimePointerFromNullTime(result.LastUpdatedAt),
+		ArchivedAt:                     nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:                  nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		IconPath:                       result.IconPath,
 		PluralName:                     result.PluralName,
 		Description:                    result.Description,
@@ -515,10 +546,10 @@ func validVesselFromListRow(result *generated.GetValidVesselsRow) *types.ValidVe
 		Slug:                           result.Slug,
 		Shape:                          string(result.Shape),
 		ID:                             result.ID,
-		WidthInMillimeters:             database.Float32FromNullString(result.WidthInMillimeters),
-		LengthInMillimeters:            database.Float32FromNullString(result.LengthInMillimeters),
-		HeightInMillimeters:            database.Float32FromNullString(result.HeightInMillimeters),
-		Capacity:                       database.Float32FromString(result.Capacity),
+		WidthInMillimeters:             conversions.Value(nullable.Float32FromNullString(result.WidthInMillimeters)),
+		LengthInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.LengthInMillimeters)),
+		HeightInMillimeters:            conversions.Value(nullable.Float32FromNullString(result.HeightInMillimeters)),
+		Capacity:                       conversions.Value(nullable.Float32FromString(result.Capacity)),
 		IncludeInGeneratedInstructions: result.IncludeInGeneratedInstructions,
 		DisplayInSummaryLists:          result.DisplayInSummaryLists,
 		UsableForStorage:               result.UsableForStorage,

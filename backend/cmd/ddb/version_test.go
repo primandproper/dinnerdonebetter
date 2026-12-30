@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/primandproper/primitives-go/v2/version"
+	"github.com/primandproper/primitives-go/v3/version"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

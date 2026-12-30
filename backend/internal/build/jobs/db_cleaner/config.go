@@ -3,7 +3,7 @@ package dbcleaner
 import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/config"
 
-	oauth2servercfg "github.com/primandproper/platform-go/v15/authentication/oauth2serverstore/config"
+	oauth2servercfg "github.com/primandproper/platform-go/v16/authentication/oauth2serverstore/config"
 
 	"github.com/samber/do/v2"
 )

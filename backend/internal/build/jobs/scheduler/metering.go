@@ -3,7 +3,7 @@ package scheduler
 import (
 	appmetering "github.com/primandproper/dinnerdonebetter/backend/internal/metering"
 
-	"github.com/primandproper/platform-go/v15/metering"
+	"github.com/primandproper/platform-go/v16/metering"
 
 	"github.com/samber/do/v2"
 )

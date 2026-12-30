@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/primandproper/platform-go/v15/service"
+	"github.com/primandproper/platform-go/v16/service"
 
 	"github.com/samber/do/v2"
 )

@@ -9,12 +9,13 @@ import (
 	"github.com/primandproper/dinnerdonebetter/backend/internal/domain/mealplanning/searchindex"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/repositories/postgres/mealplanning/generated"
 
-	"github.com/primandproper/platform-go/v15/mediaregistry"
-	"github.com/primandproper/primitives-go/v2/database"
-	platformerrors "github.com/primandproper/primitives-go/v2/errors"
-	"github.com/primandproper/primitives-go/v2/filtering"
-	"github.com/primandproper/primitives-go/v2/observability"
-	"github.com/primandproper/primitives-go/v2/observability/tracing"
+	"github.com/primandproper/platform-go/v16/mediaregistry"
+	"github.com/primandproper/primitives-go/v3/database"
+	"github.com/primandproper/primitives-go/v3/database/nullable"
+	platformerrors "github.com/primandproper/primitives-go/v3/errors"
+	"github.com/primandproper/primitives-go/v3/filtering"
+	"github.com/primandproper/primitives-go/v3/observability"
+	"github.com/primandproper/primitives-go/v3/observability/tracing"
 )
 
 var (
@@ -66,14 +67,16 @@ func (q *repository) GetRecipeStep(ctx context.Context, recipeID, recipeStepID s
 		return nil, observability.PrepareAndLogError(err, logger, span, "fetching recipe step")
 	}
 
+	var conversions nullable.Conversions
+
 	recipeStep := &mealplanning.RecipeStep{
 		CreatedAt:                 result.CreatedAt,
-		MinEstimatedTimeInSeconds: database.Uint32PointerFromNullInt64(result.MinimumEstimatedTimeInSeconds),
-		MaxEstimatedTimeInSeconds: database.Uint32PointerFromNullInt64(result.MaximumEstimatedTimeInSeconds),
-		MinTemperatureInCelsius:   database.Float32PointerFromNullString(result.MinimumTemperatureInCelsius),
-		MaxTemperatureInCelsius:   database.Float32PointerFromNullString(result.MaximumTemperatureInCelsius),
-		ArchivedAt:                database.TimePointerFromNullTime(result.ArchivedAt),
-		LastUpdatedAt:             database.TimePointerFromNullTime(result.LastUpdatedAt),
+		MinEstimatedTimeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt64(result.MinimumEstimatedTimeInSeconds)),
+		MaxEstimatedTimeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt64(result.MaximumEstimatedTimeInSeconds)),
+		MinTemperatureInCelsius:   conversions.Value(nullable.Float32PointerFromNullString(result.MinimumTemperatureInCelsius)),
+		MaxTemperatureInCelsius:   conversions.Value(nullable.Float32PointerFromNullString(result.MaximumTemperatureInCelsius)),
+		ArchivedAt:                nullable.TimePointerFromNullTime(result.ArchivedAt),
+		LastUpdatedAt:             nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 		BelongsToRecipe:           result.BelongsToRecipe,
 		ConditionExpression:       result.ConditionExpression,
 		ID:                        result.ID,
@@ -88,13 +91,13 @@ func (q *repository) GetRecipeStep(ctx context.Context, recipeID, recipeStepID s
 		Preparation: mealplanning.ValidPreparation{
 			CreatedAt:                   result.ValidPreparationCreatedAt,
 			MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-			MaxInstrumentCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+			MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount)),
 			MinIngredientCount:          uint16(result.ValidPreparationMinimumIngredientCount),
-			MaxIngredientCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+			MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount)),
 			MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-			MaxVesselCount:              database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
-			ArchivedAt:                  database.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
-			LastUpdatedAt:               database.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
+			MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount)),
+			ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
+			LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 			IconPath:                    result.ValidPreparationIconPath,
 			PastTense:                   result.ValidPreparationPastTense,
 			ID:                          result.ValidPreparationID,
@@ -112,6 +115,10 @@ func (q *repository) GetRecipeStep(ctx context.Context, recipeID, recipeStepID s
 		Index:                   uint32(result.Index),
 		Optional:                result.Optional,
 		StartTimerAutomatically: result.StartTimerAutomatically,
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	// Fetch related data for this recipe step
@@ -225,15 +232,17 @@ func (q *repository) GetRecipeSteps(ctx context.Context, recipeID string, filter
 		data                      = []*mealplanning.RecipeStep{}
 		filteredCount, totalCount uint64
 	)
+	var conversions nullable.Conversions
+
 	for _, result := range results {
 		recipeStep := &mealplanning.RecipeStep{
 			CreatedAt:                 result.CreatedAt,
-			MinEstimatedTimeInSeconds: database.Uint32PointerFromNullInt64(result.MinimumEstimatedTimeInSeconds),
-			MaxEstimatedTimeInSeconds: database.Uint32PointerFromNullInt64(result.MaximumEstimatedTimeInSeconds),
-			MinTemperatureInCelsius:   database.Float32PointerFromNullString(result.MinimumTemperatureInCelsius),
-			MaxTemperatureInCelsius:   database.Float32PointerFromNullString(result.MaximumTemperatureInCelsius),
-			ArchivedAt:                database.TimePointerFromNullTime(result.ArchivedAt),
-			LastUpdatedAt:             database.TimePointerFromNullTime(result.LastUpdatedAt),
+			MinEstimatedTimeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt64(result.MinimumEstimatedTimeInSeconds)),
+			MaxEstimatedTimeInSeconds: conversions.Value(nullable.Uint32PointerFromNullInt64(result.MaximumEstimatedTimeInSeconds)),
+			MinTemperatureInCelsius:   conversions.Value(nullable.Float32PointerFromNullString(result.MinimumTemperatureInCelsius)),
+			MaxTemperatureInCelsius:   conversions.Value(nullable.Float32PointerFromNullString(result.MaximumTemperatureInCelsius)),
+			ArchivedAt:                nullable.TimePointerFromNullTime(result.ArchivedAt),
+			LastUpdatedAt:             nullable.TimePointerFromNullTime(result.LastUpdatedAt),
 			BelongsToRecipe:           result.BelongsToRecipe,
 			ConditionExpression:       result.ConditionExpression,
 			ID:                        result.ID,
@@ -248,13 +257,13 @@ func (q *repository) GetRecipeSteps(ctx context.Context, recipeID string, filter
 			Preparation: mealplanning.ValidPreparation{
 				CreatedAt:                   result.ValidPreparationCreatedAt,
 				MinInstrumentCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-				MaxInstrumentCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount),
+				MaxInstrumentCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumInstrumentCount)),
 				MinIngredientCount:          uint16(result.ValidPreparationMinimumInstrumentCount),
-				MaxIngredientCount:          database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount),
+				MaxIngredientCount:          conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumIngredientCount)),
 				MinVesselCount:              uint16(result.ValidPreparationMinimumVesselCount),
-				MaxVesselCount:              database.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount),
-				ArchivedAt:                  database.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
-				LastUpdatedAt:               database.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
+				MaxVesselCount:              conversions.Value(nullable.Uint16PointerFromNullInt32(result.ValidPreparationMaximumVesselCount)),
+				ArchivedAt:                  nullable.TimePointerFromNullTime(result.ValidPreparationArchivedAt),
+				LastUpdatedAt:               nullable.TimePointerFromNullTime(result.ValidPreparationLastUpdatedAt),
 				IconPath:                    result.ValidPreparationIconPath,
 				PastTense:                   result.ValidPreparationPastTense,
 				ID:                          result.ValidPreparationID,
@@ -277,6 +286,10 @@ func (q *repository) GetRecipeSteps(ctx context.Context, recipeID string, filter
 		data = append(data, recipeStep)
 		filteredCount = uint64(result.FilteredCount)
 		totalCount = uint64(result.TotalCount)
+	}
+
+	if conversionErr := conversions.Err(); conversionErr != nil {
+		return nil, observability.PrepareAndLogError(conversionErr, logger, span, "converting query results")
 	}
 
 	// Fetch all related data for all recipe steps
@@ -374,10 +387,10 @@ func (q *repository) createRecipeStep(ctx context.Context, db database.Tx, input
 		ConditionExpression:           input.ConditionExpression,
 		ExplicitInstructions:          input.ExplicitInstructions,
 		Notes:                         input.Notes,
-		MaximumTemperatureInCelsius:   database.NullStringFromFloat32Pointer(input.MaxTemperatureInCelsius),
-		MinimumTemperatureInCelsius:   database.NullStringFromFloat32Pointer(input.MinTemperatureInCelsius),
-		MaximumEstimatedTimeInSeconds: database.NullInt64FromUint32Pointer(input.MaxEstimatedTimeInSeconds),
-		MinimumEstimatedTimeInSeconds: database.NullInt64FromUint32Pointer(input.MinEstimatedTimeInSeconds),
+		MaximumTemperatureInCelsius:   nullable.NullStringFromFloat32Pointer(input.MaxTemperatureInCelsius),
+		MinimumTemperatureInCelsius:   nullable.NullStringFromFloat32Pointer(input.MinTemperatureInCelsius),
+		MaximumEstimatedTimeInSeconds: nullable.NullInt64FromUint32Pointer(input.MaxEstimatedTimeInSeconds),
+		MinimumEstimatedTimeInSeconds: nullable.NullInt64FromUint32Pointer(input.MinEstimatedTimeInSeconds),
 		Index:                         int32(input.Index),
 		Optional:                      input.Optional,
 		StartTimerAutomatically:       input.StartTimerAutomatically,
@@ -527,10 +540,10 @@ func (q *repository) UpdateRecipeStep(ctx context.Context, updated *mealplanning
 			BelongsToRecipe:               updated.BelongsToRecipe,
 			Notes:                         updated.Notes,
 			ExplicitInstructions:          updated.ExplicitInstructions,
-			MaximumTemperatureInCelsius:   database.NullStringFromFloat32Pointer(updated.MaxTemperatureInCelsius),
-			MinimumTemperatureInCelsius:   database.NullStringFromFloat32Pointer(updated.MinTemperatureInCelsius),
-			MaximumEstimatedTimeInSeconds: database.NullInt64FromUint32Pointer(updated.MaxEstimatedTimeInSeconds),
-			MinimumEstimatedTimeInSeconds: database.NullInt64FromUint32Pointer(updated.MinEstimatedTimeInSeconds),
+			MaximumTemperatureInCelsius:   nullable.NullStringFromFloat32Pointer(updated.MaxTemperatureInCelsius),
+			MinimumTemperatureInCelsius:   nullable.NullStringFromFloat32Pointer(updated.MinTemperatureInCelsius),
+			MaximumEstimatedTimeInSeconds: nullable.NullInt64FromUint32Pointer(updated.MaxEstimatedTimeInSeconds),
+			MinimumEstimatedTimeInSeconds: nullable.NullInt64FromUint32Pointer(updated.MinEstimatedTimeInSeconds),
 			Index:                         int32(updated.Index),
 			Optional:                      updated.Optional,
 			StartTimerAutomatically:       updated.StartTimerAutomatically,

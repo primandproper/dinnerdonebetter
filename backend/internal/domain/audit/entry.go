@@ -1,8 +1,8 @@
 package audit
 
 import (
-	platformaudit "github.com/primandproper/platform-go/v15/audit"
-	"github.com/primandproper/primitives-go/v2/tenancy"
+	platformaudit "github.com/primandproper/platform-go/v16/audit"
+	"github.com/primandproper/primitives-go/v3/tenancy"
 )
 
 // NewEntry builds an audit entry under this application's attribution rule.

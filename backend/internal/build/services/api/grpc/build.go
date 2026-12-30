@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authentication"
+	authcfg "github.com/primandproper/dinnerdonebetter/backend/internal/authentication/config"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/authorization"
 	"github.com/primandproper/dinnerdonebetter/backend/internal/branding"
 	auditbuild "github.com/primandproper/dinnerdonebetter/backend/internal/build/auditlog"
@@ -47,14 +48,14 @@ import (
 	dataprivacycfg "github.com/primandproper/dinnerdonebetter/backend/internal/services/dataprivacy/config"
 	internalopssvc "github.com/primandproper/dinnerdonebetter/backend/internal/services/internalops/grpc"
 
-	operationscfg "github.com/primandproper/platform-go/v15/operations/config"
-	"github.com/primandproper/platform-go/v15/service"
-	tokenscfg "github.com/primandproper/primitives-go/v2/authentication/tokens/config"
-	"github.com/primandproper/primitives-go/v2/clock"
-	"github.com/primandproper/primitives-go/v2/qrcodes"
-	"github.com/primandproper/primitives-go/v2/random"
-	uploadscfg "github.com/primandproper/primitives-go/v2/uploads/config"
-	"github.com/primandproper/primitives-go/v2/uploads/objectstorage"
+	operationscfg "github.com/primandproper/platform-go/v16/operations/config"
+	"github.com/primandproper/platform-go/v16/service"
+	tokenscfg "github.com/primandproper/primitives-go/v3/authentication/tokens/config"
+	"github.com/primandproper/primitives-go/v3/clock"
+	"github.com/primandproper/primitives-go/v3/qrcodes"
+	"github.com/primandproper/primitives-go/v3/random"
+	uploadscfg "github.com/primandproper/primitives-go/v3/uploads/config"
+	"github.com/primandproper/primitives-go/v3/uploads/objectstorage"
 
 	"github.com/samber/do/v2"
 )
@@ -137,6 +138,7 @@ func BuildInjector(
 
 	// authentication
 	authentication.RegisterAuth(i)
+	authcfg.RegisterKeyset(i)
 	tokenscfg.RegisterTokenIssuer(i)
 	interceptors.RegisterAuthInterceptor(i)
 

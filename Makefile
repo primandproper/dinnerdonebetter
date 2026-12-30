@@ -20,22 +20,22 @@ PROTO_FILES_PATH          := $(shell find proto -name "*.proto" -type f)
 # inside the published module, so go.mod already pins which version we build
 # against. Putting the module's proto directory on protoc's path is how a
 # consumer imports it, exactly as google/protobuf/timestamp.proto already works.
-PLATFORM_PROTO_PATH       := $(shell cd backend && go list -m -f '{{.Dir}}' github.com/primandproper/primitives-go/v2)/filtering/proto
+PLATFORM_PROTO_PATH       := $(shell cd backend && go list -m -f '{{.Dir}}' github.com/primandproper/primitives-go/v3)/filtering/proto
 PLATFORM_FILTERING_PROTO  := primandproper/platform/filtering/v1/filtering.proto
 # Go links against the bindings platform already generated rather than making a
 # second copy, because the page-size clamp and the default are server-side rules
 # and a second copy of one can be wrong in a way nothing reports. Swift and
 # TypeScript import it from their client libraries, which ship it generated from
 # the same schema (see PROTO_SWIFT_MODULE_MAPPINGS and PROTO_TS_IMPORT_MAPPINGS).
-PROTO_GO_FILTERING_MAP    := M$(PLATFORM_FILTERING_PROTO)=github.com/primandproper/primitives-go/v2/filtering/filteringpb
+PROTO_GO_FILTERING_MAP    := M$(PLATFORM_FILTERING_PROTO)=github.com/primandproper/primitives-go/v3/filtering/filteringpb
 
 # mediaregistry's schema too: mealplanning's media are the registry's objects, and its uploads
 # are the registry's upload stream. The client libraries ship the stubs, so Swift and TypeScript
 # map the file to them (see PROTO_SWIFT_MODULE_MAPPINGS and PROTO_TS_IMPORT_MAPPINGS) and Go
 # links against platform's bindings.
-PLATFORM_MEDIAREGISTRY_PROTO_PATH := $(shell cd backend && go list -m -f '{{.Dir}}' github.com/primandproper/platform-go/v15)/mediaregistry/proto
+PLATFORM_MEDIAREGISTRY_PROTO_PATH := $(shell cd backend && go list -m -f '{{.Dir}}' github.com/primandproper/platform-go/v16)/mediaregistry/proto
 PLATFORM_MEDIAREGISTRY_PROTO      := primandproper/platform/mediaregistry/v1/mediaregistry.proto
-PROTO_GO_MEDIAREGISTRY_MAP        := M$(PLATFORM_MEDIAREGISTRY_PROTO)=github.com/primandproper/platform-go/v15/mediaregistry/mediaregistrypb
+PROTO_GO_MEDIAREGISTRY_MAP        := M$(PLATFORM_MEDIAREGISTRY_PROTO)=github.com/primandproper/platform-go/v16/mediaregistry/mediaregistrypb
 PROTO_GO_OUTPUT_PATH      := backend
 PROTO_OUTPUT_BACKEND_PATH := backend/internal/grpc
 PROTO_OUTPUT_IOS_PATH     := ios/ios/Generated
