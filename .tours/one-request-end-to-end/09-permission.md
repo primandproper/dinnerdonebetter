@@ -10,6 +10,6 @@ That is the second place the account scope bites. `create.recipes` is in `Accoun
 
 The enforcer takes no resolver and does no I/O. The comment on `ProvideAuthorizationEnforcer` describes the split: resolving roles into permissions may do I/O and happens once per session (the previous step); checks never fail and happen per call.
 
-If the grant is missing, the enforcer answers `PermissionDenied` with the message "permission denied" (read in primitives-go v2.15.0, `authorization/grpc/interceptor.go`) and the handler never runs. In the web app that error is not a redirect, so it falls into the form action's `catch` and the operator sees the generic failure message.
+If the grant is missing, the enforcer answers `PermissionDenied` with the message "permission denied" (read in primitives-go v3.0.0, `authorization/grpc/interceptor.go`) and the handler never runs. In the web app that error is not a redirect, so it falls into the form action's `catch` and the operator sees the generic failure message.
 
 A method mapped to an empty permission slice means "any authenticated caller" and is declared `Public` to the enforcer; a method in no table is denied.

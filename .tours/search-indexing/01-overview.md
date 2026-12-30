@@ -1,6 +1,6 @@
 A row in Postgres and a document in a search index share no commit. This tour follows one concrete write, an update to a **valid ingredient**, from the transaction that changes the row to the document in the `valid_ingredients` index, and then follows one search query back out. Valid ingredients are the simplest of the nine indexed entities: one row is one document. Recipes take the same path with one twist (a write to a step reindexes its parent recipe), noted where it matters.
 
-Almost none of the machinery is this repo's. The outbox, the relay, the Syncer and the Reindexer are platform-go's `outbox` and `searchsync` packages (pinned at `v15.1.0` in `backend/go.mod`), and the index clients and pagination helper are primitives-go's. What lives here is the wiring and four application opinions:
+Almost none of the machinery is this repo's. The outbox, the relay, the Syncer and the Reindexer are platform-go's `outbox` and `searchsync` packages (pinned at `v16.0.0` in `backend/go.mod`), and the index clients and pagination helper are primitives-go's. What lives here is the wiring and four application opinions:
 
 | This repo decides | Where |
 | --- | --- |

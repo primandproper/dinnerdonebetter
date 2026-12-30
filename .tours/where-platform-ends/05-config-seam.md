@@ -6,7 +6,7 @@ Every other field is a subsystem that stays out of `Service`. Most are platform 
 | --- | --- |
 | `Routing` | This server builds its router with its routes on it; the block would register a second, empty one. |
 | `Operations`, `Webhooks` (also `DataPrivacy`, `Saga`) | Each block registers its worker too, and the workers run in the scheduler. |
-| `Outbox` | Every outbox row goes through a writer carrying the search index side effect, and platform's `outbox/config` builds its writer from configuration alone. Tracked upstream as platform-go#1147. |
+| `Outbox` | Every outbox row goes through a writer carrying the search index side effect, and platform's `outbox/config` is said to build its writer from configuration alone. That reason is out of date: `outbox/config` takes registered `WriterOptions` (platform-go#1147, closed), and DDB has not adopted them. The spine step comes back to this. |
 | `Audit` | The doc says DDB's recorder attaches the impersonating administrator to each entry. The code no longer does that: `auditlogentries/client.go` builds a plain platform recorder with only the table prefix, and its comment says platform's recorder reads the impersonator off the context. The doc's stated reason is out of date. |
 | `PushNotifications` | `service.Config` validates every block it holds, and the APNs credentials only arrive from the environment at startup. |
 

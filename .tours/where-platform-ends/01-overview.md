@@ -1,4 +1,4 @@
-The root `CLAUDE.md` describes this repo in one sentence: one domain on top of an imported platform, where "every non-mealplanning store here is a thin wiring of a platform package". The platform is `github.com/primandproper/platform-go/v15` (pinned at v15.1.0 in `backend/go.mod`) over `primitives-go/v2` (v2.15.0). The domain is `internal/domain/mealplanning`.
+The root `CLAUDE.md` describes this repo in one sentence: one domain on top of an imported platform, where "every non-mealplanning store here is a thin wiring of a platform package". The platform is `github.com/primandproper/platform-go/v16` (pinned at v16.0.0 in `backend/go.mod`) over `primitives-go/v3` (v3.0.0). The domain is `internal/domain/mealplanning`.
 
 This tour tests that sentence against the code, from the binary inward:
 

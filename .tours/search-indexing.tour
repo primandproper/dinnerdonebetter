@@ -7,7 +7,7 @@
     "ddb": {
       "remote": "git@github.com:primandproper/dinnerdonebetter.git",
       "ref": "main",
-      "stamp": "edbf656536f8ecba1c89c2d70c79020bb3153afa"
+      "stamp": "55ea645a4482d8424f03a4b8d923aae2897e96d4"
     }
   },
   "map": { "file": "search-indexing/map.mmd" },
@@ -31,10 +31,10 @@
       "repo": "ddb",
       "file": "backend/internal/repositories/postgres/mealplanning/valid_ingredients.go",
       "pattern": "^func \\(q \\*repository\\) UpdateValidIngredient\\(",
-      "line": 352,
+      "line": 391,
       "selection": {
-        "start": { "line": 362, "character": 1 },
-        "end": { "line": 365, "character": 200 }
+        "start": { "line": 401, "character": 1 },
+        "end": { "line": 404, "character": 200 }
       },
       "description": "UpdateValidIngredient hands withEvent an event type and the row's ID under a key. Nothing here mentions search.",
       "body": "search-indexing/02-write.md",
@@ -176,14 +176,14 @@
       "repo": "ddb",
       "file": "backend/internal/repositories/postgres/mealplanning/valid_ingredients.go",
       "pattern": "^func \\(q \\*repository\\) GetValidIngredient\\(",
-      "line": 42,
+      "line": 43,
       "selection": {
-        "start": { "line": 42, "character": 1 },
-        "end": { "line": 57, "character": 200 }
+        "start": { "line": 43, "character": 1 },
+        "end": { "line": 65, "character": 200 }
       },
       "description": "The fetch excludes archived rows, so an upsert that arrives after the archive finds nothing and is applied as a delete.",
       "body": "search-indexing/11-archived-first.md",
-      "contentHash": "sha256:3c427adb15bbb88c4e536d51a7708a0fd29c8eb392b67236e8365b696544b8fa"
+      "contentHash": "sha256:30ca6a5bc3276bc5894093f82475502570259ae532ca906effe28f1b7309fbeb"
     },
     {
       "id": "reindex",

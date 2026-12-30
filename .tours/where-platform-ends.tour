@@ -7,7 +7,7 @@
     "ddb": {
       "remote": "git@github.com:primandproper/dinnerdonebetter.git",
       "ref": "main",
-      "stamp": "edbf656536f8ecba1c89c2d70c79020bb3153afa"
+      "stamp": "55ea645a4482d8424f03a4b8d923aae2897e96d4"
     }
   },
   "map": { "file": "where-platform-ends/map.mmd" },
@@ -54,7 +54,7 @@
       },
       "description": "DDB fills a container; service.New builds everything in it and owns startup and shutdown order.",
       "body": "where-platform-ends/03-new-server.md",
-      "contentHash": "sha256:5708f1ebb208f45573930f01127ce975580663f53f05c50f71cf4bdf1ba5cc32"
+      "contentHash": "sha256:f921da306133a775ba8f07655ee605a6830575322cc0274ad110937afb459920"
     },
     {
       "id": "build-injector",
@@ -64,10 +64,10 @@
       "repo": "ddb",
       "file": "backend/internal/build/services/api/grpc/build.go",
       "pattern": "^func BuildInjector\\(",
-      "line": 71,
+      "line": 72,
       "selection": {
-        "start": { "line": 71, "character": 1 },
-        "end": { "line": 88, "character": 20 }
+        "start": { "line": 72, "character": 1 },
+        "end": { "line": 89, "character": 20 }
       },
       "description": "service.Register builds what platform owns from cfg.Service; the hundred lines after it are this application's.",
       "body": "where-platform-ends/04-build-injector.md",
@@ -167,7 +167,7 @@
       },
       "description": "A doc comment recording a tenancy decision and one three-line function: the decisions platform declines to make.",
       "body": "where-platform-ends/10-residue.md",
-      "contentHash": "sha256:5eece9f3e921c678291a7b754d993e85bf8f98b51744fd2745fc7365ebedca0f"
+      "contentHash": "sha256:a77fd2afcb786cb578c4912b36ba0a520ef35ac3b3dfacf55f001d20c478320b"
     },
     {
       "id": "mealplanning-registration",
@@ -198,7 +198,7 @@
         "start": { "line": 184, "character": 1 },
         "end": { "line": 227, "character": 2 }
       },
-      "description": "Three platform types that service.Register would have built, wired here because of one option on the outbox writer.",
+      "description": "Three platform types that service.Register would have built, wired here because of one option the outbox writer used to lack.",
       "body": "where-platform-ends/12-spine.md",
       "contentHash": "sha256:5b34d4b5bdb56a5157c1df92c824862caa3352759880aed6022b31a305249af5"
     },
@@ -232,7 +232,7 @@
       },
       "description": "Seven packages judged in a sentence each, starting from the one that shows the pattern: a local name around a platform service and local policy.",
       "body": "where-platform-ends/14-owned.md",
-      "contentHash": "sha256:6b54991f413b216a650e5463b9bfda9981d69b9b42a0255a24683d8860399f51"
+      "contentHash": "sha256:ca22e4b6524e87bb84d0b1815b5fd7ad25657bfae3dfca44c22dc2fc9aa6a275"
     },
     {
       "id": "reading",
