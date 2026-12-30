@@ -35,9 +35,21 @@ Two things this does *not* license:
 make proto    # Format + generate proto (Go + Swift + Typescript) from repo root
 make build    # builds the backend frontend and iOS folders
 make format   # formats the backend frontend and iOS folders
-make lint     # lints the backend frontend and iOS folders
+make lint     # lints the backend frontend and iOS folders, and checks the code tours
 make test     # tests the backend frontend and iOS folders
 ```
+
+## Code tours
+
+`.tours/` holds guided tours of this code, walked with [Docent](https://github.com/primandproper/docent). Keeping them
+true is part of changing the code:
+
+- If your change edits code a tour points at, or makes a tour's prose untrue, update the tour in the same PR.
+- `make lint_tours` names the steps whose code changed. Code that only moved passes. It can't see prose made wrong by
+  a change elsewhere, so look for that yourself: `rg <name> .tours` for whatever you renamed or removed.
+- For each step it names, read the step and fix what's no longer true, then run
+  `docent stamp --working-tree <tour>`. Never stamp without reading: the stamp says the step is still right.
+- `docent guide` is the authoring guide. New code doesn't need a new tour unless one is asked for.
 
 ## Documentation
 
