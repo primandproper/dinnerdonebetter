@@ -13,6 +13,8 @@ struct AssociatedRecipeCard: View {
   let recipe: Mealplanning_Recipe
   var viewModel: PerformRecipeViewModel?
   var parentRecipe: Mealplanning_Recipe?
+  /// The scale the parent is being cooked at, carried into this recipe when it is opened.
+  var scale: Float?
   @Environment(AuthenticationManager.self) private var authManager
 
   private var canMarkAsMade: Bool {
@@ -66,8 +68,13 @@ struct AssociatedRecipeCard: View {
 
         NavigationLink(
           destination: {
-            PerformRecipeView(recipeID: recipe.id)
-              .environment(authManager)
+            if viewModel?.isLocal == true {
+              PerformRecipeView(recipe: recipe, initialScale: scale)
+                .environment(authManager)
+            } else {
+              PerformRecipeView(recipeID: recipe.id, initialScale: scale)
+                .environment(authManager)
+            }
           },
           label: {
             Image(systemName: "chevron.right")

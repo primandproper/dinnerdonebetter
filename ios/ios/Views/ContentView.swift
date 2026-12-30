@@ -28,6 +28,10 @@ struct ContentView: View {
   // Launch offering for paywall (avoids "default" offering which has no paywall)
   @State private var launchOffering: Offering?
 
+  @State private var showRecipeFilePicker = false
+  @State private var fileRecipe: Mealplanning_Recipe?
+  @State private var recipeFileError: String?
+
   var body: some View {
     Group {
       if authManager.isAuthenticated && authManager.passwordChangeRequired {
@@ -54,7 +58,8 @@ struct ContentView: View {
           showRegister: Binding(
             get: { false },
             set: { _ in showLogin = false }
-          )
+          ),
+          onOpenRecipeFile: { showRecipeFilePicker = true }
         )
       } else {
         RegisterView(
@@ -96,6 +101,44 @@ struct ContentView: View {
       if let id = pendingMealPlanID {
         MealPlanByIDView(mealPlanID: id)
       }
+    }
+    .fileImporter(isPresented: $showRecipeFilePicker, allowedContentTypes: [.json]) { result in
+      switch result {
+      case .success(let url): openRecipeFile(url)
+      case .failure(let error): recipeFileError = error.localizedDescription
+      }
+    }
+    .onOpenURL { url in
+      if url.isFileURL { openRecipeFile(url) }
+    }
+    .fullScreenCover(
+      isPresented: Binding(
+        get: { fileRecipe != nil },
+        set: { if !$0 { fileRecipe = nil } }
+      )
+    ) {
+      if let recipe = fileRecipe {
+        PerformRecipeView(recipe: recipe, onClose: { fileRecipe = nil })
+      }
+    }
+    .alert(
+      "Couldn't open recipe",
+      isPresented: Binding(
+        get: { recipeFileError != nil },
+        set: { if !$0 { recipeFileError = nil } }
+      )
+    ) {
+      Button("OK", role: .cancel) {}
+    } message: {
+      Text(recipeFileError ?? "")
+    }
+  }
+
+  private func openRecipeFile(_ url: URL) {
+    do {
+      fileRecipe = try RecipeFile.load(from: url)
+    } catch {
+      recipeFileError = error.localizedDescription
     }
   }
 

@@ -12,6 +12,8 @@ struct LoginView: View {
   @Environment(AuthenticationManager.self) private var authManager
   @Environment(EventReporterService.self) private var eventReporterService
   @Binding var showRegister: Bool
+  /// Opens a recipe file, which needs no account. nil hides the button.
+  var onOpenRecipeFile: (() -> Void)?
 
   @State private var username: String = ""
   @State private var password: String = ""
@@ -118,6 +120,15 @@ struct LoginView: View {
             .foregroundColor(DSTheme.Colors.primary)
         }
         .padding(.top, DSTheme.Spacing.sm)
+
+        if let onOpenRecipeFile {
+          Button(action: onOpenRecipeFile) {
+            Text("Open a recipe file")
+              .font(DSTheme.Typography.caption)
+              .foregroundColor(DSTheme.Colors.primary)
+          }
+          .accessibilityIdentifier("openRecipeFileButton")
+        }
       }
       .padding(.horizontal, DSTheme.Spacing.xxl)
       .animation(DSTheme.Animation.normal, value: requiresTOTP)

@@ -144,8 +144,8 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
           associatedRecipesSection(recipe: recipe)
         }
 
-        // DAG section (hidden when embedded in meal view)
-        if !hideIngredientsAndInstruments {
+        // DAG section (hidden when embedded in meal view; the server renders the diagram)
+        if !hideIngredientsAndInstruments && !viewModel.isLocal {
           recipeDAGSection(recipe: recipe, viewModel: viewModel)
         }
 
@@ -214,7 +214,8 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
         AssociatedRecipeCard(
           recipe: associatedRecipe,
           viewModel: viewModel,
-          parentRecipe: recipe
+          parentRecipe: recipe,
+          scale: recipeScale
         )
       }
     }
@@ -371,7 +372,9 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
       // Progress indicator and time estimate
       let completedCount =
         viewModel.completedSteps.count + ((showWashHandsStepCard && sharedWashHandsValue) ? 1 : 0)
-      let totalSteps = recipe.steps.count + (showWashHandsStepCard ? 1 : 0)
+      let totalSteps =
+        recipe.steps.count + recipe.associatedRecipes.reduce(0) { $0 + $1.steps.count }
+        + (showWashHandsStepCard ? 1 : 0)
       HStack(spacing: 12) {
         Text("\(completedCount) of \(totalSteps) steps completed")
           .font(.caption)
@@ -1183,10 +1186,14 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
         // Prep task content (clickable if it has steps)
         if hasSteps {
           NavigationLink(
-            destination: PerformRecipeView(
-              recipeID: recipe.id,
-              highlightedStepIDs: stepIDs
-            )
+            destination: Group {
+              if viewModel.isLocal {
+                PerformRecipeView(
+                  recipe: recipe, highlightedStepIDs: stepIDs, initialScale: recipeScale)
+              } else {
+                PerformRecipeView(recipeID: recipe.id, highlightedStepIDs: stepIDs)
+              }
+            }
             .environment(authManager)
           ) {
             prepTaskContent(prepTask: prepTask, stepIDs: stepIDs, isCompleted: isCompleted)

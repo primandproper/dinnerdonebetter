@@ -25,6 +25,10 @@ struct PerformRecipeView: View {
   let prepTaskContext: PrepTaskContext?
   /// Scale from meal plan (e.g. 0.5 for half recipe). nil = use default 1.0.
   let initialScale: Float?
+  /// A recipe already in hand, from a file. nil = fetch `recipeID` from the server.
+  private let localRecipe: Mealplanning_Recipe?
+  /// When set, shows a Close button (for presentation outside a navigation flow).
+  private let onClose: (() -> Void)?
 
   struct PrepTaskContext {
     let prepTaskName: String?
@@ -42,6 +46,20 @@ struct PerformRecipeView: View {
     self.highlightedStepIDs = highlightedStepIDs
     self.prepTaskContext = prepTaskContext
     self.initialScale = initialScale
+    self.localRecipe = nil
+    self.onClose = nil
+  }
+
+  init(
+    recipe: Mealplanning_Recipe, highlightedStepIDs: Set<String>? = nil,
+    initialScale: Float? = nil, onClose: (() -> Void)? = nil
+  ) {
+    self.recipeID = recipe.id
+    self.highlightedStepIDs = highlightedStepIDs
+    self.prepTaskContext = nil
+    self.initialScale = initialScale
+    self.localRecipe = recipe
+    self.onClose = onClose
   }
 
   var body: some View {
@@ -79,9 +97,20 @@ struct PerformRecipeView: View {
           DSInitializingView()
         }
       }
+      .toolbar {
+        if let onClose {
+          ToolbarItem(placement: .cancellationAction) {
+            Button("Close", action: onClose)
+          }
+        }
+      }
       .onAppear {
         if viewModel == nil {
-          viewModel = PerformRecipeViewModel(recipeID: recipeID, authManager: authManager)
+          if let localRecipe {
+            viewModel = PerformRecipeViewModel(recipe: localRecipe, authManager: authManager)
+          } else {
+            viewModel = PerformRecipeViewModel(recipeID: recipeID, authManager: authManager)
+          }
           eventReporterService.reporter.track(
             event: "perform_recipe_started",
             properties: [

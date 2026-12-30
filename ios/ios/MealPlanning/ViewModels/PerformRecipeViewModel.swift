@@ -52,12 +52,26 @@ class PerformRecipeViewModel {
   private let recipeID: String
   private let authManager: AuthenticationManager
 
+  /// True when the recipe was handed over whole (from a file) and nothing may be fetched for it.
+  let isLocal: Bool
+
   init(recipeID: String, authManager: AuthenticationManager) {
     self.recipeID = recipeID
     self.authManager = authManager
+    self.isLocal = false
+  }
+
+  init(recipe: Mealplanning_Recipe, authManager: AuthenticationManager) {
+    self.recipeID = recipe.id
+    self.authManager = authManager
+    self.isLocal = true
+    self.recipe = recipe
+    self.prepTasks = recipe.prepTasks
+    buildProductIDToStepIndexMapping()
   }
 
   func loadRecipe() async {
+    guard !isLocal else { return }
     isLoading = true
     errorMessage = nil
 
@@ -83,6 +97,7 @@ class PerformRecipeViewModel {
   }
 
   func loadPrepTasks() async {
+    guard !isLocal else { return }
     isLoadingPrepTasks = true
 
     do {
@@ -105,7 +120,7 @@ class PerformRecipeViewModel {
   }
 
   func loadMermaidDiagram() async {
-    guard mermaidDiagram == nil else { return }
+    guard !isLocal, mermaidDiagram == nil else { return }
     isLoadingMermaid = true
     mermaidError = nil
 
