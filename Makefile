@@ -139,8 +139,12 @@ format_yaml: ensure_yamlfmt_installed
 terraformat:
 	(cd backend && $(MAKE) terraformat)
 
+.PHONY: lint_tours
+lint_tours:
+	./scripts/lint_tours.sh
+
 .PHONY: lint
-lint:
+lint: lint_tours
 	(cd backend && $(MAKE) lint)
 	(cd frontend && $(MAKE) lint)
 	(cd ios && $(MAKE) lint)
