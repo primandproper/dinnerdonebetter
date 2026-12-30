@@ -1,0 +1,10 @@
+flowchart LR
+    write[API: repository write in a Tx] e1@--> outbox[(outbox_messages)]
+    outbox e2@--> relay[Scheduler: outbox relay]
+    relay e3@--> topic([valid_ingredients topic])
+    topic e4@--> syncer[async-messages: Syncer]
+    syncer e5@--> rows[(valid_ingredients rows)]
+    syncer e6@--> index[(Search index)]
+    reindex[Scheduler: reindex job] e7@--> index
+    search[API: search RPC] e8@--> index
+    search e9@--> rows

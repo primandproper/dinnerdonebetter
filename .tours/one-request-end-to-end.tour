@@ -1,0 +1,244 @@
+{
+  "$schema": "https://raw.githubusercontent.com/primandproper/docent/main/schema/tour.v1.json",
+  "docent": 1,
+  "title": "One request, end to end",
+  "description": "Creating a recipe, from a web form to the rows and the event it commits: the SvelteKit action, the gRPC client, the proto, the interceptor chain, the handler, the manager, the repository, and how a refusal gets its status code.",
+  "repos": {
+    "ddb": {
+      "remote": "git@github.com:primandproper/dinnerdonebetter.git",
+      "ref": "main",
+      "stamp": "55ea645a4482d8424f03a4b8d923aae2897e96d4"
+    }
+  },
+  "map": { "file": "one-request-end-to-end/map.mmd" },
+  "tags": ["request-path", "grpc", "auth", "mealplanning"],
+  "generatedBy": {
+    "agent": "claude-code",
+    "model": "claude-fable-5-2",
+    "at": "2026-11-25T00:02:42Z"
+  },
+  "steps": [
+    {
+      "id": "overview",
+      "title": "One write, every layer",
+      "description": "Which request this tour follows, why it is a recipe and not a meal plan, and what you should be able to say at the end.",
+      "body": "one-request-end-to-end/01-overview.md"
+    },
+    {
+      "id": "form-action",
+      "mapFocus": ["browser", "e1", "web"],
+      "title": "The form posts to the web app's server",
+      "repo": "ddb",
+      "file": "frontend/admin/src/routes/recipes/new/+page.server.ts",
+      "pattern": "const res = await createRecipe\\(session, \\{ input \\}\\);",
+      "line": 40,
+      "selection": {
+        "start": { "line": 28, "character": 1 },
+        "end": { "line": 45, "character": 80 }
+      },
+      "description": "The browser submits a form to SvelteKit; the server-side action is what calls the API.",
+      "body": "one-request-end-to-end/02-form-action.md",
+      "contentHash": "sha256:aab87fca76d1d1d1918dc5bd0873de7e926e5dcf509f0c90b57507c7726537d7"
+    },
+    {
+      "id": "client-binding",
+      "transition": "call",
+      "mapFocus": ["web", "e3", "chain"],
+      "title": "The client call, and where the token lives",
+      "repo": "ddb",
+      "file": "frontend/admin/src/lib/grpc/clients.ts",
+      "pattern": "^export const createRecipe = authed\\(MealPlanningServiceService\\.createRecipe\\);",
+      "line": 50,
+      "description": "A generated method definition, one Node gRPC channel, and a Session that keeps the login in a sealed cookie.",
+      "body": "one-request-end-to-end/03-client-binding.md",
+      "contentHash": "sha256:dc6fc1a1d7099b87af72a5d6fcbd66ff36b58629f65b597f4d2c8573fff6484c"
+    },
+    {
+      "id": "proto",
+      "mapFocus": ["proto", "e2", "e9"],
+      "title": "The contract",
+      "repo": "ddb",
+      "file": "proto/mealplanning/mealplanning_service.proto",
+      "pattern": "rpc CreateRecipe\\(CreateRecipeRequest\\) returns \\(CreateRecipeResponse\\);",
+      "line": 54,
+      "description": "The rpc both ends are generated from. Its request names no user and no account.",
+      "body": "one-request-end-to-end/04-proto.md",
+      "contentHash": "sha256:3c7ef19ef4a29f1d4f3d8b8b823c91c5b3ac29104e09f7941de5a63f85cd53ed"
+    },
+    {
+      "id": "registration",
+      "mapFocus": ["chain", "e5", "handler"],
+      "title": "Where the surface is mounted",
+      "repo": "ddb",
+      "file": "backend/internal/build/services/api/grpc/surfaces.go",
+      "pattern": "\\{mount: mealplanningregistration\\.MountGRPC, permissions: mealplanningregistration\\.GRPCPermissions\\},",
+      "line": 69,
+      "selection": {
+        "start": { "line": 68, "character": 1 },
+        "end": { "line": 69, "character": 120 }
+      },
+      "description": "One entry in the server's list of surfaces carries both the registration and the permission table.",
+      "body": "one-request-end-to-end/05-registration.md",
+      "contentHash": "sha256:0a0cca6e90a40577ab8808780a7ee560f4e38fb73dbeb61620161087f54b86f5"
+    },
+    {
+      "id": "interceptor-chain",
+      "mapFocus": ["chain"],
+      "title": "The interceptor chain, in order",
+      "repo": "ddb",
+      "file": "backend/internal/build/services/api/grpc/extras.go",
+      "pattern": "^func BuildUnaryServerInterceptors\\(",
+      "line": 104,
+      "selection": {
+        "start": { "line": 104, "character": 1 },
+        "end": { "line": 130, "character": 2 }
+      },
+      "description": "Six interceptors: strip, encode, throttle, authenticate, authorize, idempotency.",
+      "body": "one-request-end-to-end/06-interceptor-chain.md",
+      "contentHash": "sha256:a961fa7fab93d77f133de173365445b888cab48f340730661ca33864b3930619"
+    },
+    {
+      "id": "authenticate",
+      "mapFocus": ["chain"],
+      "title": "Who is calling",
+      "repo": "ddb",
+      "file": "backend/internal/services/auth/grpc/interceptors/authn_interceptor.go",
+      "pattern": "^func \\(s \\*AuthInterceptor\\) authorize\\(",
+      "line": 244,
+      "selection": {
+        "start": { "line": 244, "character": 1 },
+        "end": { "line": 261, "character": 2 }
+      },
+      "description": "Platform's extractor resolves the principal; this function renders it as the application's session and attaches it.",
+      "body": "one-request-end-to-end/07-authenticate.md",
+      "contentHash": "sha256:d623e450a93026803b8c2e1b64790e5b5020abe46af2f708de8d905d788a9029"
+    },
+    {
+      "id": "session",
+      "mapFocus": ["chain"],
+      "title": "The session, and the account it acts in",
+      "repo": "ddb",
+      "file": "backend/internal/build/identity/session.go",
+      "pattern": "^func \\(b \\*SessionBuilder\\) render\\(",
+      "line": 72,
+      "selection": {
+        "start": { "line": 72, "character": 1 },
+        "end": { "line": 105, "character": 2 }
+      },
+      "description": "The active account comes off the principal the token resolved to, never off the request.",
+      "body": "one-request-end-to-end/08-session.md",
+      "contentHash": "sha256:1a1a46beae39d5b2078193964aa1318a5929c96088debf4a189dcdd795d82b6a"
+    },
+    {
+      "id": "permission",
+      "mapFocus": ["chain", "e5"],
+      "title": "What the caller may do",
+      "repo": "ddb",
+      "file": "backend/internal/services/mealplanning/grpc/permissions.go",
+      "pattern": "MealPlanningService_CreateRecipe_FullMethodName:",
+      "line": 156,
+      "description": "One table row is the whole authorization rule; the enforcer checks it against the session's grants.",
+      "body": "one-request-end-to-end/09-permission.md",
+      "contentHash": "sha256:8645cfee1473db4912c0e6c1a7b6f5a438cde7600a584478845ff5940db9b118"
+    },
+    {
+      "id": "handler",
+      "mapFocus": ["handler", "e6", "manager"],
+      "title": "The handler translates and delegates",
+      "repo": "ddb",
+      "file": "backend/internal/services/mealplanning/grpc/recipes.go",
+      "pattern": "^func \\(s \\*serviceImpl\\) CreateRecipe\\(",
+      "line": 334,
+      "selection": {
+        "start": { "line": 334, "character": 1 },
+        "end": { "line": 364, "character": 2 }
+      },
+      "description": "Reads the user off the session, converts proto to domain types, calls the manager, and names only a default error code.",
+      "body": "one-request-end-to-end/10-handler.md",
+      "contentHash": "sha256:62ebb25b392d93901703099eb49c6d1b0af818ac21302acdd0b1151a2aaeb6a0"
+    },
+    {
+      "id": "manager",
+      "transition": "call",
+      "mapFocus": ["manager", "e7", "repo"],
+      "title": "The manager holds the rules",
+      "repo": "ddb",
+      "file": "backend/internal/domain/mealplanning/managers/recipe.go",
+      "pattern": "^func \\(m \\*mealPlanningManager\\) CreateRecipe\\(",
+      "line": 47,
+      "selection": {
+        "start": { "line": 47, "character": 1 },
+        "end": { "line": 102, "character": 2 }
+      },
+      "description": "Two validation gates, an ID minted before any SQL, then a write and a separate read-back.",
+      "body": "one-request-end-to-end/11-manager.md",
+      "contentHash": "sha256:a144223ce49a3d2e7eca48b33aadea4f60388a93230cd7d0adfae628e35df78f"
+    },
+    {
+      "id": "repository",
+      "transition": "call",
+      "mapFocus": ["repo", "e8", "db"],
+      "title": "The repository opens the transaction",
+      "repo": "ddb",
+      "file": "backend/internal/repositories/postgres/mealplanning/recipes.go",
+      "pattern": "^func \\(q \\*repository\\) CreateRecipe\\(",
+      "line": 796,
+      "selection": {
+        "start": { "line": 796, "character": 1 },
+        "end": { "line": 828, "character": 4 }
+      },
+      "description": "One transaction, opened here, covers the recipe row, its steps, its prep tasks and the event.",
+      "body": "one-request-end-to-end/12-repository.md",
+      "contentHash": "sha256:771b298957b3133a9bd6aefede6480cbd1a4da913c37a189f900e4e937bd5f22"
+    },
+    {
+      "id": "emit",
+      "mapFocus": ["repo", "e8", "db"],
+      "title": "What leaves with the commit",
+      "repo": "ddb",
+      "file": "backend/internal/repositories/postgres/mealplanning/client.go",
+      "pattern": "^func \\(q \\*repository\\) emit\\(",
+      "line": 114,
+      "selection": {
+        "start": { "line": 112, "character": 1 },
+        "end": { "line": 118, "character": 2 }
+      },
+      "description": "A data change event on the same transaction, scoped to the session's account. No audit entry for this write.",
+      "body": "one-request-end-to-end/13-emit.md",
+      "contentHash": "sha256:fe42f4f228ac14718c5092e62d203ef42657c79534d2481c8ea2c45b4c2ffe73"
+    },
+    {
+      "id": "validation-edge",
+      "mapFocus": ["manager", "e6", "handler", "e5", "chain"],
+      "title": "Edge case: a recipe the domain refuses",
+      "repo": "ddb",
+      "file": "backend/internal/services/mealplanning/errors/grpc_mapper.go",
+      "pattern": "^func \\(mealPlanningGRPCMapper\\) Map\\(",
+      "line": 19,
+      "selection": {
+        "start": { "line": 19, "character": 1 },
+        "end": { "line": 42, "character": 2 }
+      },
+      "description": "A registered mapper turns the domain's sentinel into InvalidArgument; the handler only names a default.",
+      "body": "one-request-end-to-end/14-validation-edge.md",
+      "contentHash": "sha256:a9468161751393a72aad7d9fcb961f1994417981ac3643731e0db8f97f57f396"
+    },
+    {
+      "id": "ios",
+      "mapFocus": ["ios", "e4", "chain"],
+      "title": "The same service from iOS",
+      "repo": "ddb",
+      "file": "ios/ios/Services/Auth/AuthenticationManager+AuthenticatedCall.swift",
+      "pattern": "func authenticatedCall<Response: Sendable>\\(",
+      "line": 36,
+      "selection": {
+        "start": { "line": 36, "character": 1 },
+        "end": { "line": 42, "character": 30 }
+      },
+      "description": "The iOS app is its own gRPC client and joins the path at the interceptor chain.",
+      "body": "one-request-end-to-end/15-ios.md",
+      "contentHash": "sha256:200735595c4ec298e97a0fc7edff144f11a65a99f368c8af188b0c52963c4a2f"
+    }
+  ],
+  "nextTour": "The life of a meal plan"
+}
