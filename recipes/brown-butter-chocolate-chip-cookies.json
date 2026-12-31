@@ -1,0 +1,1419 @@
+{
+  "id": "brown-butter-chocolate-chip-cookies",
+  "slug": "brown-butter-chocolate-chip-cookies",
+  "name": "Brown Butter Chocolate Chip Cookies",
+  "description": "The Food Lab's best chocolate chip cookies. The dough chills overnight, so start the day before.",
+  "source": "https://www.seriouseats.com/the-food-lab-best-chocolate-chip-cookie-recipe",
+  "minEstimatedPortions": 28,
+  "portionName": "cookie",
+  "pluralPortionName": "cookies",
+  "yieldsComponentType": "MEAL_COMPONENT_TYPE_DESSERT",
+  "eligibleForMeals": true,
+  "steps": [
+    {
+      "id": "brown-butter-chocolate-chip-cookies-chop",
+      "index": 0,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-chop",
+        "name": "Chop",
+        "slug": "chop"
+      },
+      "explicitInstructions": "Roughly chop into 1/2- to 1/4-inch chunks.",
+      "ingredients": [
+        {
+          "name": "semisweet chocolate",
+          "minQuantity": 225,
+          "ingredient": {
+            "id": "ingredient-semisweet-chocolate",
+            "name": "semisweet chocolate",
+            "slug": "semisweet-chocolate"
+          },
+          "measurementUnit": {
+            "id": "unit-gram",
+            "name": "gram",
+            "pluralName": "grams",
+            "slug": "gram",
+            "metric": true,
+            "universal": true
+          },
+          "ingredientNotes": "8 ounces",
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-chop-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chop",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chop-instrument-0",
+          "index": 0,
+          "name": "chef's knife",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chop",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-chef-s-knife",
+            "name": "chef's knife",
+            "slug": "chef-s-knife",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chop-vessel-0",
+          "index": 0,
+          "name": "cutting board",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chop",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-cutting-board",
+            "name": "cutting board",
+            "slug": "cutting-board",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chop-product",
+          "name": "chopped chocolate",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chop",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-dry",
+      "index": 1,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-whisk",
+        "name": "Whisk",
+        "slug": "whisk"
+      },
+      "explicitInstructions": "Whisk the dry ingredients together.",
+      "ingredients": [
+        {
+          "name": "all-purpose flour",
+          "minQuantity": 280,
+          "ingredient": {
+            "id": "ingredient-all-purpose-flour",
+            "name": "all-purpose flour",
+            "slug": "all-purpose-flour",
+            "containsWheat": true,
+            "containsGluten": true
+          },
+          "measurementUnit": {
+            "id": "unit-gram",
+            "name": "gram",
+            "pluralName": "grams",
+            "slug": "gram",
+            "metric": true,
+            "universal": true
+          },
+          "ingredientNotes": "10 ounces; about 2 cups",
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-dry-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-dry",
+          "scaleFactor": 1
+        },
+        {
+          "name": "baking soda",
+          "minQuantity": 3,
+          "ingredient": {
+            "id": "ingredient-baking-soda",
+            "name": "baking soda",
+            "slug": "baking-soda"
+          },
+          "measurementUnit": {
+            "id": "unit-gram",
+            "name": "gram",
+            "pluralName": "grams",
+            "slug": "gram",
+            "metric": true,
+            "universal": true
+          },
+          "ingredientNotes": "3/4 teaspoon",
+          "index": 1,
+          "id": "brown-butter-chocolate-chip-cookies-dry-ingredient-1",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-dry",
+          "scaleFactor": 1
+        },
+        {
+          "name": "salt",
+          "minQuantity": 4,
+          "ingredient": {
+            "id": "ingredient-salt",
+            "name": "salt",
+            "slug": "salt",
+            "isSalt": true
+          },
+          "measurementUnit": {
+            "id": "unit-gram",
+            "name": "gram",
+            "pluralName": "grams",
+            "slug": "gram",
+            "metric": true,
+            "universal": true
+          },
+          "quantityNotes": "Diamond Crystal kosher or table",
+          "ingredientNotes": "2 teaspoons Diamond Crystal kosher salt or 1 teaspoon table salt",
+          "index": 2,
+          "id": "brown-butter-chocolate-chip-cookies-dry-ingredient-2",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-dry",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-dry-instrument-0",
+          "index": 0,
+          "name": "whisk",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-dry",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-whisk",
+            "name": "whisk",
+            "slug": "whisk",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-dry-vessel-0",
+          "index": 0,
+          "name": "large bowl",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-dry",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-large-bowl",
+            "name": "large bowl",
+            "slug": "large-bowl",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-dry-product",
+          "name": "flour mixture",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-dry",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-whip",
+      "index": 2,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-whip",
+        "name": "Whip",
+        "slug": "whip"
+      },
+      "explicitInstructions": "With the whisk attachment, whisk on medium-high speed, about 5 minutes.",
+      "ingredients": [
+        {
+          "name": "granulated sugar",
+          "minQuantity": 140,
+          "ingredient": {
+            "id": "ingredient-granulated-sugar",
+            "name": "granulated sugar",
+            "slug": "granulated-sugar"
+          },
+          "measurementUnit": {
+            "id": "unit-gram",
+            "name": "gram",
+            "pluralName": "grams",
+            "slug": "gram",
+            "metric": true,
+            "universal": true
+          },
+          "ingredientNotes": "5 ounces; about 3/4 cup",
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-whip-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-whip",
+          "scaleFactor": 1
+        },
+        {
+          "name": "large eggs",
+          "minQuantity": 2,
+          "ingredient": {
+            "id": "ingredient-egg",
+            "name": "egg",
+            "slug": "egg",
+            "containsEgg": true,
+            "animalDerived": true
+          },
+          "ingredientNotes": "100 g",
+          "index": 1,
+          "id": "brown-butter-chocolate-chip-cookies-whip-ingredient-1",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-whip",
+          "scaleFactor": 1
+        },
+        {
+          "name": "vanilla extract",
+          "minQuantity": 2,
+          "ingredient": {
+            "id": "ingredient-vanilla-extract",
+            "name": "vanilla extract",
+            "slug": "vanilla-extract"
+          },
+          "measurementUnit": {
+            "id": "unit-teaspoon",
+            "name": "teaspoon",
+            "pluralName": "teaspoons",
+            "slug": "teaspoon",
+            "volumetric": true,
+            "imperial": true
+          },
+          "ingredientNotes": "10 mL",
+          "index": 2,
+          "id": "brown-butter-chocolate-chip-cookies-whip-ingredient-2",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-whip",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-whip-instrument-0",
+          "index": 0,
+          "name": "stand mixer",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-whip",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-stand-mixer",
+            "name": "stand mixer",
+            "slug": "stand-mixer",
+            "displayInSummaryLists": true
+          }
+        },
+        {
+          "id": "brown-butter-chocolate-chip-cookies-whip-instrument-1",
+          "index": 1,
+          "name": "whisk attachment",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-whip",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-whisk-attachment",
+            "name": "whisk attachment",
+            "slug": "whisk-attachment",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-whip-vessel-0",
+          "index": 0,
+          "name": "stand mixer bowl",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-whip",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-stand-mixer-bowl",
+            "name": "stand mixer bowl",
+            "slug": "stand-mixer-bowl",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-whip-until-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-whip",
+          "notes": "Pale brownish-yellow, and falls off the whisk in thick ribbons"
+        }
+      ],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-whip-product",
+          "name": "whipped eggs and sugar",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-whip",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-combine",
+      "index": 3,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-mix",
+        "name": "Mix",
+        "slug": "mix"
+      },
+      "explicitInstructions": "Swap to the paddle attachment. Mix on medium speed to combine, about 15 seconds.",
+      "ingredients": [
+        {
+          "name": "whipped eggs and sugar",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-whip-product",
+          "productPercentageToUse": 1,
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-combine-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-combine",
+          "scaleFactor": 1
+        },
+        {
+          "name": "dark brown sugar",
+          "minQuantity": 140,
+          "ingredient": {
+            "id": "ingredient-dark-brown-sugar",
+            "name": "dark brown sugar",
+            "slug": "dark-brown-sugar"
+          },
+          "measurementUnit": {
+            "id": "unit-gram",
+            "name": "gram",
+            "pluralName": "grams",
+            "slug": "gram",
+            "metric": true,
+            "universal": true
+          },
+          "ingredientNotes": "5 ounces; about 1/2 tightly packed cup plus 2 tablespoons",
+          "index": 1,
+          "id": "brown-butter-chocolate-chip-cookies-combine-ingredient-1",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-combine",
+          "scaleFactor": 1
+        },
+        {
+          "name": "cooled browned butter",
+          "recipeStepProductId": "browned-butter-chill-product",
+          "productPercentageToUse": 1,
+          "recipeStepProductRecipeId": "browned-butter",
+          "quantityNotes": "the whole batch",
+          "index": 2,
+          "id": "brown-butter-chocolate-chip-cookies-combine-ingredient-2",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-combine",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-combine-instrument-0",
+          "index": 0,
+          "name": "stand mixer",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-combine",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-stand-mixer",
+            "name": "stand mixer",
+            "slug": "stand-mixer",
+            "displayInSummaryLists": true
+          }
+        },
+        {
+          "id": "brown-butter-chocolate-chip-cookies-combine-instrument-1",
+          "index": 1,
+          "name": "paddle attachment",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-combine",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-paddle-attachment",
+            "name": "paddle attachment",
+            "slug": "paddle-attachment",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-combine-vessel-0",
+          "index": 0,
+          "name": "stand mixer bowl",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-combine",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-stand-mixer-bowl",
+            "name": "stand mixer bowl",
+            "slug": "stand-mixer-bowl",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-combine-product",
+          "name": "butter and sugar mixture",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-combine",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-flour",
+      "index": 4,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-mix",
+        "name": "Mix",
+        "slug": "mix"
+      },
+      "explicitInstructions": "Mix on low speed until just barely combined, about 15 seconds.",
+      "ingredients": [
+        {
+          "name": "butter and sugar mixture",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-combine-product",
+          "productPercentageToUse": 1,
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-flour-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-flour",
+          "scaleFactor": 1
+        },
+        {
+          "name": "flour mixture",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-dry-product",
+          "productPercentageToUse": 1,
+          "index": 1,
+          "id": "brown-butter-chocolate-chip-cookies-flour-ingredient-1",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-flour",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-flour-instrument-0",
+          "index": 0,
+          "name": "stand mixer",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-flour",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-stand-mixer",
+            "name": "stand mixer",
+            "slug": "stand-mixer",
+            "displayInSummaryLists": true
+          }
+        },
+        {
+          "id": "brown-butter-chocolate-chip-cookies-flour-instrument-1",
+          "index": 1,
+          "name": "paddle attachment",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-flour",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-paddle-attachment",
+            "name": "paddle attachment",
+            "slug": "paddle-attachment",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-flour-vessel-0",
+          "index": 0,
+          "name": "stand mixer bowl",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-flour",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-stand-mixer-bowl",
+            "name": "stand mixer bowl",
+            "slug": "stand-mixer-bowl",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-flour-until-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-flour",
+          "notes": "Just barely combined, with some dry flour still showing"
+        }
+      ],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-flour-product",
+          "name": "shaggy dough",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-flour",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-chocolate",
+      "index": 5,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-mix",
+        "name": "Mix",
+        "slug": "mix"
+      },
+      "explicitInstructions": "Mix on low speed until the dough comes together, about 15 seconds.",
+      "ingredients": [
+        {
+          "name": "shaggy dough",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-flour-product",
+          "productPercentageToUse": 1,
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-chocolate-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chocolate",
+          "scaleFactor": 1
+        },
+        {
+          "name": "chopped chocolate",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-chop-product",
+          "productPercentageToUse": 1,
+          "index": 1,
+          "id": "brown-butter-chocolate-chip-cookies-chocolate-ingredient-1",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chocolate",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chocolate-instrument-0",
+          "index": 0,
+          "name": "stand mixer",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chocolate",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-stand-mixer",
+            "name": "stand mixer",
+            "slug": "stand-mixer",
+            "displayInSummaryLists": true
+          }
+        },
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chocolate-instrument-1",
+          "index": 1,
+          "name": "paddle attachment",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chocolate",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-paddle-attachment",
+            "name": "paddle attachment",
+            "slug": "paddle-attachment",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chocolate-vessel-0",
+          "index": 0,
+          "name": "stand mixer bowl",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chocolate",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-stand-mixer-bowl",
+            "name": "stand mixer bowl",
+            "slug": "stand-mixer-bowl",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chocolate-product",
+          "name": "cookie dough",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chocolate",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-chill",
+      "index": 6,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-chill",
+        "name": "Chill",
+        "slug": "chill"
+      },
+      "explicitInstructions": "Transfer to the container and refrigerate at least overnight, and up to 3 days.",
+      "ingredients": [
+        {
+          "name": "cookie dough",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-chocolate-product",
+          "productPercentageToUse": 1,
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-chill-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chill",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chill-instrument-0",
+          "index": 0,
+          "name": "rubber spatula",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chill",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-rubber-spatula",
+            "name": "rubber spatula",
+            "slug": "rubber-spatula",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chill-vessel-0",
+          "index": 0,
+          "name": "airtight container",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chill",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-airtight-container",
+            "name": "airtight container",
+            "slug": "airtight-container",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chill-until-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chill",
+          "notes": "Chilled at least overnight"
+        }
+      ],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-chill-product",
+          "name": "chilled cookie dough",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chill",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-preheat",
+      "index": 7,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-preheat",
+        "name": "Preheat",
+        "slug": "preheat"
+      },
+      "explicitInstructions": "On baking day, set the racks to the upper- and lower-middle positions and preheat to 325°F (160°C).",
+      "ingredients": [],
+      "instruments": [],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-preheat-vessel-0",
+          "index": 0,
+          "name": "oven",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-preheat",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-oven",
+            "name": "oven",
+            "slug": "oven",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-preheat-product",
+          "name": "preheated oven",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-preheat",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_VESSEL"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-portion",
+      "index": 8,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-portion",
+        "name": "Portion",
+        "slug": "portion"
+      },
+      "explicitInstructions": "Scoop onto nonstick or parchment-lined sheets, about 3 tablespoons per ball and 6 to 8 balls per sheet.",
+      "ingredients": [
+        {
+          "name": "chilled cookie dough",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-chill-product",
+          "productPercentageToUse": 1,
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-portion-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-portion",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-portion-instrument-0",
+          "index": 0,
+          "name": "1-ounce portion scoop",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-portion",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-1-ounce-portion-scoop",
+            "name": "1-ounce portion scoop",
+            "slug": "1-ounce-portion-scoop",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-portion-vessel-0",
+          "index": 0,
+          "name": "baking sheets",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-portion",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-baking-sheets",
+            "name": "baking sheets",
+            "slug": "baking-sheets",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-portion-product",
+          "name": "dough balls",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-portion",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-tear",
+      "index": 9,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-tear",
+        "name": "Tear and Re-stick",
+        "slug": "tear"
+      },
+      "explicitInstructions": "Tear each ball in half, then stick the halves back together with the rough sides facing out.",
+      "ingredients": [
+        {
+          "name": "dough balls",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-portion-product",
+          "productPercentageToUse": 1,
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-tear-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-tear",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-tear-vessel-0",
+          "index": 0,
+          "name": "baking sheets",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-tear",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-baking-sheets",
+            "name": "baking sheets",
+            "slug": "baking-sheets",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-tear-product",
+          "name": "rough-sided dough balls",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-tear",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-bake",
+      "index": 10,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-bake",
+        "name": "Bake",
+        "slug": "bake"
+      },
+      "explicitInstructions": "Bake 13 to 16 minutes. Halfway through, rotate the sheets back to front and top to bottom.",
+      "notes": "Two sheets fit at a time. Repeat from Portion for the rest of the dough.",
+      "minEstimatedTimeInSeconds": 780,
+      "maxEstimatedTimeInSeconds": 960,
+      "ingredients": [
+        {
+          "name": "rough-sided dough balls",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-tear-product",
+          "productPercentageToUse": 1,
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-bake-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-bake",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-bake-vessel-0",
+          "index": 0,
+          "name": "preheated oven",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-bake",
+          "scaleFactor": 1,
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-preheat-product"
+        },
+        {
+          "id": "brown-butter-chocolate-chip-cookies-bake-vessel-1",
+          "index": 1,
+          "name": "baking sheets",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-bake",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-baking-sheets",
+            "name": "baking sheets",
+            "slug": "baking-sheets",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-bake-until-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-bake",
+          "notes": "Golden brown around the edges, but still soft"
+        }
+      ],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-bake-product",
+          "name": "hot cookies",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-bake",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-salt",
+      "index": 11,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-sprinkle",
+        "name": "Sprinkle",
+        "slug": "sprinkle"
+      },
+      "explicitInstructions": "While the cookies are still hot, sprinkle very lightly and gently press the salt down to embed it.",
+      "ingredients": [
+        {
+          "name": "hot cookies",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-bake-product",
+          "productPercentageToUse": 1,
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-salt-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-salt",
+          "scaleFactor": 1
+        },
+        {
+          "name": "coarse sea salt",
+          "minQuantity": 0,
+          "ingredient": {
+            "id": "ingredient-coarse-sea-salt",
+            "name": "coarse sea salt",
+            "slug": "coarse-sea-salt",
+            "isSalt": true
+          },
+          "quantityNotes": "a very light sprinkle",
+          "toTaste": true,
+          "index": 1,
+          "id": "brown-butter-chocolate-chip-cookies-salt-ingredient-1",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-salt",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-salt-vessel-0",
+          "index": 0,
+          "name": "baking sheets",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-salt",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-baking-sheets",
+            "name": "baking sheets",
+            "slug": "baking-sheets",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-salt-product",
+          "name": "salted cookies",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-salt",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-rest",
+      "index": 12,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-rest",
+        "name": "Rest",
+        "slug": "rest"
+      },
+      "explicitInstructions": "Let the cookies cool on the sheets for 2 minutes.",
+      "minEstimatedTimeInSeconds": 120,
+      "ingredients": [
+        {
+          "name": "salted cookies",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-salt-product",
+          "productPercentageToUse": 1,
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-rest-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-rest",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [],
+      "vessels": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-rest-vessel-0",
+          "index": 0,
+          "name": "baking sheets",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-rest",
+          "scaleFactor": 1,
+          "vessel": {
+            "id": "vessel-baking-sheets",
+            "name": "baking sheets",
+            "slug": "baking-sheets",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "completionConditions": [],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-rest-product",
+          "name": "rested cookies",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-rest",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    },
+    {
+      "id": "brown-butter-chocolate-chip-cookies-cool",
+      "index": 13,
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "preparation": {
+        "id": "prep-cool",
+        "name": "Cool",
+        "slug": "cool"
+      },
+      "explicitInstructions": "Transfer to a wire rack to cool completely.",
+      "notes": "Keeps up to 5 days at room temperature in an airtight container, plastic bag, or cookie jar.",
+      "ingredients": [
+        {
+          "name": "rested cookies",
+          "recipeStepProductId": "brown-butter-chocolate-chip-cookies-rest-product",
+          "productPercentageToUse": 1,
+          "index": 0,
+          "id": "brown-butter-chocolate-chip-cookies-cool-ingredient-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-cool",
+          "scaleFactor": 1
+        }
+      ],
+      "instruments": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-cool-instrument-0",
+          "index": 0,
+          "name": "wire racks",
+          "minQuantity": 1,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-cool",
+          "scaleFactor": 1,
+          "instrument": {
+            "id": "instrument-wire-racks",
+            "name": "wire racks",
+            "slug": "wire-racks",
+            "displayInSummaryLists": true
+          }
+        }
+      ],
+      "vessels": [],
+      "completionConditions": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-cool-until-0",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-cool",
+          "notes": "Completely cool"
+        }
+      ],
+      "products": [
+        {
+          "id": "brown-butter-chocolate-chip-cookies-cool-product",
+          "name": "cookies",
+          "index": 0,
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-cool",
+          "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+        }
+      ]
+    }
+  ],
+  "associatedRecipes": [
+    {
+      "id": "browned-butter",
+      "slug": "browned-butter",
+      "name": "Browned Butter",
+      "description": "Butter cooked until nutty, then cooled with an ice cube to replace some of the water that boils off.",
+      "source": "https://www.seriouseats.com/the-food-lab-best-chocolate-chip-cookie-recipe",
+      "minEstimatedPortions": 1,
+      "portionName": "batch",
+      "pluralPortionName": "batches",
+      "yieldsComponentType": "MEAL_COMPONENT_TYPE_UNSPECIFIED",
+      "eligibleForMeals": false,
+      "steps": [
+        {
+          "id": "browned-butter-brown",
+          "index": 0,
+          "belongsToRecipe": "browned-butter",
+          "preparation": {
+            "id": "prep-brown",
+            "name": "Brown",
+            "slug": "brown"
+          },
+          "explicitInstructions": "Melt over medium-high heat, then cook, gently swirling the pan constantly, about 5 minutes. Take it off the heat and keep swirling about 15 seconds longer.",
+          "ingredients": [
+            {
+              "name": "unsalted butter",
+              "minQuantity": 225,
+              "ingredient": {
+                "id": "ingredient-unsalted-butter",
+                "name": "unsalted butter",
+                "slug": "unsalted-butter",
+                "containsDairy": true,
+                "animalDerived": true,
+                "isFat": true
+              },
+              "measurementUnit": {
+                "id": "unit-gram",
+                "name": "gram",
+                "pluralName": "grams",
+                "slug": "gram",
+                "metric": true,
+                "universal": true
+              },
+              "ingredientNotes": "8 ounces; 2 sticks",
+              "index": 0,
+              "id": "browned-butter-brown-ingredient-0",
+              "belongsToRecipeStep": "browned-butter-brown",
+              "scaleFactor": 1
+            }
+          ],
+          "instruments": [],
+          "vessels": [
+            {
+              "id": "browned-butter-brown-vessel-0",
+              "index": 0,
+              "name": "medium saucepan",
+              "minQuantity": 1,
+              "belongsToRecipeStep": "browned-butter-brown",
+              "scaleFactor": 1,
+              "vessel": {
+                "id": "vessel-medium-saucepan",
+                "name": "medium saucepan",
+                "slug": "medium-saucepan",
+                "displayInSummaryLists": true
+              }
+            }
+          ],
+          "completionConditions": [
+            {
+              "id": "browned-butter-brown-until-0",
+              "belongsToRecipeStep": "browned-butter-brown",
+              "notes": "Particles are golden brown and it smells nutty"
+            },
+            {
+              "id": "browned-butter-brown-until-1",
+              "belongsToRecipeStep": "browned-butter-brown",
+              "notes": "Off the heat, the butter is a rich brown"
+            }
+          ],
+          "products": [
+            {
+              "id": "browned-butter-brown-product",
+              "name": "hot browned butter",
+              "index": 0,
+              "belongsToRecipeStep": "browned-butter-brown",
+              "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+            }
+          ]
+        },
+        {
+          "id": "browned-butter-ice",
+          "index": 1,
+          "belongsToRecipe": "browned-butter",
+          "preparation": {
+            "id": "prep-whisk",
+            "name": "Whisk",
+            "slug": "whisk"
+          },
+          "explicitInstructions": "Transfer the butter to the bowl and whisk in the ice.",
+          "ingredients": [
+            {
+              "name": "hot browned butter",
+              "recipeStepProductId": "browned-butter-brown-product",
+              "productPercentageToUse": 1,
+              "index": 0,
+              "id": "browned-butter-ice-ingredient-0",
+              "belongsToRecipeStep": "browned-butter-ice",
+              "scaleFactor": 1
+            },
+            {
+              "name": "standard ice cube",
+              "minQuantity": 1,
+              "ingredient": {
+                "id": "ingredient-ice",
+                "name": "ice",
+                "slug": "ice"
+              },
+              "quantityNotes": "about 2 tablespoons each",
+              "ingredientNotes": "30 mL frozen water",
+              "index": 1,
+              "id": "browned-butter-ice-ingredient-1",
+              "belongsToRecipeStep": "browned-butter-ice",
+              "scaleFactor": 1
+            }
+          ],
+          "instruments": [
+            {
+              "id": "browned-butter-ice-instrument-0",
+              "index": 0,
+              "name": "whisk",
+              "minQuantity": 1,
+              "belongsToRecipeStep": "browned-butter-ice",
+              "scaleFactor": 1,
+              "instrument": {
+                "id": "instrument-whisk",
+                "name": "whisk",
+                "slug": "whisk",
+                "displayInSummaryLists": true
+              }
+            }
+          ],
+          "vessels": [
+            {
+              "id": "browned-butter-ice-vessel-0",
+              "index": 0,
+              "name": "medium bowl",
+              "minQuantity": 1,
+              "belongsToRecipeStep": "browned-butter-ice",
+              "scaleFactor": 1,
+              "vessel": {
+                "id": "vessel-medium-bowl",
+                "name": "medium bowl",
+                "slug": "medium-bowl",
+                "displayInSummaryLists": true
+              }
+            }
+          ],
+          "completionConditions": [],
+          "products": [
+            {
+              "id": "browned-butter-ice-product",
+              "name": "warm browned butter",
+              "index": 0,
+              "belongsToRecipeStep": "browned-butter-ice",
+              "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+            }
+          ]
+        },
+        {
+          "id": "browned-butter-chill",
+          "index": 2,
+          "belongsToRecipe": "browned-butter",
+          "preparation": {
+            "id": "prep-chill",
+            "name": "Chill",
+            "slug": "chill"
+          },
+          "explicitInstructions": "Refrigerate until completely cool, whisking occasionally, about 20 minutes.",
+          "notes": "Faster: whisk it over an ice bath instead.",
+          "minEstimatedTimeInSeconds": 1200,
+          "ingredients": [
+            {
+              "name": "warm browned butter",
+              "recipeStepProductId": "browned-butter-ice-product",
+              "productPercentageToUse": 1,
+              "index": 0,
+              "id": "browned-butter-chill-ingredient-0",
+              "belongsToRecipeStep": "browned-butter-chill",
+              "scaleFactor": 1
+            }
+          ],
+          "instruments": [
+            {
+              "id": "browned-butter-chill-instrument-0",
+              "index": 0,
+              "name": "whisk",
+              "minQuantity": 1,
+              "belongsToRecipeStep": "browned-butter-chill",
+              "scaleFactor": 1,
+              "instrument": {
+                "id": "instrument-whisk",
+                "name": "whisk",
+                "slug": "whisk",
+                "displayInSummaryLists": true
+              }
+            }
+          ],
+          "vessels": [
+            {
+              "id": "browned-butter-chill-vessel-0",
+              "index": 0,
+              "name": "medium bowl",
+              "minQuantity": 1,
+              "belongsToRecipeStep": "browned-butter-chill",
+              "scaleFactor": 1,
+              "vessel": {
+                "id": "vessel-medium-bowl",
+                "name": "medium bowl",
+                "slug": "medium-bowl",
+                "displayInSummaryLists": true
+              }
+            }
+          ],
+          "completionConditions": [
+            {
+              "id": "browned-butter-chill-until-0",
+              "belongsToRecipeStep": "browned-butter-chill",
+              "notes": "Just starting to turn opaque again, and firm around the edges"
+            }
+          ],
+          "products": [
+            {
+              "id": "browned-butter-chill-product",
+              "name": "cooled browned butter",
+              "index": 0,
+              "belongsToRecipeStep": "browned-butter-chill",
+              "type": "RECIPE_STEP_PRODUCT_TYPE_INGREDIENT"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "prepTasks": [
+    {
+      "id": "make-dough-ahead",
+      "name": "Make and chill the dough",
+      "description": "Everything through chilling, at least the night before you bake.",
+      "belongsToRecipe": "brown-butter-chocolate-chip-cookies",
+      "minTimeBufferBeforeRecipeInSeconds": 28800,
+      "maxTimeBufferBeforeRecipeInSeconds": 259200,
+      "storageType": "airtight container",
+      "explicitStorageInstructions": "Refrigerate in an airtight container.",
+      "taskSteps": [
+        {
+          "id": "make-dough-ahead-0",
+          "belongsToRecipeStep": "browned-butter-brown",
+          "belongsToRecipePrepTask": "make-dough-ahead",
+          "satisfiesRecipeStep": true
+        },
+        {
+          "id": "make-dough-ahead-1",
+          "belongsToRecipeStep": "browned-butter-ice",
+          "belongsToRecipePrepTask": "make-dough-ahead",
+          "satisfiesRecipeStep": true
+        },
+        {
+          "id": "make-dough-ahead-2",
+          "belongsToRecipeStep": "browned-butter-chill",
+          "belongsToRecipePrepTask": "make-dough-ahead",
+          "satisfiesRecipeStep": true
+        },
+        {
+          "id": "make-dough-ahead-3",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chop",
+          "belongsToRecipePrepTask": "make-dough-ahead",
+          "satisfiesRecipeStep": true
+        },
+        {
+          "id": "make-dough-ahead-4",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-dry",
+          "belongsToRecipePrepTask": "make-dough-ahead",
+          "satisfiesRecipeStep": true
+        },
+        {
+          "id": "make-dough-ahead-5",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-whip",
+          "belongsToRecipePrepTask": "make-dough-ahead",
+          "satisfiesRecipeStep": true
+        },
+        {
+          "id": "make-dough-ahead-6",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-combine",
+          "belongsToRecipePrepTask": "make-dough-ahead",
+          "satisfiesRecipeStep": true
+        },
+        {
+          "id": "make-dough-ahead-7",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-flour",
+          "belongsToRecipePrepTask": "make-dough-ahead",
+          "satisfiesRecipeStep": true
+        },
+        {
+          "id": "make-dough-ahead-8",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chocolate",
+          "belongsToRecipePrepTask": "make-dough-ahead",
+          "satisfiesRecipeStep": true
+        },
+        {
+          "id": "make-dough-ahead-9",
+          "belongsToRecipeStep": "brown-butter-chocolate-chip-cookies-chill",
+          "belongsToRecipePrepTask": "make-dough-ahead",
+          "satisfiesRecipeStep": true
+        }
+      ]
+    }
+  ]
+}
