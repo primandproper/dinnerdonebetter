@@ -168,7 +168,8 @@ struct AggregatedIngredient: Identifiable {
   }
 
   func quantityText(scale: Float) -> String? {
-    guard hasAnyQuantity else { return nil }
+    // Zero with no maximum means "to taste", not an amount of zero
+    guard hasAnyQuantity, totalMin > 0 || totalMax != nil else { return nil }
 
     let scaledMin = totalMin * scale
     let scaledMax = totalMax.map { $0 * scale }

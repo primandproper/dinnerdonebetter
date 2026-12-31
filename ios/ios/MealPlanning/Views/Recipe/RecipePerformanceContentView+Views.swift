@@ -328,7 +328,7 @@ struct StepCardView: View {
           }
 
           // Prerequisites warning (only show if wash hands is done)
-          if viewModel.washHandsCompleted && hasPrerequisites && !allPrerequisitesCompleted {
+          if viewModel.isHandWashingSatisfied && hasPrerequisites && !allPrerequisitesCompleted {
             HStack(spacing: 4) {
               Image(systemName: "exclamationmark.triangle.fill")
                 .font(.caption)

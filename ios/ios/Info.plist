@@ -46,6 +46,8 @@
 	</array>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>UIFileSharingEnabled</key>
+	<true/>
 	<key>OAuth2ClientID</key>
 	<string>$(OAUTH2_CLIENT_ID)</string>
 	<key>OAuth2ClientSecret</key>

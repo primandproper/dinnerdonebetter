@@ -40,8 +40,26 @@ class PerformRecipeViewModel {
   // Timer is a synthetic completion condition; when done, user can mark step complete
   var completedStepTimers: Set<String> = []
 
+  // What the cook has confirmed they have. Ingredients are by valid ingredient ID, equipment
+  // by "sitting:validInstrumentOrVesselID".
+  // Only used for recipe files, where it is saved with the rest of the progress
+  var checkedIngredients: Set<String> = []
+  var checkedEquipment: Set<String> = []
+
+  // optionGroupID -> selected optionIndex
+  var selectedIngredientOptions: [String: UInt32] = [:]
+
+  // The scale being cooked at, when it is saved with the rest of the progress
+  var scale: Float?
+
   // Special step: wash hands (index -1)
   var washHandsCompleted: Bool = false
+
+  // Which sitting hands were last washed for. Recipe files only, where washing is a reminder
+  // in the pre-cook menu rather than something every step waits for
+  var handsWashedSitting: Sitting?
+
+  var isHandWashingSatisfied: Bool { isLocal || washHandsCompleted }
 
   // Map from product ID to the step that produces it (recipeID:stepID)
   var productIDToStepKey: [String: String] = [:]
@@ -396,7 +414,7 @@ class PerformRecipeViewModel {
   /// Can the user press "Complete Step" to mark this step done?
   /// Requires: wash hands + prerequisites + all non-optional conditions + timer condition (if step has timer)
   func canCompleteStep(recipeID: String, stepID: String) -> Bool {
-    if !washHandsCompleted {
+    if !isHandWashingSatisfied {
       return false
     }
 
@@ -456,7 +474,7 @@ class PerformRecipeViewModel {
   /// Prerequisites only (wash hands + step dependencies). Does NOT require completion conditions.
   /// Use for starting/canceling timers. Use canCheckStep when marking a step complete without a timer.
   func canStartStep(recipeID: String, stepID: String) -> Bool {
-    if !washHandsCompleted { return false }
+    if !isHandWashingSatisfied { return false }
     guard let step = stepFor(recipeID: recipeID, stepID: stepID) else { return false }
 
     for ingredient in step.ingredients where ingredient.hasRecipeStepProductID {
@@ -814,7 +832,7 @@ class PerformRecipeViewModel {
     let prerequisiteKeys = getPrerequisiteStepKeys(recipeID: recipeID, stepID: stepID)
     let allDependenciesDone = prerequisiteKeys.allSatisfy { completedSteps.contains($0) }
 
-    if allDependenciesDone {
+    if allDependenciesDone && !isWaitingOnPrep(stepID: stepID) {
       return .upNext
     } else {
       return .forLater

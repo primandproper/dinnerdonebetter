@@ -18,6 +18,7 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
   @Binding var isInstrumentsVesselsExpanded: Bool
   @Binding var isIngredientsExpanded: Bool
   @State private var isPrepTasksExpanded: Bool = false
+  @State private var showPreCookMenu: Bool = false
   @State private var isDAGSectionExpanded: Bool = false
   @State private var showDiagramFullScreen: Bool = false
 
@@ -35,8 +36,11 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
   var onStepCompleted: (() -> Void)?
 
   // State for option selections (for interactive selection outside meal plan context)
-  // optionGroupID -> selectedOptionIndex
-  @State private var selectedIngredientOptions: [String: UInt32] = [:]
+  // optionGroupID -> selectedOptionIndex; held by the view model so it is saved with progress
+  private var selectedIngredientOptions: [String: UInt32] {
+    get { viewModel.selectedIngredientOptions }
+    nonmutating set { viewModel.selectedIngredientOptions = newValue }
+  }
   // optionGroupID -> selectedOptionIndex
   @State private var selectedInstrumentOptions: [String: UInt32] = [:]
   // optionGroupID -> selectedOptionIndex
@@ -139,6 +143,13 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
         // Recipe header
         recipeHeader(recipe: recipe, viewModel: viewModel)
 
+        // For a recipe file, this replaces the ingredient, equipment and hand washing sections
+        if !hideIngredientsAndInstruments && viewModel.isLocal && !isFinished {
+          PreCookCard(status: preCookStatus, sittingName: viewModel.sittingName) {
+            showPreCookMenu = true
+          }
+        }
+
         // Associated recipes section
         if !recipe.associatedRecipes.isEmpty {
           associatedRecipesSection(recipe: recipe)
@@ -150,17 +161,18 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
         }
 
         // Instruments & Vessels section (hidden when embedded in meal view)
-        if !hideIngredientsAndInstruments {
+        if !hideIngredientsAndInstruments && !viewModel.isLocal {
           instrumentsVesselsSection(recipe: recipe)
         }
 
         // Ingredients section (hidden when embedded in meal view)
-        if !hideIngredientsAndInstruments {
+        if !hideIngredientsAndInstruments && !viewModel.isLocal {
           ingredientsSection(recipe: recipe)
         }
 
-        // Prep Tasks section (hidden when embedded in meal view)
-        if !hideIngredientsAndInstruments {
+        // Prep Tasks section (hidden when embedded in meal view, and for recipe files, whose
+        // steps are checked off one at a time and remembered)
+        if !hideIngredientsAndInstruments && !viewModel.isLocal {
           prepTasksSection(recipe: recipe, viewModel: viewModel)
         }
 
@@ -169,6 +181,17 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
           .id(timerTick)
       }
       .padding()
+    }
+    .sheet(isPresented: $showPreCookMenu) {
+      PreCookMenu(
+        status: preCookStatus,
+        sittingName: viewModel.sittingName,
+        handsWashed: Binding(
+          get: { viewModel.handsWashedThisSitting },
+          set: { viewModel.handsWashedThisSitting = $0 }),
+        ingredients: { ingredientsList(recipe: viewModel.remainingRecipe) },
+        equipment: { equipmentList(recipe: viewModel.sittingRecipe) }
+      )
     }
     .onAppear {
       if let sharedWashHandsCompleted {
@@ -200,6 +223,53 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
     .onChange(of: recipe.id) { _, newID in
       loadStepOrderFromUserDefaults(recipeID: newID)
     }
+  }
+
+  // MARK: - Pre-Cook Menu
+
+  private var isFinished: Bool {
+    viewModel.progress.isFinished(recipe)
+  }
+
+  /// Ingredients only a later sitting uses are worth knowing about when shopping, but don't
+  /// count against being ready now.
+  private func splitBySitting(_ ingredients: [AggregatedIngredient]) -> (
+    now: [AggregatedIngredient], later: [AggregatedIngredient]
+  ) {
+    guard viewModel.isLocal else { return (ingredients, []) }
+    let needed = Set(
+      getAggregatedIngredients(
+        from: viewModel.sittingRecipe, selectedIngredientOptions: selectedIngredientOptions,
+        mealPlanSelections: mealPlanSelections
+      ).regular.map(\.ingredientID))
+    return (
+      ingredients.filter { needed.contains($0.ingredientID) },
+      ingredients.filter { !needed.contains($0.ingredientID) }
+    )
+  }
+
+  var preCookStatus: PreCookStatus {
+    let ingredients = getAggregatedIngredients(
+      from: viewModel.sittingRecipe, selectedIngredientOptions: selectedIngredientOptions,
+      mealPlanSelections: mealPlanSelections
+    ).regular
+    let equipment = getAggregatedInstrumentsAndVessels(
+      from: viewModel.sittingRecipe, selectedInstrumentOptions: selectedInstrumentOptions,
+      selectedVesselOptions: selectedVesselOptions, mealPlanSelections: mealPlanSelections)
+    // A choice of equipment that hasn't been made is something still to sort out
+    let unchosen =
+      equipment.instrumentOptionGroups.count { selectedInstrumentOptions[$0.id] == nil }
+      + equipment.vesselOptionGroups.count { selectedVesselOptions[$0.id] == nil }
+
+    return PreCookStatus(
+      handsWashed: viewModel.handsWashedThisSitting,
+      ingredients: .init(
+        checked: ingredients.count { checkedIngredients.contains($0.ingredientID) },
+        needed: ingredients.count),
+      equipment: .init(
+        checked: equipment.regular.count { checkedInstrumentsVessels.contains($0.itemID) },
+        needed: equipment.regular.count + unchosen)
+    )
   }
 
   // MARK: - Associated Recipes Section
@@ -490,20 +560,7 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
   // MARK: - Instruments & Vessels Section
 
   private func instrumentsVesselsSection(recipe: Mealplanning_Recipe) -> some View {
-    let (regularItems, instrumentOptionGroups, vesselOptionGroups) =
-      getAggregatedInstrumentsAndVessels(
-        from: recipe,
-        selectedInstrumentOptions: selectedInstrumentOptions,
-        selectedVesselOptions: selectedVesselOptions,
-        mealPlanSelections: mealPlanSelections,
-        scale: recipeScale
-      )
-
-    // Filter option groups based on meal plan selections or user selections
-    let filteredInstrumentGroups = filterInstrumentOptionGroupsForDisplay(instrumentOptionGroups)
-    let filteredVesselGroups = filterVesselOptionGroupsForDisplay(vesselOptionGroups)
-
-    return VStack(alignment: .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: 0) {
       Button(
         action: {
           withAnimation {
@@ -527,147 +584,154 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
       .buttonStyle(.plain)
 
       if isInstrumentsVesselsExpanded {
-        VStack(alignment: .leading, spacing: 8) {
-          // Regular items
-          if !regularItems.isEmpty {
-            ForEach(regularItems, id: \.itemID) { item in
-              instrumentVesselRow(item: item)
-            }
-          }
-
-          // Instrument option groups
-          if !filteredInstrumentGroups.isEmpty {
-            Text("Options")
-              .font(.subheadline)
-              .fontWeight(.semibold)
-              .foregroundColor(.secondary)
-              .padding(.top, 8)
-              .padding(.horizontal)
-
-            ForEach(filteredInstrumentGroups) { group in
-              InteractiveInstrumentOptionGroupView(
-                group: group,
-                selectedOptionIndex: Binding(
-                  get: {
-                    // Check meal plan selections first
-                    if let selections = mealPlanSelections,
-                      let selection = selections.first(where: { sel in
-                        sel.recipeID == group.recipeID && sel.recipeStepID == group.stepID
-                          && sel.selectionType == .instrument
-                      })
-                    {
-                      return selection.selectedOptionIndex
-                    }
-                    // Then check user selections, or use sentinel value if none
-                    return selectedInstrumentOptions[group.id] ?? UInt32.max
-                  },
-                  set: { newValue in
-                    if newValue != UInt32.max {
-                      selectedInstrumentOptions[group.id] = newValue
-                    } else {
-                      selectedInstrumentOptions.removeValue(forKey: group.id)
-                    }
-                  }
-                ),
-                scale: recipeScale
-              )
-            }
-          }
-
-          // Vessel option groups
-          if !filteredVesselGroups.isEmpty {
-            if !filteredInstrumentGroups.isEmpty {
-              Text("Equipment Options")
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundColor(.secondary)
-                .padding(.top, 8)
-                .padding(.horizontal)
-            } else {
-              Text("Options")
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundColor(.secondary)
-                .padding(.top, 8)
-                .padding(.horizontal)
-            }
-
-            ForEach(filteredVesselGroups) { group in
-              InteractiveVesselOptionGroupView(
-                group: group,
-                selectedOptionIndex: Binding(
-                  get: {
-                    // Check meal plan selections first
-                    if let selections = mealPlanSelections,
-                      let selection = selections.first(where: { sel in
-                        sel.recipeID == group.recipeID && sel.recipeStepID == group.stepID
-                          && sel.selectionType == .vessel
-                      })
-                    {
-                      return selection.selectedOptionIndex
-                    }
-                    // Then check user selections, or use sentinel value if none
-                    return selectedVesselOptions[group.id] ?? UInt32.max
-                  },
-                  set: { newValue in
-                    if newValue != UInt32.max {
-                      selectedVesselOptions[group.id] = newValue
-                    } else {
-                      selectedVesselOptions.removeValue(forKey: group.id)
-                    }
-                  }
-                ),
-                scale: recipeScale
-              )
-            }
-          }
-        }
-        .padding(.vertical, 8)
-        .background(Color(.systemBackground))
+        equipmentList(recipe: recipe)
+          .background(Color(.systemBackground))
       }
     }
     .background(Color(.systemGray6))
     .cornerRadius(12)
   }
 
-  private func instrumentVesselRow(item: AggregatedInstrumentVessel) -> some View {
-    HStack(spacing: 12) {
-      // Checkbox
-      Button(
-        action: {
-          if checkedInstrumentsVessels.contains(item.itemID) {
-            checkedInstrumentsVessels.remove(item.itemID)
-          } else {
-            checkedInstrumentsVessels.insert(item.itemID)
-          }
-        },
-        label: {
-          Image(
-            systemName: checkedInstrumentsVessels.contains(item.itemID)
-              ? "checkmark.circle.fill" : "circle"
-          )
-          .font(.title3)
-          .foregroundColor(checkedInstrumentsVessels.contains(item.itemID) ? .green : .gray)
-        }
+  private func equipmentList(recipe: Mealplanning_Recipe) -> some View {
+    let (regularItems, instrumentOptionGroups, vesselOptionGroups) =
+      getAggregatedInstrumentsAndVessels(
+        from: recipe,
+        selectedInstrumentOptions: selectedInstrumentOptions,
+        selectedVesselOptions: selectedVesselOptions,
+        mealPlanSelections: mealPlanSelections,
+        scale: recipeScale
       )
-      .buttonStyle(.plain)
 
-      HStack(spacing: 8) {
-        Image(
-          systemName: item.type == .instrument
-            ? "wrench.and.screwdriver" : "square.stack.3d.up"
-        )
-        .font(.caption)
-        .foregroundColor(.secondary)
-        .frame(width: 20)
+    // Filter option groups based on meal plan selections or user selections
+    let filteredInstrumentGroups = filterInstrumentOptionGroupsForDisplay(instrumentOptionGroups)
+    let filteredVesselGroups = filterVesselOptionGroupsForDisplay(vesselOptionGroups)
 
-        HStack {
+    return VStack(alignment: .leading, spacing: 8) {
+      // Regular items
+      if !regularItems.isEmpty {
+        ForEach(regularItems, id: \.itemID) { item in
+          instrumentVesselRow(item: item)
+        }
+      }
+
+      // Instrument option groups
+      if !filteredInstrumentGroups.isEmpty {
+        Text("Options")
+          .font(.subheadline)
+          .fontWeight(.semibold)
+          .foregroundColor(.secondary)
+          .padding(.top, 8)
+          .padding(.horizontal)
+
+        ForEach(filteredInstrumentGroups) { group in
+          InteractiveInstrumentOptionGroupView(
+            group: group,
+            selectedOptionIndex: Binding(
+              get: {
+                // Check meal plan selections first
+                if let selections = mealPlanSelections,
+                  let selection = selections.first(where: { sel in
+                    sel.recipeID == group.recipeID && sel.recipeStepID == group.stepID
+                      && sel.selectionType == .instrument
+                  })
+                {
+                  return selection.selectedOptionIndex
+                }
+                // Then check user selections, or use sentinel value if none
+                return selectedInstrumentOptions[group.id] ?? UInt32.max
+              },
+              set: { newValue in
+                if newValue != UInt32.max {
+                  selectedInstrumentOptions[group.id] = newValue
+                } else {
+                  selectedInstrumentOptions.removeValue(forKey: group.id)
+                }
+              }
+            ),
+            scale: recipeScale
+          )
+        }
+      }
+
+      // Vessel option groups
+      if !filteredVesselGroups.isEmpty {
+        if !filteredInstrumentGroups.isEmpty {
+          Text("Equipment Options")
+            .font(.subheadline)
+            .fontWeight(.semibold)
+            .foregroundColor(.secondary)
+            .padding(.top, 8)
+            .padding(.horizontal)
+        } else {
+          Text("Options")
+            .font(.subheadline)
+            .fontWeight(.semibold)
+            .foregroundColor(.secondary)
+            .padding(.top, 8)
+            .padding(.horizontal)
+        }
+
+        ForEach(filteredVesselGroups) { group in
+          InteractiveVesselOptionGroupView(
+            group: group,
+            selectedOptionIndex: Binding(
+              get: {
+                // Check meal plan selections first
+                if let selections = mealPlanSelections,
+                  let selection = selections.first(where: { sel in
+                    sel.recipeID == group.recipeID && sel.recipeStepID == group.stepID
+                      && sel.selectionType == .vessel
+                  })
+                {
+                  return selection.selectedOptionIndex
+                }
+                // Then check user selections, or use sentinel value if none
+                return selectedVesselOptions[group.id] ?? UInt32.max
+              },
+              set: { newValue in
+                if newValue != UInt32.max {
+                  selectedVesselOptions[group.id] = newValue
+                } else {
+                  selectedVesselOptions.removeValue(forKey: group.id)
+                }
+              }
+            ),
+            scale: recipeScale
+          )
+        }
+      }
+    }
+    .padding(.vertical, 8)
+  }
+
+  private func instrumentVesselRow(item: AggregatedInstrumentVessel) -> some View {
+    let isChecked = checkedInstrumentsVessels.contains(item.itemID)
+
+    return Button {
+      if isChecked {
+        checkedInstrumentsVessels.remove(item.itemID)
+      } else {
+        checkedInstrumentsVessels.insert(item.itemID)
+      }
+    } label: {
+      HStack(spacing: 12) {
+        Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
+          .font(.title3)
+          .foregroundColor(isChecked ? .green : .gray)
+
+        HStack(spacing: 8) {
+          Image(
+            systemName: item.type == .instrument
+              ? "wrench.and.screwdriver" : "square.stack.3d.up"
+          )
+          .font(.caption)
+          .foregroundColor(.secondary)
+          .frame(width: 20)
+
           Text(item.name)
             .font(.subheadline)
-            .foregroundColor(
-              checkedInstrumentsVessels.contains(item.itemID) ? .secondary : .primary
-            )
-            .strikethrough(checkedInstrumentsVessels.contains(item.itemID))
+            .foregroundColor(isChecked ? .secondary : .primary)
+            .strikethrough(isChecked)
 
           if let sourceRecipeName = item.sourceRecipeName {
             Text("(from \(sourceRecipeName))")
@@ -675,12 +739,15 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
               .foregroundColor(.secondary)
           }
         }
-      }
 
-      Spacer()
+        Spacer()
+      }
+      .padding(.horizontal)
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
     }
-    .padding(.horizontal)
-    .padding(.vertical, 4)
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(isChecked ? .isSelected : [])
   }
 
   private func filterInstrumentOptionGroups(
@@ -760,17 +827,7 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
   // MARK: - Ingredients Section
 
   private func ingredientsSection(recipe: Mealplanning_Recipe) -> some View {
-    let (regularIngredients, optionGroups) = getAggregatedIngredients(
-      from: recipe,
-      selectedIngredientOptions: selectedIngredientOptions,
-      mealPlanSelections: mealPlanSelections,
-      scale: recipeScale
-    )
-
-    // Filter option groups based on meal plan selections or user selections
-    let filteredOptionGroups = filterIngredientOptionGroupsForDisplay(optionGroups)
-
-    return VStack(alignment: .leading, spacing: 0) {
+    VStack(alignment: .leading, spacing: 0) {
       Button(
         action: {
           withAnimation {
@@ -794,119 +851,138 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
       .buttonStyle(.plain)
 
       if isIngredientsExpanded {
-        VStack(alignment: .leading, spacing: 8) {
-          // Regular ingredients
-          if !regularIngredients.isEmpty {
-            ForEach(regularIngredients, id: \.ingredientID) { aggregated in
-              ingredientRow(aggregated: aggregated)
-            }
-          }
-
-          // Options section (only ingredients have selectable options)
-          if !filteredOptionGroups.isEmpty {
-            Text("Options")
-              .font(.subheadline)
-              .fontWeight(.semibold)
-              .foregroundColor(.secondary)
-              .padding(.top, 8)
-              .padding(.horizontal)
-
-            ForEach(filteredOptionGroups) { group in
-              InteractiveIngredientOptionGroupView(
-                group: group,
-                selectedOptionIndex: Binding(
-                  get: {
-                    // Check meal plan selections first
-                    if let selections = mealPlanSelections,
-                      let selection = selections.first(where: { sel in
-                        sel.recipeID == group.recipeID && sel.recipeStepID == group.stepID
-                          && sel.ingredientIndex == group.index && sel.selectionType == .ingredient
-                      })
-                    {
-                      return selection.selectedOptionIndex
-                    }
-                    // Then check user selections, or use sentinel value if none
-                    return selectedIngredientOptions[group.id] ?? UInt32.max
-                  },
-                  set: { newValue in
-                    if newValue != UInt32.max {
-                      selectedIngredientOptions[group.id] = newValue
-                    } else {
-                      selectedIngredientOptions.removeValue(forKey: group.id)
-                    }
-                  }
-                ),
-                scale: recipeScale
-              )
-            }
-          }
-        }
-        .padding(.vertical, 8)
-        .background(Color(.systemBackground))
+        ingredientsList(recipe: recipe)
+          .background(Color(.systemBackground))
       }
     }
     .background(Color(.systemGray6))
     .cornerRadius(12)
   }
 
-  private func ingredientRow(aggregated: AggregatedIngredient) -> some View {
-    HStack(spacing: 12) {
-      // Checkbox
-      Button(
-        action: {
-          if checkedIngredients.contains(aggregated.ingredientID) {
-            checkedIngredients.remove(aggregated.ingredientID)
-          } else {
-            checkedIngredients.insert(aggregated.ingredientID)
-          }
-        },
-        label: {
-          Image(
-            systemName: checkedIngredients.contains(aggregated.ingredientID)
-              ? "checkmark.circle.fill" : "circle"
-          )
-          .font(.title3)
-          .foregroundColor(
-            checkedIngredients.contains(aggregated.ingredientID) ? .green : .gray
-          )
-        }
-      )
-      .buttonStyle(.plain)
+  private func ingredientsList(recipe: Mealplanning_Recipe) -> some View {
+    let (regular, optionGroups) = getAggregatedIngredients(
+      from: recipe,
+      selectedIngredientOptions: selectedIngredientOptions,
+      mealPlanSelections: mealPlanSelections,
+      scale: recipeScale
+    )
 
-      VStack(alignment: .leading, spacing: 2) {
-        HStack {
-          if let quantityText = aggregated.quantityText(scale: recipeScale) {
-            Text(quantityText)
-              .font(.subheadline)
-              .fontWeight(.medium)
-              .foregroundColor(.secondary)
-          }
+    // Filter option groups based on meal plan selections or user selections
+    let filteredOptionGroups = filterIngredientOptionGroupsForDisplay(optionGroups)
+    let ingredients = splitBySitting(regular)
 
-          Text(aggregated.name)
-            .font(.subheadline)
-            .foregroundColor(
-              checkedIngredients.contains(aggregated.ingredientID) ? .secondary : .primary
-            )
-            .strikethrough(checkedIngredients.contains(aggregated.ingredientID))
+    return VStack(alignment: .leading, spacing: 8) {
+      // Regular ingredients
+      ForEach(ingredients.now, id: \.ingredientID) { aggregated in
+        ingredientRow(aggregated: aggregated)
+      }
 
-          if let sourceRecipeName = aggregated.sourceRecipeName {
-            Text("(from \(sourceRecipeName))")
-              .font(.caption2)
-              .foregroundColor(.secondary)
-          }
-        }
+      if !ingredients.later.isEmpty {
+        Text("Not needed until later")
+          .font(.subheadline)
+          .fontWeight(.semibold)
+          .foregroundColor(.secondary)
+          .padding(.top, 8)
+          .padding(.horizontal)
 
-        if !aggregated.quantityNotes.isEmpty {
-          Text(aggregated.quantityNotes)
-            .font(.caption)
-            .foregroundColor(.secondary)
+        ForEach(ingredients.later, id: \.ingredientID) { aggregated in
+          ingredientRow(aggregated: aggregated)
         }
       }
 
-      Spacer()
+      // Options section (only ingredients have selectable options)
+      if !filteredOptionGroups.isEmpty {
+        Text("Options")
+          .font(.subheadline)
+          .fontWeight(.semibold)
+          .foregroundColor(.secondary)
+          .padding(.top, 8)
+          .padding(.horizontal)
+
+        ForEach(filteredOptionGroups) { group in
+          InteractiveIngredientOptionGroupView(
+            group: group,
+            selectedOptionIndex: Binding(
+              get: {
+                // Check meal plan selections first
+                if let selections = mealPlanSelections,
+                  let selection = selections.first(where: { sel in
+                    sel.recipeID == group.recipeID && sel.recipeStepID == group.stepID
+                      && sel.ingredientIndex == group.index && sel.selectionType == .ingredient
+                  })
+                {
+                  return selection.selectedOptionIndex
+                }
+                // Then check user selections, or use sentinel value if none
+                return selectedIngredientOptions[group.id] ?? UInt32.max
+              },
+              set: { newValue in
+                if newValue != UInt32.max {
+                  selectedIngredientOptions[group.id] = newValue
+                } else {
+                  selectedIngredientOptions.removeValue(forKey: group.id)
+                }
+              }
+            ),
+            scale: recipeScale
+          )
+        }
+      }
     }
-    .padding(.horizontal)
-    .padding(.vertical, 4)
+    .padding(.vertical, 8)
+  }
+
+  private func ingredientRow(aggregated: AggregatedIngredient) -> some View {
+    let isChecked = checkedIngredients.contains(aggregated.ingredientID)
+
+    return Button {
+      if isChecked {
+        checkedIngredients.remove(aggregated.ingredientID)
+      } else {
+        checkedIngredients.insert(aggregated.ingredientID)
+      }
+    } label: {
+      HStack(spacing: 12) {
+        Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
+          .font(.title3)
+          .foregroundColor(isChecked ? .green : .gray)
+
+        VStack(alignment: .leading, spacing: 2) {
+          HStack {
+            if let quantityText = aggregated.quantityText(scale: recipeScale) {
+              Text(quantityText)
+                .font(.subheadline)
+                .fontWeight(.medium)
+                .foregroundColor(.secondary)
+            }
+
+            Text(aggregated.name)
+              .font(.subheadline)
+              .foregroundColor(isChecked ? .secondary : .primary)
+              .strikethrough(isChecked)
+          }
+
+          if !aggregated.quantityNotes.isEmpty {
+            Text(aggregated.quantityNotes)
+              .font(.caption)
+              .foregroundColor(.secondary)
+          }
+
+          if let sourceRecipeName = aggregated.sourceRecipeName {
+            Text("for \(sourceRecipeName)")
+              .font(.caption)
+              .foregroundColor(.secondary)
+          }
+        }
+
+        Spacer()
+      }
+      .padding(.horizontal)
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(isChecked ? .isSelected : [])
   }
 
   // Helper to get selected option index for an ingredient option group
@@ -1399,7 +1475,7 @@ struct RecipePerformanceContentView: View {  // swiftlint:disable:this type_body
       },
       headerContent: {
         HStack(spacing: 8) {
-          Text("Steps")
+          Text(upNextSteps.isEmpty && forLaterSteps.isEmpty ? "All steps done" : "Steps")
             .font(.headline)
             .padding(.horizontal, 4)
           if highlightedStepIDs != nil {

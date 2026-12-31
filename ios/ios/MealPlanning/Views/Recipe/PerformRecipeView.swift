@@ -29,6 +29,11 @@ struct PerformRecipeView: View {
   private let localRecipe: Mealplanning_Recipe?
   /// When set, shows a Close button (for presentation outside a navigation flow).
   private let onClose: (() -> Void)?
+  /// Where progress is kept between launches. nil = it lasts as long as the view.
+  private let progressURL: URL?
+  @State private var confirmStartOver = false
+  /// Set when saved progress is old enough that it may be from an earlier batch.
+  @State private var staleProgressDate: Date?
 
   struct PrepTaskContext {
     let prepTaskName: String?
@@ -48,11 +53,12 @@ struct PerformRecipeView: View {
     self.initialScale = initialScale
     self.localRecipe = nil
     self.onClose = nil
+    self.progressURL = nil
   }
 
   init(
     recipe: Mealplanning_Recipe, highlightedStepIDs: Set<String>? = nil,
-    initialScale: Float? = nil, onClose: (() -> Void)? = nil
+    initialScale: Float? = nil, progressURL: URL? = nil, onClose: (() -> Void)? = nil
   ) {
     self.recipeID = recipe.id
     self.highlightedStepIDs = highlightedStepIDs
@@ -60,6 +66,7 @@ struct PerformRecipeView: View {
     self.initialScale = initialScale
     self.localRecipe = recipe
     self.onClose = onClose
+    self.progressURL = progressURL
   }
 
   var body: some View {
@@ -77,15 +84,17 @@ struct PerformRecipeView: View {
             content: {
               if let recipe = viewModel.recipe {
                 RecipePerformanceContentView(
-                  checkedIngredients: $checkedIngredients,
-                  checkedInstrumentsVessels: $checkedInstrumentsVessels,
+                  checkedIngredients: checkedIngredientsBinding,
+                  checkedInstrumentsVessels: checkedEquipmentBinding,
                   isInstrumentsVesselsExpanded: $isInstrumentsVesselsExpanded,
                   isIngredientsExpanded: $isIngredientsExpanded,
                   recipe: recipe,
                   viewModel: viewModel,
                   highlightedStepIDs: highlightedStepIDs,
                   prepTaskContext: prepTaskContext,
-                  externalScale: externalScaleBinding
+                  externalScale: externalScaleBinding,
+                  showWashHandsStepCard: localRecipe == nil,
+                  allowCompletedStepsToggle: progressURL != nil
                 )
                 .navigationTitle(navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
@@ -103,11 +112,41 @@ struct PerformRecipeView: View {
             Button("Close", action: onClose)
           }
         }
+        if progressURL != nil {
+          ToolbarItem(placement: .primaryAction) {
+            Button("Start Over") { confirmStartOver = true }
+          }
+        }
+      }
+      .confirmationDialog(
+        "Clear your progress on this recipe?", isPresented: $confirmStartOver,
+        titleVisibility: .visible
+      ) {
+        Button("Start Over", role: .destructive) { startOver() }
+      }
+      .alert(
+        "Pick up where you left off?",
+        isPresented: Binding(
+          get: { staleProgressDate != nil }, set: { if !$0 { staleProgressDate = nil } }),
+        presenting: staleProgressDate
+      ) { _ in
+        Button("Continue", role: .cancel) { viewModel.map { save($0.progress) } }
+        Button("Start Over", role: .destructive) { startOver() }
+      } message: { date in
+        Text(
+          "You were last cooking this on \(date.formatted(date: .abbreviated, time: .omitted)).")
+      }
+      .onChange(of: viewModel?.progress) { old, new in
+        // The first change is the view model being set up, not something the cook did.
+        guard old != nil, let new else { return }
+        save(new)
       }
       .onAppear {
         if viewModel == nil {
           if let localRecipe {
-            viewModel = PerformRecipeViewModel(recipe: localRecipe, authManager: authManager)
+            let local = PerformRecipeViewModel(recipe: localRecipe, authManager: authManager)
+            restoreProgress(into: local)
+            viewModel = local
           } else {
             viewModel = PerformRecipeViewModel(recipeID: recipeID, authManager: authManager)
           }
@@ -125,7 +164,53 @@ struct PerformRecipeView: View {
     }
   }
 
+  /// A finished recipe is left alone, so opening it again starts the next batch.
+  private func restoreProgress(into local: PerformRecipeViewModel) {
+    guard let progressURL, let recipe = local.recipe else { return }
+    if let saved = CookingProgress.load(from: progressURL), !saved.isFinished(recipe) {
+      local.restore(saved)
+      if saved.hasStartedCooking || !saved.checkedIngredients.isEmpty,
+        let date = CookingProgress.lastSaved(at: progressURL),
+        Date().timeIntervalSince(date) > CookingProgress.staleAfter
+      {
+        staleProgressDate = date
+      }
+    }
+  }
+
+  private func save(_ progress: CookingProgress) {
+    guard let progressURL else { return }
+    do {
+      try progress.save(to: progressURL)
+    } catch {
+      print("❌ Failed to save cooking progress: \(error)")
+    }
+  }
+
+  private func startOver() {
+    viewModel?.startOver()
+  }
+
+  private var checkedIngredientsBinding: Binding<Set<String>> {
+    guard progressURL != nil, let viewModel else { return $checkedIngredients }
+    return Binding(
+      get: { viewModel.checkedIngredients }, set: { viewModel.checkedIngredients = $0 })
+  }
+
+  private var checkedEquipmentBinding: Binding<Set<String>> {
+    guard progressURL != nil, let viewModel else { return $checkedInstrumentsVessels }
+    return Binding(
+      get: { viewModel.checkedEquipmentThisSitting },
+      set: { viewModel.checkedEquipmentThisSitting = $0 })
+  }
+
   private var externalScaleBinding: Binding<Float?> {
+    if progressURL != nil, let viewModel {
+      return Binding(
+        get: { viewModel.scale ?? initialScale ?? 1 },
+        set: { viewModel.scale = $0 }
+      )
+    }
     if initialScale != nil {
       return Binding(
         get: { scaleFromMealPlan ?? initialScale },
